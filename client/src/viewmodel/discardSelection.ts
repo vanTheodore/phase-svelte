@@ -50,11 +50,15 @@ export function bindExactCardSelection(
     cards.push({ choiceId: candidate.id, objectId });
   }
   if (cards.length !== allowed.size || allowed.size !== candidatesInPrompt.length || cards.length < min) return null;
+  // React's DiscardModal presents the prompt's card order. Candidate order is
+  // not the presentation order and choice IDs must travel with their objects.
+  const byObject = new Map(cards.map(card => [card.objectId, card]));
+  const ordered = candidatesInPrompt.map(id => byObject.get(id)!);
   return {
-    key: JSON.stringify([generation, commitEpoch, opportunity.interactionId, viewer.authorizedSubmitters, semanticOwner, min, max, cards]),
+    key: JSON.stringify([generation, commitEpoch, opportunity.interactionId, viewer.authorizedSubmitters, semanticOwner, min, max, ordered]),
     interactionId: opportunity.interactionId,
     count: min,
-    cards,
+    cards: ordered,
   };
 }
 

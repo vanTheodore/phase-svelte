@@ -30,7 +30,7 @@ async function instrument(page: Page, react: boolean) {
 
 function normalize(snapshot: Snapshot) {
   const s = snapshot.state.state ?? snapshot.state;
-  return { turn: s.turn_number, phase: s.phase, active: s.active_player, players: s.players.map((p: any) => ({ id: p.id, life: p.life, hand: p.hand.map((id: number) => s.objects[id]?.name), library: p.library.length, graveyard: p.graveyard.map((id: number) => s.objects[id]?.name) })), battlefield: s.battlefield.map((id: number) => s.objects[id]?.name) };
+  return { turn: s.turn_number, phase: s.phase, active: s.active_player, players: s.players.map((p: any) => ({ id: p.id, life: p.life, hand: p.hand.map((id: number) => s.objects[id]?.name), library: p.library.length, graveyard: p.graveyard.map((id: number) => ({ id, name: s.objects[id]?.name })) })), battlefield: s.battlefield.map((id: number) => s.objects[id]?.name) };
 }
 async function play(browser: Browser, react: boolean) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });

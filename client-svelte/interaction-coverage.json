@@ -647,8 +647,13 @@
       "signature": "563bf22d1383b9b3b16c5328a10fa5521c9e0bb189390a99ab77694f945ea782"
     },
     "GameAction.PassPriority": {
-      "stage": "unported",
-      "signature": "197f96881f90931ef72e10f40575254006cb2965541f35c49ed537daa5fa43a5"
+      "stage": "react-compared",
+      "signature": "197f96881f90931ef72e10f40575254006cb2965541f35c49ed537daa5fa43a5",
+      "evidence": [
+        "client-svelte/tests/differential.spec.ts",
+        "client-svelte/tests/priority-flow.spec.ts"
+      ],
+      "note": "Only the tested local two-seat priority flows; not every mode or authority."
     },
     "GameAction.BeginResolveAll": {
       "stage": "unported",
@@ -679,20 +684,32 @@
       "signature": "c6d85dd5c6a98edaf4ea40832163decbc2073c6fda5c96ffe759056a1e01dcfa"
     },
     "GameAction.PlayLand": {
-      "stage": "unported",
-      "signature": "7a1c7f95c15b1cd374de2075709feffedb13da47eb16b4d9f3671aeec4357eda"
+      "stage": "react-compared",
+      "signature": "7a1c7f95c15b1cd374de2075709feffedb13da47eb16b4d9f3671aeec4357eda",
+      "evidence": [
+        "client-svelte/tests/differential.spec.ts"
+      ],
+      "note": "One local fixture and seed only."
     },
     "GameAction.CastSpell": {
-      "stage": "unported",
-      "signature": "642afac0de2b5385eccd8ecfa0d1e01bc18fe7eec1254cdab14691f1ed508f84"
+      "stage": "engine-tested",
+      "signature": "642afac0de2b5385eccd8ecfa0d1e01bc18fe7eec1254cdab14691f1ed508f84",
+      "evidence": [
+        "client-svelte/tests/spell-flow.spec.ts"
+      ],
+      "note": "Spectral Sailor resolves; not all payments, targets or spell variants."
     },
     "GameAction.Foretell": {
       "stage": "unported",
       "signature": "d41d9ab049dc051010d37752f1b3f7c52b4118ef2494c032f6494989f634d12b"
     },
     "GameAction.ActivateAbility": {
-      "stage": "unported",
-      "signature": "2b691001f7ad8a7324a7fd5b383e9d156ae8623c876567e9779716774d2d7251"
+      "stage": "integrated",
+      "signature": "2b691001f7ad8a7324a7fd5b383e9d156ae8623c876567e9779716774d2d7251",
+      "evidence": [
+        "client-svelte/src/routes/game/+page.svelte"
+      ],
+      "note": "Partial action display and dispatch; activated-ability families not demonstrated."
     },
     "GameAction.DeclareAttackers": {
       "stage": "unported",
@@ -703,8 +720,12 @@
       "signature": "0823de6b2ae8810da06c923c36964eebd53eb06ea852743e82153c5ef657d17a"
     },
     "GameAction.MulliganDecision": {
-      "stage": "unported",
-      "signature": "1d909b8d2b1bebeb852cea16014eb1842e777c39c9823acf6b35c3d4fe18f47d"
+      "stage": "react-compared",
+      "signature": "1d909b8d2b1bebeb852cea16014eb1842e777c39c9823acf6b35c3d4fe18f47d",
+      "evidence": [
+        "client-svelte/tests/differential.spec.ts"
+      ],
+      "note": "Keep in the compared fixture; other mulligan choices are not certified."
     },
     "GameAction.ReorderHand": {
       "stage": "unported",
@@ -1871,8 +1892,12 @@
       "signature": "e8a3c29b468b033dea9c160b62dd7690563e627c5529f8fb92886c9bff7d7889"
     },
     "SelectionConstraint.count": {
-      "stage": "unported",
-      "signature": "af90c418f0ded46904c20afa94d8718237be108f60e2faef3484498875f68ac3"
+      "stage": "engine-tested",
+      "signature": "af90c418f0ded46904c20afa94d8718237be108f60e2faef3484498875f68ac3",
+      "evidence": [
+        "client-svelte/tests/discard-flow.spec.ts"
+      ],
+      "note": "Only matching explicit exact count; not arbitrary ranges."
     },
     "SelectionConstraint.aggregate": {
       "stage": "unported",
@@ -2867,8 +2892,12 @@
       "signature": "a0bb6d172ff02832c53959fb8c40a0a2289962b4a80c1874554b472043c50786"
     },
     "InteractionPresentationSurface.object": {
-      "stage": "unported",
-      "signature": "aa7b515ed7417f22ac1f0df3e34373815d8b13785001361d33a5f2b5ce0abda7"
+      "stage": "engine-tested",
+      "signature": "aa7b515ed7417f22ac1f0df3e34373815d8b13785001361d33a5f2b5ce0abda7",
+      "evidence": [
+        "client-svelte/tests/discard-flow.spec.ts"
+      ],
+      "note": "Only visible candidate objects in the tested cleanup choice."
     },
     "InteractionPresentationSurface.zone": {
       "stage": "unported",
@@ -2899,8 +2928,12 @@
       "signature": "2608cac5f1103bc7aef84f38f15e6123c438bde57b59e035030a48810683ac83"
     },
     "InteractionChoiceStatus.available": {
-      "stage": "unported",
-      "signature": "8a21024f0ca8a8577b916ae4af2b6ffeb2f5bd7e33d561e9a4f65c1764e67d06"
+      "stage": "engine-tested",
+      "signature": "8a21024f0ca8a8577b916ae4af2b6ffeb2f5bd7e33d561e9a4f65c1764e67d06",
+      "evidence": [
+        "client-svelte/tests/discard-flow.spec.ts"
+      ],
+      "note": "Only available cleanup candidates; rejected candidates fail closed."
     },
     "InteractionChoiceStatus.rejected": {
       "stage": "unported",
@@ -3095,8 +3128,12 @@
       "signature": "894c98d19a8a0438cb6ee2f5d1bf7db2eb05ab2df77afc94836d369580a6b9de"
     },
     "InteractionResponseSpec.select": {
-      "stage": "unported",
-      "signature": "00b1e1fe9768a934b9d1bda8dc1a07fb400235d9069abba5268f021be31aff3b"
+      "stage": "engine-tested",
+      "signature": "00b1e1fe9768a934b9d1bda8dc1a07fb400235d9069abba5268f021be31aff3b",
+      "evidence": [
+        "client-svelte/tests/discard-flow.spec.ts"
+      ],
+      "note": "One exact-count cleanup case; aggregates, up-to and other selections remain open."
     },
     "InteractionResponseSpec.assignAmounts": {
       "stage": "unported",
@@ -3151,8 +3188,12 @@
       "signature": "dd075c98796366a5b8929afdf164beb618625f66bce599b08024b1c7ed532abd"
     },
     "InteractionOpportunityResponse.schema": {
-      "stage": "unported",
-      "signature": "ac16ab087df62035d73c3f4855fe6cd87f81a7b0d3a5dec3257c7e226fa7c4fa"
+      "stage": "integrated",
+      "signature": "ac16ab087df62035d73c3f4855fe6cd87f81a7b0d3a5dec3257c7e226fa7c4fa",
+      "evidence": [
+        "client-svelte/src/lib/choice/discardSelection.test.ts"
+      ],
+      "note": "Only the explicitly bound exact card-selection schema."
     },
     "InteractionProgress.$shape": {
       "stage": "unported",
@@ -3271,8 +3312,12 @@
       "signature": "3df8dd123ac58e3499c52ba5ec96f60a160260ae012602edb444489306ddbbea"
     },
     "InteractionResponse.select": {
-      "stage": "unported",
-      "signature": "bbeb8616754269d7a6735545347487f43535b8b57c889b36ecf60d2e8ec4b342"
+      "stage": "react-compared",
+      "signature": "bbeb8616754269d7a6735545347487f43535b8b57c889b36ecf60d2e8ec4b342",
+      "evidence": [
+        "client-svelte/tests/discard-differential.spec.ts"
+      ],
+      "note": "Single-card cleanup with one fixture and seed; not all responses or multi-selection."
     },
     "InteractionResponse.assignAmounts": {
       "stage": "unported",

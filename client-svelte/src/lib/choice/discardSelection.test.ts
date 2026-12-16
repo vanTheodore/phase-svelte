@@ -34,6 +34,11 @@ describe('engine-bound cleanup discard', () => {
     const authority = viewer(); authority.authorizedSubmitters = [1];
     expect(discardSelectionOffer(waiting, authority, state, 3, 9)!.key).not.toBe(base.key);
   });
+  it('keeps the original prompt order without changing choice identities', () => {
+    const reordered = { type: 'DiscardToHandSize', data: { player: 0, count: 1, cards: [12, 11] } } as WaitingFor;
+    const offer = discardSelectionOffer(reordered, viewer(), state, 3, 9)!;
+    expect(offer.cards).toEqual([{ objectId: 12, choiceId: 'choice-12' }, { objectId: 11, choiceId: 'choice-11' }]);
+  });
   it('binds only the exact variants of the original discard family', () => {
     const common = { player: 0, count: 1, cards: [11, 12] };
     const bind = (prompt: unknown) => discardSelectionOffer(prompt as WaitingFor, viewer(), state, 3, 9);
