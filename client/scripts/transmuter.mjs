@@ -86,6 +86,13 @@ export function report(targetRef = 'origin/main') {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
+    if (args.includes('--interactions')) {
+      const { atlas } = await import('./interaction-atlas.mjs');
+      const result = atlas();
+      if (args.includes('--json')) console.log(JSON.stringify(result, null, 2));
+      else console.log(`Interaction Atlas: ${result.items.length} protocol entries; ${result.unknown.length} unknown, ${result.removed.length} removed, ${result.changed.length} changed, ${result.invalid.length} invalid. ${result.limitations}`);
+      if (args.includes('--check') && (result.unknown.length || result.removed.length || result.changed.length || result.invalid.length)) process.exitCode = 1;
+    } else {
     const at = args.indexOf('--target');
     if (at !== -1 && !args[at + 1]) throw new Error('--target requires a Git commit or ref');
     const result = report(at === -1 ? undefined : args[at + 1]);
@@ -95,6 +102,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       for (const [name, p] of Object.entries(result.progress).sort()) console.log(`${name}: ${p.total} total, ${p.translation} translation, ${p.integration} integration, ${p.certified} certified, ${p.unmapped} unmapped, ${p.stale} stale`);
       for (const entry of result.mapped) console.log(`${entry.stage.padEnd(11)} ${entry.react} -> ${entry.svelte} | ${entry.pending.length} changed paths${entry.stale ? ' | REVIEW' : ''}`);
       console.log('Use --json for target changes (including renames), transitive imports, tests, and stale reasons. Static reachability is not semantic parity.');
+    }
     }
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

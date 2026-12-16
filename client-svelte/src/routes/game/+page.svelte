@@ -7,6 +7,12 @@
   import i18n from '../../../../client/src/i18n/core';
   import { focusDialog } from '../../lib/dialog/focusDialog';
   import ZoneViewer from '../../lib/zone/ZoneViewer.svelte';
+  import DiscardChoice from '../../lib/choice/DiscardChoice.svelte';
+  import { discardSelectionOffer, discardSelectionSubmission, type DiscardSelectionOffer } from '../../../../client/src/viewmodel/discardSelection';
+  import type { InteractionChoiceId } from '../../../../client/src/adapter/generated/interaction';
+  import { dispatchInteraction } from '../../../../client/src/game/dispatch';
+  import { getCanActForWaitingState, getPlayerId } from '../../../../client/src/hooks/playerIdCore';
+  import { useGameStore } from '../../../../client/src/stores/gameStoreCore';
   let language = $state(i18n.language);
   $effect(() => { const changed = (value: string) => { language = value; }; i18n.on('languageChanged', changed); return () => { i18n.off('languageChanged', changed); }; });
   function t(key: string) { language; return i18n.t(key, { ns: 'game' }); }
@@ -22,6 +28,8 @@
   let reviewingGame = $state(false);
   let viewingZone = $state<{ zone: 'library' | 'graveyard' | 'exile'; player: number } | null>(null);
 
+  let discardOffer = $derived(discardSelectionOffer($game.waitingFor, $game.viewerInteraction, $game.gameState, $game.gameSessionGeneration, $game.engineCommitEpoch));
+
   // The original engine enumerates simultaneous mulligan choices for every
   // pending seat. The flat viewer result can consequently contain the exact
   // same payload more than once; this UI always submits for seat 0. Collapse
@@ -29,6 +37,7 @@
   let displayedActions = $derived.by(() => {
     const seen = new Set<string>();
     return $game.legalActions.filter(action => {
+      if (action.type === 'SelectCards' && discardOffer) return false;
       if (action.type !== 'MulliganDecision') return true;
       const key = JSON.stringify(action);
       if (seen.has(key)) return false;
@@ -58,6 +67,23 @@
     error = '';
     try { await session.act(action); }
     catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
+    finally { busy = false; }
+  }
+  async function confirmDiscard(offer: DiscardSelectionOffer, selected: InteractionChoiceId[]) {
+    if (!session || busy) return;
+    const current = useGameStore.getState();
+    const live = discardSelectionOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch);
+    const submission = discardSelectionSubmission(offer, selected);
+    if (!live || live.key !== offer.key || !submission || !getCanActForWaitingState()) {
+      error = 'This decision is no longer available.';
+      return;
+    }
+    busy = true;
+    error = '';
+    try {
+      const result = await dispatchInteraction(submission, getPlayerId());
+      if (result.status !== 'applied') error = 'This decision is no longer available.';
+    } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
     finally { busy = false; }
   }
   function close() {
@@ -117,7 +143,10 @@
 
 {#if started && $game.gameState}
   {@const state = $game.gameState}
-  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!discardOffer} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  {#if discardOffer}
+    {#key discardOffer.key}<DiscardChoice offer={discardOffer} {state} {busy} {language} onconfirm={(offer, ids) => void confirmDiscard(offer, ids)} />{/key}
+  {/if}
   {#if state.waiting_for.type === 'GameOver' && !reviewingGame}
     <div role="presentation" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5">
       <div use:focusDialog role="dialog" tabindex="-1" aria-modal="true" aria-label={t('gamePage.gameOver.complete')} class="rounded-xl border border-cyan-700 bg-slate-950 p-8 text-center text-white shadow-2xl">

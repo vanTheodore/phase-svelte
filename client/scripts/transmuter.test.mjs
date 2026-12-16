@@ -5,7 +5,8 @@ import { report } from './transmuter.mjs';
 
 test('maps reviewed components and exposes unmapped candidates and shared dependencies', () => {
   const result = report('b18faccb29ba9b68b06b830ef9fe377182a1cd34');
-  assert.ok(result.unmapped.includes('client/src/pages/GamePage.tsx'));
+  assert.ok(result.mapped.some(entry => entry.react === 'client/src/pages/GamePage.tsx'));
+  assert.ok(result.unmapped.length > 0);
   assert.ok(result.mapped.length >= 4);
   const toast = result.mapped.find(entry => entry.react.endsWith('/AppToast.tsx'));
   assert.equal(toast.status, 'partial');

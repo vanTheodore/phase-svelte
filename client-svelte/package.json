@@ -7,11 +7,12 @@
     "protocol:generate": "node ../scripts/protocol-versions.mjs generate",
     "protocol:check": "node ../scripts/check-protocol-version.mjs",
     "dev": "bun run protocol:generate && vite dev",
-    "build": "bun run protocol:generate && bun run protocol:check && vite build",
+    "build": "bun run protocol:generate && bun run protocol:check && bun run interaction:check && vite build",
     "preview": "vite preview",
-    "check": "bun run protocol:generate && bun run protocol:check && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "bun run protocol:generate && bun run protocol:check && bun run interaction:check && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "interaction:check": "node ../client/scripts/interaction-atlas.mjs --check"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",

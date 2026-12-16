@@ -430,6 +430,36 @@
         "client-svelte/tests/priority-flow.spec.ts"
       ],
       "stage": "translation"
+    },
+    {
+      "react": "client/src/components/modal/CardChoiceModal.tsx",
+      "svelte": "client-svelte/src/lib/choice/DiscardChoice.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/discardSelection.ts",
+        "client/src/adapter/generated/interaction/index.ts",
+        "client/src/game/dispatch.ts"
+      ],
+      "tests": [
+        "client-svelte/src/lib/choice/discardSelection.test.ts",
+        "client-svelte/tests/discard-flow.spec.ts",
+        "client-svelte/tests/discard-differential.spec.ts"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/modal/ChoiceOverlay.tsx",
+      "svelte": "client-svelte/src/lib/choice/ChoiceOverlay.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/i18n/core.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/discard-flow.spec.ts"
+      ],
+      "stage": "translation"
     }
   ]
 }
