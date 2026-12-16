@@ -584,15 +584,26 @@ function passTurnStillApplies(submission: InteractionSubmission): boolean {
     && live.response.data.choiceId === submission.response.data.choiceId;
 }
 
+/** A Pass turn offer is projected for the local viewer, including team seats
+ * that already passed and combat declarations. Do not substitute the ordinary
+ * priority actor list: it does not describe who may install Pass turn. Without
+ * an offer an older engine remains the authority on actor authorization. */
+function passTurnActorAuthorized(actor: number): boolean {
+  const store = useGameStore.getState();
+  if (!store.gameState || !store.waitingFor) return false;
+  return currentPassTurn(store) ? actor === getPlayerId() : true;
+}
+
 /**
  * Whether an action whose send was lost to an engine failure is sent again on the
  * board the recovery restored. A one-shot priority-mode pick never is: the player
  * may have chosen again while the recovery ran, and an older Auto-pass the engine
  * then holds would outrank the newer pick. The preference sync sends the current
  * choice on the restored board, and the tile shows the mode the engine really holds.
+ * A Pass turn (opaque or raw) also answers one decision, not the restored one.
  */
 export function replaysAfterRecovery(action: DispatchCommand): boolean {
-  return action.type !== "PassTurnInteraction" && action.type !== "SetPriorityPassingMode";
+  return action.type !== "PassTurnInteraction" && action.type !== "SetAutoPass" && action.type !== "SetPriorityPassingMode";
 }
 
 function isStandingLocalAction(action: DispatchCommand): boolean {
@@ -611,19 +622,13 @@ function selectedPositionRefused(next: PendingLocalAction): boolean {
 function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | null {
   if (!isBoundGameSessionCurrent(next.session)) return "queue-dropped";
   if (next.action.type === "PassTurnInteraction") {
-    return !selectedPositionRefused(next) && passTurnStillApplies(next.action.submission) ? null : "queue-dropped";
+    return !selectedPositionRefused(next) && passTurnActorAuthorized(next.actor) && passTurnStillApplies(next.action.submission) ? null : "queue-dropped";
   }
   if (next.action.type === "SetAutoPass") {
     const bound = next.rawPassTurn;
     const store = useGameStore.getState();
     const state = store.gameState;
-    const viewers = store.viewerInteraction;
-    const actors = state?.derived?.priority_decision_bindings;
-    const authorized = viewers
-      ? viewers.canSubmit && viewers.authorizedSubmitters.includes(next.actor)
-      : actors?.length ? actors.some(binding => binding.authorized_actor === next.actor)
-        : state?.priority_player === next.actor;
-    if (!bound || !state || store.waitingFor?.type !== "Priority" || !authorized
+    if (!bound || !state || !passTurnActorAuthorized(next.actor)
       || state.turn_number !== bound.turn || state.priority_player !== bound.priorityPlayer
       || state.derived?.priority_window_identity !== bound.window || selectedPositionRefused(next)) return "queue-dropped";
     // The current engine offer is a decision identity, not an instruction to
@@ -895,7 +900,7 @@ async function runAction(
     const cause = passDropCause(pass, actor, automated);
     if (cause) return dropped(cause);
   }
-  if (action.type === "PassTurnInteraction" && !passTurnStillApplies(action.submission)) return dropped();
+  if (action.type === "PassTurnInteraction" && (!passTurnActorAuthorized(actor) || !passTurnStillApplies(action.submission))) return dropped();
   const interactionPass = action.type === "PassTurnInteraction"
     ? action.submission : pass && "interactionId" in pass ? pass : undefined;
   if (binding) {
@@ -1230,7 +1235,7 @@ async function processQueue(generation: DispatchGeneration): Promise<void> {
         // the refusal `dispatchAction` makes on entry (see `undoLastAction`),
         // made again here, since the queue drains while the engine answers.
         if (useGameStore.getState().pendingUndoId !== null
-          && (next.session === null || next.action.type === "PassTurnInteraction")) {
+          && (next.session === null || next.action.type === "PassTurnInteraction" || next.action.type === "SetAutoPass")) {
           debugLog(`queued action refused during an undo: ${next.action.type}`, "info");
           next.settle({ status: "superseded", cause: "undo" });
           continue;
@@ -1350,8 +1355,13 @@ async function dispatchActionInternal(
   observer?: OutcomeObserver,
   stillWanted?: () => boolean,
 ): Promise<DispatchOutcome> {
+  // Raw Pass turn is a decision, not a session-independent preference. Bind
+  // both queued and in-flight work to the adapter and game that received it.
+  const current = useGameStore.getState();
+  const scopedSession = session ?? (action.type === "SetAutoPass" && current.adapter
+    ? { adapter: current.adapter, generation: current.gameSessionGeneration } : null);
   try {
-    return await admitAction(action, actor, session, proposal, proposalOutcome, automated, retry, quiet, observer, stillWanted);
+    return await admitAction(action, actor, scopedSession, proposal, proposalOutcome, automated, retry, quiet, observer, stillWanted);
   } catch (error) {
     // Also covers a failure before active processing begins.
     observer?.({ status: "refused", error });
@@ -1383,13 +1393,13 @@ async function admitAction(
   // engine, which may already hold the restored game (see `undoLastAction`).
   // Session-bound preferences on legacy adapters still go through. The local
   // adapter admits them after release of the owned Undo fence.
-  if (pendingUndoId !== null && (session === null || action.type === "PassTurnInteraction")) {
+  if (pendingUndoId !== null && (session === null || action.type === "PassTurnInteraction" || action.type === "SetAutoPass")) {
     debugLog(`dispatch refused during an undo: ${action.type}`, "info");
     return decide({ status: "superseded", cause: "undo" });
   }
   // The same holds while recovery restores a save: the engine already holds
   // the restored game and a click on the old board would be dropped with it.
-  if (engineRecovering && (session === null || action.type === "PassTurnInteraction")) {
+  if (engineRecovering && (session === null || action.type === "PassTurnInteraction" || action.type === "SetAutoPass")) {
     debugLog(`dispatch refused during engine recovery: ${action.type}`, "info");
     return decide({ status: "superseded", cause: "recovery" });
   }
@@ -1419,7 +1429,10 @@ async function admitAction(
       return decide({ status: "superseded", cause });
     }
   }
-  if (action.type === "PassTurnInteraction" && !passTurnStillApplies(action.submission)) {
+  if (action.type === "PassTurnInteraction" && (!passTurnActorAuthorized(actor) || !passTurnStillApplies(action.submission))) {
+    return decide({ status: "superseded", cause: "queue-dropped" });
+  }
+  if (action.type === "SetAutoPass" && !passTurnActorAuthorized(actor)) {
     return decide({ status: "superseded", cause: "queue-dropped" });
   }
 
@@ -1475,7 +1488,7 @@ async function admitAction(
         proposalOutcome,
         automated,
         pass,
-        rawPassTurn: submittedAction.type === "SetAutoPass" && currentDecision.gameState && currentWaitingFor?.type === "Priority"
+        rawPassTurn: submittedAction.type === "SetAutoPass" && currentDecision.gameState && currentWaitingFor
           ? { turn: currentDecision.gameState.turn_number, priorityPlayer: currentDecision.gameState.priority_player,
               window: currentDecision.gameState.derived?.priority_window_identity, seq: currentDecision.lastCommittedSeq,
               prompt: currentWaitingFor, offer: currentPassTurn(currentDecision) }

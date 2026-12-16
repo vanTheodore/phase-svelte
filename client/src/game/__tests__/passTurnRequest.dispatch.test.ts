@@ -12,7 +12,7 @@ import {
   gameStateFactory,
 } from "../../test/factories/gameStateFactory";
 import { isAutomaticPassHeld } from "../automaticPassHold";
-import { abandonPendingDispatches, dispatchAction, subscribeDispatchBusy } from "../dispatch";
+import { abandonPendingDispatches, dispatchAction, dispatchActionWithOutcome, dispatchPassTurnInteraction, subscribeDispatchBusy } from "../dispatch";
 import { dispatchPassTurn } from "../passTurnRequest";
 
 // A "Fewer stops" Pass turn over the real dispatch pipeline: the press sends the
@@ -109,6 +109,13 @@ describe("dispatchPassTurn on Fewer stops", () => {
     expect(actions).toEqual([]);
   });
 
+  it("does not send an engine-issued offer as the wrong authorized actor", async () => {
+    const { interactions, actions } = seed();
+    await dispatchPassTurnInteraction(OFFER, 1);
+    expect(interactions).toEqual([]);
+    expect(actions).toEqual([]);
+  });
+
   it("sends nothing when the engine publishes no Pass turn: no raw-request fallback", async () => {
     const { interactions, actions } = seed(base);
     await dispatchPassTurn();
@@ -125,6 +132,24 @@ describe("dispatchPassTurn on Fewer stops", () => {
     release();
     await sent;
     expect(interactions).toEqual([OFFER]);
+  });
+
+  it("holds a simultaneous automatic pass while the engine-issued turn press is in flight", async () => {
+    const { adapter, interactions, actions } = seed();
+    useGameStore.setState({ autoPassRecommended: true });
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitInteraction!).mockImplementation(async submission => {
+      interactions.push(submission); entered(); await gate; return { events: [] } as unknown as SubmitResult;
+    });
+    const press = dispatchPassTurn();
+    await started;
+    await dispatchAction({ type: "PassPriority" }, 0, { automated: true });
+    expect(actions).toEqual([]);
+    expect(interactions).toEqual([OFFER]);
+    release(); await press;
+    expect(isAutomaticPassHeld()).toBe(false);
   });
 
   it("holds the automatic pass from the press until the submission settles", async () => {
@@ -228,6 +253,21 @@ describe("dispatchPassTurn on Fewer stops", () => {
     expect(useGameStore.getState().gameState?.derived?.priority_window_identity).toBe(7);
   });
 
+  it("drops a queued engine offer if the engine withdraws it", async () => {
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    const changed: GameState = { ...clicked, priority_player: 1, waiting_for: { type: "Priority", data: { player: 1 } }, derived: { ...clicked.derived, pass_turn_submission: null } };
+    const { adapter, interactions, actions } = seed(clicked, { after: () => changed });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => { actions.push(action); entered(); await gate; return { events: [] }; });
+    const first = dispatchAction({ type: "SetPhaseStops", data: { stops: [] } });
+    await started;
+    const press = dispatchPassTurn();
+    release(); await Promise.all([first, press]);
+    expect(actions.map(action => action.type)).toEqual(["SetPhaseStops"]);
+    expect(interactions).toEqual([]);
+  });
+
   it("does not rebind the press to a new window that an action queued ahead of its admission opens", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -287,6 +327,36 @@ describe("dispatchPassTurn on every other mode", () => {
 });
 
 
+describe("Pass turn at declaration prompts", () => {
+  it.each(["DeclareAttackers", "DeclareBlockers"] as const)("preserves the engine-issued offer at %s", async kind => {
+    const state = { ...clicked, waiting_for: { type: kind, data: { player: 0 } } } as unknown as GameState;
+    const { interactions } = seed(state);
+    await dispatchPassTurn();
+    expect(interactions).toEqual([OFFER]);
+  });
+  it.each(["DeclareAttackers", "DeclareBlockers"] as const)("keeps the queued raw request for the same %s offer", async kind => {
+    usePreferencesStore.setState({ priorityPassingMode: "Standard" });
+    const state = { ...clicked, waiting_for: { type: kind, data: { player: 0 } } } as unknown as GameState;
+    const { adapter, actions } = seed(state);
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => { actions.push(action); if (action.type === "SetPhaseStops") { entered(); await gate; } return { events: [] }; });
+    const first = dispatchAction({ type: "SetPhaseStops", data: { stops: [] } });
+    await started;
+    const press = dispatchPassTurn();
+    release(); await Promise.all([first, press]);
+    expect(actions.map(action => action.type)).toEqual(["SetPhaseStops", "SetAutoPass"]);
+  });
+  it.each(["DeclareAttackers", "DeclareBlockers"] as const)("preserves a raw Pass turn at %s", async kind => {
+    usePreferencesStore.setState({ priorityPassingMode: "Standard" });
+    const state = { ...clicked, waiting_for: { type: kind, data: { player: 0 } } } as unknown as GameState;
+    const { actions } = seed(state);
+    await dispatchPassTurn();
+    expect(actions.map(action => action.type)).toEqual(["SetAutoPass"]);
+  });
+});
+
 describe("dispatch mutex observation", () => {
   it("reports in-flight work and releases once after it settles", async () => {
     const { adapter } = seed();
@@ -344,6 +414,19 @@ describe("raw Pass turn decision binding", () => {
     await Promise.all([first, second]);
     return actions;
   }
+  it("refuses a raw request by a non-authorized actor at admission", async () => {
+    const { actions } = seed(clicked);
+    await expect(dispatchActionWithOutcome(request, 1)).resolves.toMatchObject({ status: "superseded" });
+    expect(actions).toEqual([]);
+  });
+
+  it("honors an engine-published turn-control binding at admission", async () => {
+    const controlled = { ...clicked, priority_player: 1, derived: { ...clicked.derived, priority_decision_bindings: [{ semantic_owner: 1, authorized_actor: 0 }] } };
+    const { actions } = seed(controlled);
+    await dispatchActionWithOutcome(request, 0);
+    expect(actions).toEqual([request]);
+  });
+
   it("keeps a queued request when the engine still publishes the same decision", async () => {
     expect((await queuedAfter({ ...clicked })).map(action => action.type)).toEqual(["SetPhaseStops", "SetAutoPass"]);
   });
@@ -369,6 +452,36 @@ describe("raw Pass turn decision binding", () => {
     const second = dispatchPassTurn();
     release(); await Promise.all([first, second]);
     expect(actions.map(action => action.type)).toEqual(["SetPhaseStops"]);
+  });
+
+  it("does not send a queued raw request after the game session changes", async () => {
+    usePreferencesStore.setState({ priorityPassingMode: "Standard" });
+    const { adapter, actions } = seed(clicked);
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => { actions.push(action); if (action.type === "SetPhaseStops") { entered(); await gate; } return { events: [] }; });
+    const first = dispatchAction({ type: "SetPhaseStops", data: { stops: [] } });
+    await started;
+    const press = dispatchPassTurn();
+    useGameStore.setState({ gameSessionGeneration: useGameStore.getState().gameSessionGeneration + 1 });
+    release(); await Promise.all([first, press]);
+    expect(actions.map(action => action.type)).toEqual(["SetPhaseStops"]);
+  });
+
+  it("does not publish an in-flight raw request's result into a replacement session", async () => {
+    usePreferencesStore.setState({ priorityPassingMode: "Standard" });
+    const { adapter, actions } = seed(clicked);
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => { actions.push(action); entered(); await gate; return { events: [] }; });
+    const press = dispatchPassTurn();
+    await started;
+    useGameStore.setState({ gameSessionGeneration: useGameStore.getState().gameSessionGeneration + 1 });
+    release(); await press;
+    expect(actions).toEqual([request]);
+    expect(adapter.getSnapshot).not.toHaveBeenCalled();
   });
 
   it("serializes two identical presses and a later cancellation without losing the cancellation", async () => {
@@ -406,9 +519,9 @@ describe("raw Pass turn decision binding", () => {
     expect(actions.map(action => action.type)).toEqual(["PassPriority"]);
   });
 
-  it("drops the queued press if the actor loses authorization even with the same offer", async () => {
-    const changed = { ...clicked, derived: { ...clicked.derived, priority_decision_bindings: [{ semantic_owner: 0, authorized_actor: 1 }] } };
-    expect((await queuedAfter(changed)).map(action => action.type)).toEqual(["SetPhaseStops"]);
+  it("keeps the viewer's offer even if ordinary priority bindings omit that seat", async () => {
+    const changed = { ...clicked, derived: { ...clicked.derived, priority_decision_bindings: [{ semantic_owner: 1, authorized_actor: 1 }] } };
+    expect((await queuedAfter(changed)).map(action => action.type)).toEqual(["SetPhaseStops", "SetAutoPass"]);
   });
 
   it.each(["undo", "abandoned"] as const)("drops a queued press after %s", async cause => {

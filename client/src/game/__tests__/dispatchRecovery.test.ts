@@ -70,6 +70,10 @@ describe("which actions a recovery sends again on the restored board", () => {
     }
   });
 
+  it("does not replay a raw Pass turn into the restored decision", () => {
+    expect(replaysAfterRecovery({ type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } })).toBe(false);
+  });
+
   it("still sends an ordinary action again", () => {
     expect(replaysAfterRecovery(pass)).toBe(true);
   });
