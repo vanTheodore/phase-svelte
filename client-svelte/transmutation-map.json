@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "react": "client/src/components/chrome/AppShell.tsx",
+      "svelte": "client-svelte/src/lib/chrome/AppShell.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/index.css",
+        "client/src/i18n/core.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/shell.spec.ts",
+        "client-svelte/tests/navigation.spec.ts"
+      ]
+    },
+    {
+      "react": "client/src/components/chrome/AppToast.tsx",
+      "svelte": "client-svelte/src/lib/chrome/AppToast.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/stores/appToastStoreCore.ts",
+        "client/src/i18n/core.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/shell.spec.ts",
+        "client-svelte/src/lib/zustand-readable.test.ts"
+      ]
+    },
+    {
+      "react": "client/src/components/menu/MenuActionTile.tsx",
+      "svelte": "client-svelte/src/lib/menu/MenuActionTile.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/index.css"
+      ],
+      "tests": [
+        "client-svelte/tests/shell.spec.ts"
+      ]
+    },
+    {
+      "react": "client/src/components/menu/home/HomeDashboard.tsx",
+      "svelte": "client-svelte/src/routes/+page.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/i18n/core.ts",
+        "client/src/index.css"
+      ],
+      "tests": [
+        "client-svelte/tests/shell.spec.ts"
+      ]
+    },
+    {
+      "react": "client/src/components/board/PTBox.tsx",
+      "svelte": "client-svelte/src/lib/board/PTBox.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/cardProps.ts",
+        "client/src/viewmodel/attribution.ts"
+      ],
+      "tests": [
+        "client-svelte/src/lib/board/PTBox.test.ts",
+        "client/src/test/transmutationPTBox.ts",
+        "client-svelte/tests/differential.spec.ts"
+      ]
+    }
+  ]
+}
