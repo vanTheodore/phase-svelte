@@ -70,12 +70,21 @@
       "signature": "09ead64e4c55a408920eb4ea172c9114605159f773facd06b723ef525a393041"
     },
     "WaitingFor.DeclareAttackers": {
-      "stage": "unported",
-      "signature": "9f3e2ede6c33b4b22ccf894aff0f732ed504af1c0bb53fd6f403ba4ec37f0263"
+      "stage": "engine-tested",
+      "signature": "9f3e2ede6c33b4b22ccf894aff0f732ed504af1c0bb53fd6f403ba4ec37f0263",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
     },
     "WaitingFor.DeclareBlockers": {
-      "stage": "unported",
-      "signature": "423b6dbeb8cf8d4d7e1d549a10bac8c8e8dfb16a865c03302b94fa8f816ebf4a"
+      "stage": "engine-tested",
+      "signature": "423b6dbeb8cf8d4d7e1d549a10bac8c8e8dfb16a865c03302b94fa8f816ebf4a",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
     },
     "WaitingFor.GameOver": {
       "stage": "unported",
@@ -1328,8 +1337,12 @@
       "signature": "ac11f777bb7f3f09af2e42c448ccc679b622e08955d4eeb1705e48e1df621552"
     },
     "InteractionWaitingForCode.relations": {
-      "stage": "unported",
-      "signature": "8af78eed7cbd3a60906bfc215553811b087932d5b5048c6cf8d88bcc7c1d988f"
+      "stage": "engine-tested",
+      "signature": "8af78eed7cbd3a60906bfc215553811b087932d5b5048c6cf8d88bcc7c1d988f",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React. Tambi\u00e9n bloqueo 1 contra 1 sin requisitos (PHASE_WARFARE_BLOCK=1)."
     },
     "InteractionWaitingForCode.manaGroups": {
       "stage": "unported",
@@ -1556,12 +1569,21 @@
       "signature": "08ff0df794e6bfb3eccfdc70bcd6c8b8c5e2b1afd6abdb73cc4cc62fd95a7ce9"
     },
     "InteractionIntentCode.attack": {
-      "stage": "unported",
-      "signature": "5606de526d2238f4b51f8462f7b507adcfa1222b3d9ad141c5c75ffa72f5f160"
+      "stage": "engine-tested",
+      "signature": "5606de526d2238f4b51f8462f7b507adcfa1222b3d9ad141c5c75ffa72f5f160",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
     },
     "InteractionIntentCode.block": {
-      "stage": "unported",
-      "signature": "e7cb19a5f148e6ec1664df15935013f7ca50f7006f4c2cba9b6f9151bda2dc4a"
+      "stage": "engine-tested",
+      "signature": "e7cb19a5f148e6ec1664df15935013f7ca50f7006f4c2cba9b6f9151bda2dc4a",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
     },
     "InteractionIntentCode.damage": {
       "stage": "unported",
@@ -2496,8 +2518,12 @@
       "signature": "82b5f96f9efac3afeb6b362260d2a7d9a7a26b0c8fcd11212aac5ea0dfe001a1"
     },
     "InteractionRoleCode.attackTarget": {
-      "stage": "unported",
-      "signature": "03e32802ab33497f8891c454bd304e64b2d543a604158d36cd72eee3317c55bf"
+      "stage": "engine-tested",
+      "signature": "03e32802ab33497f8891c454bd304e64b2d543a604158d36cd72eee3317c55bf",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
     },
     "InteractionRoleCode.target": {
       "stage": "unported",
@@ -2512,20 +2538,34 @@
       "signature": "a17cfdd0800148bb8f3dfc8cc06fe7d44fea5612724a5848b44ac3df8e516fce"
     },
     "InteractionRoleCode.attacker": {
-      "stage": "unported",
-      "signature": "a5d32fbe5c8e73d538d74b060900746bf9004c4843ecb0b06b1b6eeeb0b368c0"
+      "stage": "engine-tested",
+      "signature": "a5d32fbe5c8e73d538d74b060900746bf9004c4843ecb0b06b1b6eeeb0b368c0",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
     },
     "InteractionRoleCode.bandCount": {
       "stage": "unported",
       "signature": "401b0140db3b8a85b5395a5fbaf998a6b21f31139f0cc4d7201029a1ccc995d4"
     },
     "InteractionRoleCode.blocker": {
-      "stage": "unported",
-      "signature": "75397267672b48a0d8fead1b43b54c0875debb0c9bf077866fb081a96930fb46"
+      "stage": "engine-tested",
+      "signature": "75397267672b48a0d8fead1b43b54c0875debb0c9bf077866fb081a96930fb46",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
     },
     "InteractionRoleCode.blocked": {
-      "stage": "unported",
-      "signature": "7b92de7d08814ff2863dbd0239cdcb3cd107364ebf588b5d95693527f066f106"
+      "stage": "engine-tested",
+      "signature": "7b92de7d08814ff2863dbd0239cdcb3cd107364ebf588b5d95693527f066f106",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
     },
     "InteractionRoleCode.untap": {
       "stage": "unported",
@@ -2952,12 +2992,21 @@
       "signature": "f56e19c8d279e2c814ae1e0b12e26366ccdfc05c9aee7a2fac3ac462ab858332"
     },
     "InteractionRelationSourceConstraint.atMostOne": {
-      "stage": "unported",
-      "signature": "6546dd1577f8a590e2893f76c1a9f003e8c148b7aa2f9d6c269447df5f18af91"
+      "stage": "engine-tested",
+      "signature": "6546dd1577f8a590e2893f76c1a9f003e8c148b7aa2f9d6c269447df5f18af91",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
     },
     "InteractionRelationSourceConstraint.engineValidated": {
-      "stage": "unported",
-      "signature": "33103afd777b43223b1e52be3a897728766d07187e153b82535c99c2a1a3e071"
+      "stage": "engine-tested",
+      "signature": "33103afd777b43223b1e52be3a897728766d07187e153b82535c99c2a1a3e071",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
     },
     "InteractionDamageAssignmentMode.normal": {
       "stage": "unported",
@@ -3168,8 +3217,12 @@
       "signature": "b442db1559bf9c9af91032a74dd43ad335be15efb9899dba83ec9d3fd4166855"
     },
     "InteractionResponseSpec.relations": {
-      "stage": "unported",
-      "signature": "5b6ffc38a51b1de244d9f3e4ed3d960179561f5635131c999999425998e7d943"
+      "stage": "engine-tested",
+      "signature": "5b6ffc38a51b1de244d9f3e4ed3d960179561f5635131c999999425998e7d943",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React. Tambi\u00e9n bloqueo 1 contra 1 sin requisitos (PHASE_WARFARE_BLOCK=1)."
     },
     "InteractionResponseSpec.number": {
       "stage": "unported",
@@ -3332,8 +3385,12 @@
       "signature": "42b665c4ef743931a6fee6dbb7a96de5afea0e1099f2f63e78513a95d0f010a8"
     },
     "InteractionResponse.relations": {
-      "stage": "unported",
-      "signature": "7b6efeefa38270b1d098ff70d525c6ffeecbb63a14e666bd089857895fa4c6d4"
+      "stage": "engine-tested",
+      "signature": "7b6efeefa38270b1d098ff70d525c6ffeecbb63a14e666bd089857895fa4c6d4",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React. Tambi\u00e9n bloqueo 1 contra 1 sin requisitos (PHASE_WARFARE_BLOCK=1)."
     },
     "InteractionResponse.manaGroups": {
       "stage": "unported",

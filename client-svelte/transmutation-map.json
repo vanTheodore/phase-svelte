@@ -334,12 +334,16 @@
         "client/src/game/dispatch.ts",
         "client/src/game/passTurnRequest.ts",
         "client/src/viewmodel/passAdmission.ts",
-        "client/src/hooks/playerIdCore.ts"
+        "client/src/hooks/playerIdCore.ts",
+        "client/src/game/choiceDraftCore.ts",
+        "client/src/viewmodel/blockSelection.ts"
       ],
       "tests": [
         "client-svelte/tests/spell-flow.spec.ts",
         "client-svelte/tests/priority-flow.spec.ts",
-        "client-svelte/src/lib/board/ActionButton.test.ts"
+        "client-svelte/src/lib/board/ActionButton.test.ts",
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
       ],
       "stage": "translation"
     },
@@ -460,6 +464,22 @@
         "client-svelte/tests/discard-flow.spec.ts"
       ],
       "stage": "translation"
+    },
+    {
+      "react": "client/src/components/controls/AttackTargetPicker.tsx",
+      "svelte": "client-svelte/src/lib/choice/AttackChoice.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/utils/combat.ts",
+        "client/src/viewmodel/attackSelection.ts",
+        "client/src/game/dispatch.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/attackSelection.test.ts"
+      ],
+      "stage": "integration"
     }
   ]
 }

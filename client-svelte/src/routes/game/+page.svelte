@@ -8,6 +8,13 @@
   import { focusDialog } from '../../lib/dialog/focusDialog';
   import ZoneViewer from '../../lib/zone/ZoneViewer.svelte';
   import DiscardChoice from '../../lib/choice/DiscardChoice.svelte';
+  import AttackChoice from '../../lib/choice/AttackChoice.svelte';
+  import BlockChoice from '../../lib/choice/BlockChoice.svelte';
+  import { blockSelectionOffer, blockSelectionSubmission, type BlockSelectionOffer } from '../../../../client/src/viewmodel/blockSelection';
+  import { canSubmitBlockDraft, type BlockOffer } from '../../../../client/src/game/choiceDraftCore';
+  import type { BlockerAssignments } from '../../../../client/src/stores/uiStoreCore';
+  import { attackSelectionOffer, attackSelectionSubmission, type AttackSelectionOffer } from '../../../../client/src/viewmodel/attackSelection';
+  import type { InteractionRelation } from '../../../../client/src/adapter/generated/interaction';
   import { discardSelectionOffer, discardSelectionSubmission, type DiscardSelectionOffer } from '../../../../client/src/viewmodel/discardSelection';
   import type { InteractionChoiceId } from '../../../../client/src/adapter/generated/interaction';
   import { dispatchInteraction } from '../../../../client/src/game/dispatch';
@@ -29,6 +36,16 @@
   let viewingZone = $state<{ zone: 'library' | 'graveyard' | 'exile'; player: number } | null>(null);
 
   let discardOffer = $derived(discardSelectionOffer($game.waitingFor, $game.viewerInteraction, $game.gameState, $game.gameSessionGeneration, $game.engineCommitEpoch));
+
+  let attackOffer = $derived.by(() => {
+    const current = $game;
+    return getCanActForWaitingState() ? attackSelectionOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch) : null;
+  });
+
+  let blockOffer = $derived.by(() => {
+    const current = $game;
+    return getCanActForWaitingState() ? blockSelectionOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch) : null;
+  });
 
   // The original engine enumerates simultaneous mulligan choices for every
   // pending seat. The flat viewer result can consequently contain the exact
@@ -83,6 +100,32 @@
     try {
       const result = await dispatchInteraction(submission, getPlayerId());
       if (result.status !== 'applied') error = 'This decision is no longer available.';
+    } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
+    finally { busy = false; }
+  }
+  async function confirmAttack(offer: AttackSelectionOffer, relations: InteractionRelation[]) {
+    if (!session || busy) return;
+    const current = useGameStore.getState();
+    const live = attackSelectionOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch);
+    const submission = attackSelectionSubmission(offer, relations);
+    if (!live || live.key !== offer.key || !submission || !getCanActForWaitingState()) { error = 'This decision is no longer available.'; return; }
+    busy = true; error = '';
+    try {
+      const result = await dispatchInteraction(submission, getPlayerId());
+      if (result.status !== 'applied') error = 'This decision was not accepted.';
+    } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
+    finally { busy = false; }
+  }
+  async function confirmBlock(offer: BlockSelectionOffer, draft: BlockOffer, assignments: BlockerAssignments) {
+    if (!session || busy) return;
+    const current = useGameStore.getState();
+    const live = blockSelectionOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch);
+    const submission = blockSelectionSubmission(offer, assignments);
+    if (!live || live.key !== offer.key || !submission || !canSubmitBlockDraft(draft, assignments)) { error = 'This decision is no longer available.'; return; }
+    busy = true; error = '';
+    try {
+      const result = await dispatchInteraction(submission, getPlayerId());
+      if (result.status !== 'applied') error = 'This decision was not accepted.';
     } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
     finally { busy = false; }
   }
@@ -143,7 +186,13 @@
 
 {#if started && $game.gameState}
   {@const state = $game.gameState}
-  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!discardOffer} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!discardOffer || !!attackOffer || !!blockOffer} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  {#if blockOffer}
+    {#key blockOffer.key}<BlockChoice offer={blockOffer} {busy} onconfirm={(offer, draft, assignments) => void confirmBlock(offer, draft, assignments)} />{/key}
+  {/if}
+  {#if attackOffer}
+    {#key attackOffer.key}<AttackChoice offer={attackOffer} {busy} onconfirm={(offer, relations) => void confirmAttack(offer, relations)} />{/key}
+  {/if}
   {#if discardOffer}
     {#key discardOffer.key}<DiscardChoice offer={discardOffer} {state} {busy} {language} onconfirm={(offer, ids) => void confirmDiscard(offer, ids)} />{/key}
   {/if}

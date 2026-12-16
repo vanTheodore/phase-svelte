@@ -24,6 +24,7 @@ test('flags new, deleted and structurally changed protocol entries and unsupport
 test('the manifest is complete, with unsupported decisions explicitly unported', () => {
   const result = atlas();
   assert.deepEqual([result.unknown, result.removed, result.changed, result.invalid], [[], [], [], []]);
-  assert.equal(result.items.find(row => row.key === 'WaitingFor.DeclareBlockers').stage, 'unported');
+  assert.equal(result.items.find(row => row.key === 'WaitingFor.DeclareBlockers').stage, 'engine-tested');
+  assert.equal(result.items.find(row => row.key === 'WaitingFor.AssignCombatDamage').stage, 'unported');
   assert.ok(result.items.find(row => row.key === 'WaitingFor.DiscardToHandSize').referenceLeads.some(file => file.endsWith('CardChoiceModal.tsx')));
 });
