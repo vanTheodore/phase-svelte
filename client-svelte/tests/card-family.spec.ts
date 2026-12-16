@@ -18,9 +18,11 @@ test('renders the original image lookup and inspects the same engine object', as
   await hand.getByRole('button', { name: 'Inspect Island' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Card inspection' });
   await expect(dialog.getByRole('img', { name: 'Island' })).toHaveAttribute('src', 'https://example.test/island.jpg');
-  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+  await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  const self = page.getByTestId('player-area-0');
+  await expect(hand.getByRole('button', { name: 'Inspect Island' }).first()).toBeFocused();
+  const self = page.locator('[data-player-zones="0"]');
   await self.getByRole('button', { name: /^Library/ }).click();
   const library = page.getByRole('dialog', { name: 'library viewer' });
   await expect(library.getByText('No visible cards.')).toBeVisible();

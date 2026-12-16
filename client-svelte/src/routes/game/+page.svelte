@@ -3,11 +3,13 @@
   import type { GameAction, GameObject, ObjectId } from '../../../../client/src/adapter/types';
   import { game, GameSession } from '../../lib/game/session';
   import CardImage from '../../lib/card/CardImage.svelte';
-  import PlayerArea from '../../lib/board/PlayerArea.svelte';
-  import PlayerHand from '../../lib/hand/PlayerHand.svelte';
+  import GameBoard from '../../lib/board/GameBoard.svelte';
+  import i18n from '../../../../client/src/i18n/core';
+  import { focusDialog } from '../../lib/dialog/focusDialog';
   import ZoneViewer from '../../lib/zone/ZoneViewer.svelte';
-  import ActionButton from '../../lib/board/ActionButton.svelte';
-  import StackDisplay from '../../lib/stack/StackDisplay.svelte';
+  let language = $state(i18n.language);
+  $effect(() => { const changed = (value: string) => { language = value; }; i18n.on('languageChanged', changed); return () => { i18n.off('languageChanged', changed); }; });
+  function t(key: string) { language; return i18n.t(key, { ns: 'game' }); }
 
   let session: GameSession | undefined;
   let playerDeck = $state('60 Island');
@@ -70,28 +72,35 @@
   function cardName(id: ObjectId): string {
     return visibleName($game.gameState?.objects[id]);
   }
-  function actionLabel(action: GameAction): string {
+  function actionLabel(action: GameAction, index: number): string {
     if (action.type === 'MulliganDecision') {
       const choice = action.data.choice;
-      return choice.type === 'UseSerumPowder'
-        ? `Mulligan: ${choice.type} (${cardName(choice.data.object_id)} #${choice.data.object_id})`
-        : `Mulligan: ${choice.type}`;
+      if (choice.type === 'Keep') return t('gamePage.mulligan.keepHand');
+      if (choice.type === 'Mulligan') return t('gamePage.mulligan.mulligan');
+      if (choice.type === 'UseSerumPowder') return `${cardName(choice.data.object_id)} #${choice.data.object_id}`;
     }
-    if (action.type === 'PlayLand' || action.type === 'CastSpell') return `${action.type}: ${cardName(action.data.object_id)}`;
-    if (action.type === 'ActivateAbility') return `ActivateAbility: ${cardName(action.data.source_id)} #${action.data.ability_index + 1}`;
+    if (action.type === 'PassPriority') {
+      const destination = $game.gameState?.derived?.pass_destination;
+      return destination?.type === 'Step' ? t(`phaseName.${destination.data}`) : destination?.type === 'NextTurn' ? t('advance.toNextTurn') : t('advance.passPriority');
+    }
+    if (action.type === 'PlayLand' || action.type === 'CastSpell') return cardName(action.data.object_id);
+    if (action.type === 'ActivateAbility') return `${cardName(action.data.source_id)} #${action.data.ability_index + 1}`;
     if (action.type === 'ChooseTarget') {
       const target = action.data.target;
-      return target === null ? 'ChooseTarget: none' : 'Object' in target ? `ChooseTarget: ${cardName(target.Object)} #${target.Object}` : `ChooseTarget: Player ${target.Player + 1}`;
+      return target === null ? 'None' : 'Object' in target ? `${cardName(target.Object)} #${target.Object}` : `Player ${target.Player + 1}`;
     }
-    if (action.type === 'ChooseOption') return `ChooseOption: ${action.data.choice}`;
-    if (action.type === 'ChooseBranch' || action.type === 'ChooseReplacement' || action.type === 'ChooseCastingVariant') return `${action.type}: ${action.data.index + 1}`;
-    return 'data' in action ? `${action.type}: ${JSON.stringify(action.data)}` : action.type;
+    if (action.type === 'ChooseOption') return String(action.data.choice);
+    if (action.type === 'ChooseBranch' || action.type === 'ChooseReplacement' || action.type === 'ChooseCastingVariant') return `${index + 1}`;
+    // The remaining decision families have not yet been ported. Preserve their
+    // engine payloads in the existing action surface without leaking enum names.
+    return `${index + 1}: ${'data' in action ? JSON.stringify(action.data) : 'Continue'}`;
   }
   onDestroy(close);
 </script>
 
 <svelte:head><title>Game · Phase</title></svelte:head>
-<section aria-label="Game setup" class="space-y-5">
+{#if !started}
+<section aria-label="Game setup" class="mx-auto max-w-3xl space-y-5 px-6 py-10">
   <a href="/foundation" class="text-sm text-slate-400">Foundation status</a>
   <p class="text-xs uppercase tracking-widest text-amber-200">First contact · experimental</p>
   <h1 class="text-3xl font-semibold">Play Phase</h1>
@@ -108,38 +117,25 @@
   {/if}
   {#if error}<p role="alert" class="rounded border border-red-500 p-3 text-red-200">{error}</p>{/if}
 </section>
+{/if}
 
 {#if started && $game.gameState}
   {@const state = $game.gameState}
-  <section aria-label="Battlefield" class="mt-8 space-y-6">
-    <div class="flex flex-wrap justify-between gap-3 border-y border-stone-700 py-4">
-      <span>Turn {state.turn_number} · {state.phase}</span>
-      <span>Priority: Player {state.priority_player + 1}</span>
-      <span>Snapshot {$game.lastCommittedSeq}</span>
-    </div>
-    <div aria-label="Permanents" role="region" class="flex min-h-[360px] flex-col gap-2">
-      {#each [...state.players].reverse() as player (player.id)}<PlayerArea {state} {player} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} />{/each}
-    </div>
-    <PlayerHand {state} ids={state.players[0]?.hand ?? []} oninspect={(card) => inspectedId = card.id} />
+  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  {#if error}<p role="alert" class="fixed left-1/2 top-4 z-[60] -translate-x-1/2 rounded border border-red-500 bg-slate-950 p-3 text-red-200">{error}</p>{/if}
     {#if viewingZone}<ZoneViewer {state} zone={viewingZone.zone} playerId={viewingZone.player} onclose={() => viewingZone = null} oninspect={(card) => { viewingZone = null; inspectedId = card.id; }} />{/if}
     {#if inspectedId !== null && state.objects[inspectedId]}
       {@const inspected = state.objects[inspectedId]}
       <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6" role="presentation" onclick={() => inspectedId = null}>
-        <div role="dialog" tabindex="-1" aria-modal="true" aria-label="Card inspection" class="max-h-full overflow-auto rounded-lg bg-slate-950 p-4" onclick={(event) => event.stopPropagation()} onkeydown={(event) => { if (event.key === 'Escape') inspectedId = null; }}>
+        <div use:focusDialog role="dialog" tabindex="-1" aria-modal="true" aria-label="Card inspection" class="max-h-full overflow-auto rounded-lg bg-slate-950 p-4" onclick={(event) => event.stopPropagation()} onkeydown={(event) => { if (event.key === 'Escape') inspectedId = null; }}>
           <button type="button" class="mb-2 block rounded border border-slate-500 px-3 py-1" onclick={() => inspectedId = null}>Close</button>
           <CardImage object={inspected} className="h-auto w-64 max-w-full rounded-lg" />
           {#if ($game.legalActionsByObject[String(inspected.id)] ?? []).length}
             <div class="mt-3 flex flex-col gap-2" aria-label="Card actions">{#each $game.legalActionsByObject[String(inspected.id)] as action, index (index)}
-              <button type="button" class="rounded border border-amber-500/60 px-3 py-2 text-left disabled:opacity-50" disabled={busy} onclick={() => { const { interactionActionId: _id, ...offered } = action; inspectedId = null; void act(offered as GameAction); }}>{actionLabel(action)}</button>
+              <button type="button" data-action-type={action.type} class="rounded border border-amber-500/60 px-3 py-2 text-left disabled:opacity-50" disabled={busy} onclick={() => { const { interactionActionId: _id, ...offered } = action; inspectedId = null; void act(offered as GameAction); }}>{actionLabel(action, index)}</button>
             {/each}</div>
           {/if}
         </div>
       </div>
     {/if}
-    <div class="grid gap-3 md:grid-cols-[1fr_20rem] items-start"><ActionButton actions={displayedActions} {busy} label={actionLabel} {act} /><StackDisplay {state} /></div>
-    <section aria-label="Game history">
-      <h2 class="mb-3 text-xl font-semibold">Game history</h2>
-      <ol class="space-y-1 text-sm text-stone-300">{#each $game.logHistory.slice(-12) as entry (entry.seq)}<li>{#each entry.segments as segment}{typeof segment.value === 'object' ? ('name' in segment.value ? segment.value.name : '') : segment.value}{/each}</li>{/each}</ol>
-    </section>
-  </section>
 {/if}

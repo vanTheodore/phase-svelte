@@ -8,7 +8,7 @@
   let { children } = $props();
 </script>
 {#if page.url.pathname.startsWith('/game')}
-  <main class="mx-auto max-w-3xl px-6 py-10">{@render children()}</main>
+  <main class="h-[100dvh] overflow-hidden">{@render children()}</main>
 {:else}
   <AppShell>{@render children()}</AppShell>
 {/if}

@@ -15,7 +15,7 @@ async function instrument(page: Page, react: boolean): Promise<void> {
     };
     localStorage.setItem('phase-preferences', JSON.stringify({ version: 41, state: {
       language: 'en', nativeEngineEnabled: false, animationSpeedMultiplier: 0, masterVolume: 0, sfxVolume: 0,
-      musicVolume: 0, priorityPassingMode: 'FullControl', cardPreviewMode: 'side', boardBackground: 'none',
+      musicVolume: 0, logPanelLastChoice: 'closed', priorityPassingMode: 'FullControl', cardPreviewMode: 'side', boardBackground: 'none',
     } }));
     if (react) sessionStorage.setItem('phase:draft-deck:transmutation-differential', JSON.stringify({
       player: deck, opponent: deck, ai_decks: [], ai_difficulties: ['Medium'],
@@ -57,6 +57,39 @@ async function instrument(page: Page, react: boolean): Promise<void> {
   }, { react });
 }
 
+async function captureViews(page: Page, react: boolean, stage: string, testInfo: TestInfo) {
+  const client = react ? 'react' : 'svelte';
+  const sizes = [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 720 }, { width: 1920, height: 1080 }];
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await page.evaluate(() => document.fonts.ready);
+    const closeLog = page.getByRole('button', { name: 'Close game log', exact: true }).first();
+    if (await closeLog.isVisible()) await closeLog.click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    if (!react && stage === 'land' && size.width === 390) {
+      const hud = await page.locator('[data-player-bar-layout]').boundingBox();
+      const rail = await page.locator('[data-action-button-panel]').boundingBox();
+      expect(hud).not.toBeNull(); expect(rail).not.toBeNull();
+      expect(hud!.x).toBeGreaterThanOrEqual(0);
+      expect(hud!.x + hud!.width).toBeLessThanOrEqual(rail!.x);
+    }
+    const screenshot = testInfo.outputPath(`${client}-${stage}-${size.width}-closed.png`);
+    await page.screenshot({ path: screenshot });
+    await testInfo.attach(`${client}-${stage}-${size.width}-closed`, { path: screenshot, contentType: 'image/png' });
+    if (stage === 'land') {
+      if (react) {
+        await page.getByRole('button', { name: 'Game menu', exact: true }).click();
+        await page.getByRole('button', { name: 'Open Game Log', exact: true }).click();
+      } else await page.getByRole('button', { name: 'Game Log', exact: true }).click();
+      const openShot = testInfo.outputPath(`${client}-${stage}-${size.width}-open.png`);
+      await page.screenshot({ path: openShot });
+      await testInfo.attach(`${client}-${stage}-${size.width}-open`, { path: openShot, contentType: 'image/png' });
+      await page.getByRole('button', { name: 'Close game log', exact: true }).first().click();
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
+
 async function initialTrace(browser: Browser, react: boolean, testInfo: TestInfo): Promise<Trace> {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -72,7 +105,9 @@ async function initialTrace(browser: Browser, react: boolean, testInfo: TestInfo
     await page.getByRole('button', { name: 'Start game' }).click();
   }
   await expect.poll(() => page.evaluate(() => (window as unknown as { __phaseTrace: Trace }).__phaseTrace?.snapshots.length ?? 0), { timeout: 90_000 }).toBeGreaterThan(0);
-  const keep = react ? page.getByRole('button', { name: 'Keep Hand', exact: true }) : page.getByRole('button', { name: 'Mulligan: Keep', exact: true });
+  const keep = react ? page.getByRole('button', { name: 'Keep Hand', exact: true }) : page.getByRole('button', { name: 'Keep Hand', exact: true });
+  await expect(keep).toBeVisible({ timeout: 60_000 });
+  await captureViews(page, react, 'mulligan', testInfo);
   await keep.click({ timeout: 60_000 });
   for (let step = 0; step < 12; step++) {
     await expect.poll(() => page.evaluate(() => {
@@ -84,7 +119,7 @@ async function initialTrace(browser: Browser, react: boolean, testInfo: TestInfo
     const previous = await page.evaluate(() => (window as unknown as { __phaseTrace: Trace }).__phaseTrace.snapshots.length);
     // React labels its primary pass with the engine's destination (e.g.
     // Main Phase 1), not a fixed "Pass Priority" string.
-    const pass = react ? page.locator('button.corner-action-primary') : page.getByRole('button', { name: 'PassPriority', exact: true });
+    const pass = react ? page.locator('button.corner-action-primary') : page.locator('[data-action-type=PassPriority]');
     await pass.click({ timeout: 30_000 });
     await expect.poll(() => page.evaluate(() => (window as unknown as { __phaseTrace: Trace }).__phaseTrace.snapshots.length), { timeout: 30_000 }).toBeGreaterThan(previous);
   }
@@ -110,7 +145,11 @@ async function initialTrace(browser: Browser, react: boolean, testInfo: TestInfo
     await page.mouse.down();
     await page.mouse.move(point!.x, Math.max(0, point!.y - 330), { steps: 12 });
     await page.mouse.up();
-  } else await page.getByRole('button', { name: /PlayLand: Island/ }).first().click();
+  } else {
+    const card = page.locator('[data-hand-playable]').first();
+    await card.click();
+    await page.getByRole('dialog', { name: 'Card inspection' }).locator('[data-action-type=PlayLand]').click();
+  }
   await expect.poll(() => page.evaluate(() => (window as unknown as { __phaseTrace: Trace }).__phaseTrace.snapshots.some(snapshot => {
     const state = snapshot.state.state ?? snapshot.state;
     return state.battlefield?.some((id: string) => state.objects[id]?.controller === 0 && state.objects[id]?.name === 'Island');
@@ -131,18 +170,7 @@ async function initialTrace(browser: Browser, react: boolean, testInfo: TestInfo
   } else {
     await expect(page.getByRole('region', { name: 'Permanents' }).getByRole('button', { name: 'Inspect Island' }).first()).toBeVisible();
   }
-  // Align the Svelte viewport with its board after the action auto-scrolls.
-  // This is still not a pixel-parity assertion: the layouts differ substantially.
-  if (!react) await page.getByRole('region', { name: 'Battlefield', exact: true }).evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
-  // A visual record for human review, not a pixel-parity assertion.
-  const screenshotName = react ? 'react-land' : 'svelte-land';
-  const screenshotPath = testInfo.outputPath(`${screenshotName}.png`);
-  await page.screenshot({ path: screenshotPath });
-  await testInfo.attach(screenshotName, { path: screenshotPath, contentType: 'image/png' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  const mobilePath = testInfo.outputPath(`${screenshotName}-mobile.png`);
-  await page.screenshot({ path: mobilePath });
-  await testInfo.attach(`${screenshotName}-mobile`, { path: mobilePath, contentType: 'image/png' });
+  await captureViews(page, react, 'land', testInfo);
   const trace = await page.evaluate(() => (window as unknown as { __phaseTrace: Trace }).__phaseTrace);
   await context.close();
   return trace;

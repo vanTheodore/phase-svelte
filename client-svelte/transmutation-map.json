@@ -351,6 +351,66 @@
         "client-svelte/tests/spell-flow.spec.ts"
       ],
       "stage": "translation"
+    },
+    {
+      "react": "client/src/pages/GamePage.tsx",
+      "svelte": "client-svelte/src/routes/game/+page.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/adapter/types.ts",
+        "client/src/stores/gameStoreCore.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts",
+        "client-svelte/tests/differential.spec.ts"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/board/GameBoard.tsx",
+      "svelte": "client-svelte/src/lib/board/GameBoard.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/adapter/types.ts",
+        "client/src/stores/gameStoreCore.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts",
+        "client-svelte/tests/differential.spec.ts"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/hud/PlayerHud.tsx",
+      "svelte": "client-svelte/src/lib/hud/PlayerHud.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/adapter/types.ts",
+        "client/src/stores/gameStoreCore.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts",
+        "client-svelte/tests/differential.spec.ts"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/log/GameLogPanel.tsx",
+      "svelte": "client-svelte/src/lib/board/GameBoard.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/adapter/types.ts",
+        "client/src/stores/gameStoreCore.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts",
+        "client-svelte/tests/differential.spec.ts"
+      ],
+      "stage": "translation"
     }
   ]
 }
