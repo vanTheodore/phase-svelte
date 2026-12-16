@@ -314,3 +314,116 @@ describe("dispatch mutex observation", () => {
     unsubscribe();
   });
 });
+
+/** Explicit barriers put the command behind an in-flight action. No scheduler
+ * timing, sleeps, or retry counts are involved in selecting the interleaving. */
+describe("raw Pass turn decision binding", () => {
+  const request: GameAction = { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } };
+  async function queuedAfter(change: GameState) {
+    usePreferencesStore.setState({ priorityPassingMode: "Standard" });
+    const { adapter, actions } = seed(clicked, { after: () => change });
+    let release!: () => void;
+    let entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => {
+      actions.push(action);
+      if (action.type === "SetPhaseStops") { entered(); await gate; }
+      return { events: [] };
+    });
+    // Keep the raw request legal in the replacement state: legal-action equality
+    // must not allow a previous window's request to start on a later window.
+    vi.mocked(adapter.getSnapshot).mockImplementation(async () => ({
+      state: change, legalResult: buildLegalActionsResult({ actions: [request, { type: "PassPriority" }] }), seq: nextSnapshotSeq(),
+    }));
+    const first = dispatchAction({ type: "SetPhaseStops", data: { stops: [] } });
+    await started;
+    const second = dispatchPassTurn();
+    expect(actions.map(action => action.type)).toEqual(["SetPhaseStops"]);
+    release();
+    await Promise.all([first, second]);
+    return actions;
+  }
+  it("keeps a queued request when the engine still publishes the same decision", async () => {
+    expect((await queuedAfter({ ...clicked })).map(action => action.type)).toEqual(["SetPhaseStops", "SetAutoPass"]);
+  });
+  it.each([
+    ["priority changed to another player", newerBoard({ priority_player: 1, waiting_for: { type: "Priority", data: { player: 1 } } })],
+    ["turn changed with the same actor", newerBoard({ turn_number: clicked.turn_number + 1 })],
+    ["a different window opened for the same actor", newerBoard({ derived: { priority_window_identity: 7 } })],
+  ])("does not apply a queued request when %s", async (_label, changed) => {
+    expect((await queuedAfter(changed)).map(action => action.type)).toEqual(["SetPhaseStops"]);
+  });
+
+  it("does not guess across a newer legacy snapshot without a decision offer", async () => {
+    usePreferencesStore.setState({ priorityPassingMode: "Standard" });
+    const pressed = { ...base, derived: { ...base.derived, pass_turn_submission: undefined } };
+    const { adapter, actions } = seed(pressed);
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => { actions.push(action); if (action.type === "SetPhaseStops") { entered(); await gate; } return { events: [] }; });
+    vi.mocked(adapter.getSnapshot).mockImplementation(async () => ({ state: { ...pressed }, legalResult: buildLegalActionsResult({ actions: [request] }), seq: nextSnapshotSeq() }));
+    const first = dispatchAction({ type: "SetPhaseStops", data: { stops: [] } });
+    await started;
+    const second = dispatchPassTurn();
+    release(); await Promise.all([first, second]);
+    expect(actions.map(action => action.type)).toEqual(["SetPhaseStops"]);
+  });
+
+  it("serializes two identical presses and a later cancellation without losing the cancellation", async () => {
+    usePreferencesStore.setState({ priorityPassingMode: "Standard" });
+    const { adapter, actions } = seed(clicked);
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => { actions.push(action); if (action.type === "SetPhaseStops") { entered(); await gate; } return { events: [] }; });
+    const first = dispatchAction({ type: "SetPhaseStops", data: { stops: [] } });
+    await started;
+    const press = dispatchPassTurn();
+    const duplicate = dispatchPassTurn();
+    const cancel = dispatchAction({ type: "CancelAutoPass" });
+    release(); await Promise.all([first, press, duplicate, cancel]);
+    expect(actions.map(action => action.type)).toEqual(["SetPhaseStops", "SetAutoPass", "CancelAutoPass"]);
+  });
+
+  it("drops a raw press behind an automatic pass when that pass changes priority", async () => {
+    usePreferencesStore.setState({ priorityPassingMode: "Standard" });
+    const changed = newerBoard({ priority_player: 1, waiting_for: { type: "Priority", data: { player: 1 } } });
+    const { adapter, actions } = seed(clicked, { after: () => changed });
+    useGameStore.setState({ autoPassRecommended: true });
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => {
+      actions.push(action); if (action.type === "PassPriority") { entered(); await gate; } return { events: [] };
+    });
+    const auto = dispatchAction({ type: "PassPriority" }, 0, { automated: true });
+    await started;
+    const press = dispatchPassTurn();
+    expect(actions.map(action => action.type)).toEqual(["PassPriority"]);
+    release(); await Promise.all([auto, press]);
+    expect(actions.map(action => action.type)).toEqual(["PassPriority"]);
+  });
+
+  it("drops the queued press if the actor loses authorization even with the same offer", async () => {
+    const changed = { ...clicked, derived: { ...clicked.derived, priority_decision_bindings: [{ semantic_owner: 0, authorized_actor: 1 }] } };
+    expect((await queuedAfter(changed)).map(action => action.type)).toEqual(["SetPhaseStops"]);
+  });
+
+  it.each(["undo", "abandoned"] as const)("drops a queued press after %s", async cause => {
+    usePreferencesStore.setState({ priorityPassingMode: "Standard" });
+    const { adapter, actions } = seed(clicked);
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => { actions.push(action); entered(); await gate; return { events: [] }; });
+    const first = dispatchAction({ type: "SetPhaseStops", data: { stops: [] } });
+    await started;
+    const press = dispatchPassTurn();
+    abandonPendingDispatches({ cause });
+    release(); await Promise.all([first, press]);
+    expect(actions.map(action => action.type)).toEqual(["SetPhaseStops"]);
+    expect(adapter.getSnapshot).not.toHaveBeenCalled();
+  });
+});

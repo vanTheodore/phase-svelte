@@ -142,6 +142,16 @@ type PassBinding =
 
 type QueueDropCause = "queue-dropped" | "card-gesture-held";
 
+/** A raw Pass turn is not a standing preference: it belongs to one window. */
+type RawPassTurnBinding = {
+  turn: number;
+  priorityPlayer: number;
+  window: number | undefined;
+  seq: number;
+  prompt: WaitingFor;
+  offer: InteractionSubmission | undefined;
+};
+
 /** An opaque Pass turn response shares action sequencing, never action reconstruction. */
 type DispatchCommand = GameAction | { type: "PassTurnInteraction"; submission: InteractionSubmission };
 
@@ -159,6 +169,7 @@ interface PendingLocalAction {
   /** Loop-issued (auto-pass) rather than player-initiated: no undo checkpoint. */
   automated: boolean;
   pass?: PassBinding;
+  rawPassTurn?: RawPassTurnBinding;
   /** Set for an outcome caller: published at the decision, before the promise settles. */
   observer?: OutcomeObserver;
   /** The submitting gesture owns its refusal feedback: no generic toast. */
@@ -601,6 +612,27 @@ function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | 
   if (!isBoundGameSessionCurrent(next.session)) return "queue-dropped";
   if (next.action.type === "PassTurnInteraction") {
     return !selectedPositionRefused(next) && passTurnStillApplies(next.action.submission) ? null : "queue-dropped";
+  }
+  if (next.action.type === "SetAutoPass") {
+    const bound = next.rawPassTurn;
+    const store = useGameStore.getState();
+    const state = store.gameState;
+    const viewers = store.viewerInteraction;
+    const actors = state?.derived?.priority_decision_bindings;
+    const authorized = viewers
+      ? viewers.canSubmit && viewers.authorizedSubmitters.includes(next.actor)
+      : actors?.length ? actors.some(binding => binding.authorized_actor === next.actor)
+        : state?.priority_player === next.actor;
+    if (!bound || !state || store.waitingFor?.type !== "Priority" || !authorized
+      || state.turn_number !== bound.turn || state.priority_player !== bound.priorityPlayer
+      || state.derived?.priority_window_identity !== bound.window || selectedPositionRefused(next)) return "queue-dropped";
+    // The current engine offer is a decision identity, not an instruction to
+    // reconstruct the raw request. Legacy snapshots lack it; fail closed after
+    // any committed snapshot rather than guessing that the window is unchanged.
+    const sameDecision = bound.offer
+      ? passTurnStillApplies(bound.offer)
+      : store.lastCommittedSeq === bound.seq && store.waitingFor === bound.prompt;
+    return sameDecision ? null : "queue-dropped";
   }
   if (next.pass) {
     return selectedPositionRefused(next) ? "queue-dropped" : passDropCause(next.pass, next.actor, next.automated);
@@ -1443,6 +1475,11 @@ async function admitAction(
         proposalOutcome,
         automated,
         pass,
+        rawPassTurn: submittedAction.type === "SetAutoPass" && currentDecision.gameState && currentWaitingFor?.type === "Priority"
+          ? { turn: currentDecision.gameState.turn_number, priorityPlayer: currentDecision.gameState.priority_player,
+              window: currentDecision.gameState.derived?.priority_window_identity, seq: currentDecision.lastCommittedSeq,
+              prompt: currentWaitingFor, offer: currentPassTurn(currentDecision) }
+          : undefined,
         observer,
         quiet,
         stillWanted,
