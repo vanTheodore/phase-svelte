@@ -17,8 +17,11 @@ test('identifies the store React boundary and pure event normalizer candidate', 
   const store = byFile.get('src/stores/gameStore.ts');
   assert.ok(store.flags.includes('react-reachable'));
   assert.ok(store.flags.includes('zustand-direct'));
-  assert.ok(store.imports.includes('src/i18n/index.ts'));
-  assert.ok(store.typeImports.includes('src/adapter/types.ts'));
+  // The React facade now delegates to the framework-free store core.
+  assert.ok(store.imports.includes('src/stores/gameStoreCore.ts'));
+  const core = byFile.get('src/stores/gameStoreCore.ts');
+  assert.ok(core.imports.includes('src/i18n/core.ts'));
+  assert.ok(core.typeImports.includes('src/adapter/types.ts'));
   assert.ok(byFile.get('src/animation/eventNormalizer.ts').flags.includes('no-detected-boundary'));
 });
 
