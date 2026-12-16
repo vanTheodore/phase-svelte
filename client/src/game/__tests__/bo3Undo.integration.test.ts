@@ -1588,6 +1588,28 @@ it("the unarmed Standard press on the same board keeps its raw request and passe
   }
 }, 30_000);
 
+it("a lost raw Pass turn is recovered without replay into the restored real WASM decision", async () => {
+  reachBoltOverCounterspell();
+  await seed("bo3-raw-pass-turn-lost", trusted());
+  const mutate = vi.spyOn(adapter, "mutateLocal");
+  const restore = vi.spyOn(adapter, "resumeLocalGame");
+  clear_game_state();
+  const raw: GameAction = { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } };
+  const outcome = await dispatchActionWithOutcome(raw, 0);
+  await waitFor(() => expect(restore).toHaveBeenCalledOnce());
+  await expect(restore.mock.results[0].value).resolves.toMatchObject({ kind: "installed" });
+  await waitFor(() => expect(isDispatchIdle()).toBe(true));
+  expect(outcome.status).not.toBe("applied");
+  expect(mutate).toHaveBeenCalledOnce();
+  expect(mutate.mock.calls[0][0].command).toEqual({ kind: "action", actor: 0, action: raw });
+  await expect(mutate.mock.results[0].value).resolves.toMatchObject({ kind: "notApplied", disposition: "lost" });
+  const state = trusted().state;
+  expect(state.auto_pass?.[0]).toBeUndefined();
+  expect(state.waiting_for).toEqual({ type: "Priority", data: { player: 0 } });
+  expect(state.stack).toHaveLength(1);
+  expect(state.players[0].life).toBe(20);
+}, 30_000);
+
 it("a lost bound Pass turn press is recovered without a replay in real WASM", async () => {
   reachBoltOverCounterspell();
   await seed("bo3-pass-turn-lost", trusted());

@@ -19,6 +19,7 @@ const keep: GameAction = { type: "MulliganDecision", data: { choice: { type: "Ke
 let adapter: WasmAdapter;
 let checkpoint: TrustedGameStateEnvelope;
 let mulliganCheckpoint: TrustedGameStateEnvelope;
+let mainCheckpoint: TrustedGameStateEnvelope;
 
 function defer<T>() {
   let resolveValue!: (value: T) => void;
@@ -44,6 +45,15 @@ beforeAll(async () => {
     if (outcome.status !== "applied") throw new Error(JSON.stringify(outcome));
   }
   checkpoint = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  for (let i = 0; i < 30; i++) {
+    const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+    if (state.phase === "PreCombatMain" && state.waiting_for.type === "Priority" && state.waiting_for.data.player === 0) break;
+    if (state.waiting_for.type !== "Priority") throw new Error(`Unexpected prompt: ${state.waiting_for.type}`);
+    const outcome = submit_action(state.waiting_for.data.player, pass);
+    if (outcome.status !== "applied") throw new Error(JSON.stringify(outcome));
+  }
+  mainCheckpoint = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  expect(mainCheckpoint.state).toMatchObject({ phase: "PreCombatMain", waiting_for: { type: "Priority", data: { player: 0 } } });
 }, 120_000);
 
 afterEach(() => {
@@ -79,6 +89,71 @@ function holdMutation() {
   });
   return { held, reached, release };
 }
+
+const rawPassTurn: GameAction = { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } };
+
+it("rejects an old raw Pass turn after a real engine priority change", async () => {
+  await seed("priority-real-holder", mainCheckpoint);
+  expect(useGameStore.getState().gameState?.derived?.pass_turn_submission).toBeTruthy();
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const oldPress = dispatchActionWithOutcome(rawPassTurn, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(oldPress).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+  expect(held).toHaveBeenCalledOnce();
+  expect(useGameStore.getState().waitingFor).toMatchObject({ type: "Priority", data: { player: 1 } });
+  expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.auto_pass?.[0]).toBeUndefined();
+});
+
+it("rejects the old raw Pass turn after a real new window even though it is still legal", async () => {
+  await seed("priority-real-window", mainCheckpoint);
+  const prior = useGameStore.getState().gameState!;
+  const land = useGameStore.getState().legalActions.find(action => action.type === "PlayLand");
+  expect(land).toBeDefined();
+  const oldOffer = prior.derived?.pass_turn_submission;
+  expect(oldOffer).toBeTruthy();
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(land!, 0);
+  await reached.promise;
+  const oldPress = dispatchActionWithOutcome(rawPassTurn, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(oldPress).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+  expect(held).toHaveBeenCalledOnce();
+  const live = useGameStore.getState().gameState!;
+  expect(live.waiting_for).toEqual(prior.waiting_for);
+  expect(live.turn_number).toBe(prior.turn_number);
+  expect(live.derived?.priority_window_identity).not.toBe(prior.derived?.priority_window_identity);
+  expect(live.derived?.pass_turn_submission).toBeTruthy();
+  expect(live.derived?.pass_turn_submission).not.toEqual(oldOffer);
+  expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.auto_pass?.[0]).toBeUndefined();
+  // A *new* request at the new position is accepted by the real reducer.
+  expect(submit_action(0, rawPassTurn).status).toBe("applied");
+});
+
+it("does not carry a queued raw Pass turn into another real game session", async () => {
+  await seed("priority-real-old-session", mainCheckpoint);
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const oldPress = dispatchActionWithOutcome(rawPassTurn, 0);
+  try {
+    // The real reset fences the old dispatch before the replacement install.
+    useGameStore.getState().reset();
+    release.resolve();
+    await first;
+    await seed("priority-real-new-session", mainCheckpoint);
+    await expect(oldPress).resolves.toMatchObject({ status: "superseded" });
+    expect(held).toHaveBeenCalledOnce();
+    expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.auto_pass?.[0]).toBeUndefined();
+    expect(useGameStore.getState().gameState?.derived?.pass_turn_submission).toBeTruthy();
+  } finally {
+    release.resolve();
+    await first;
+  }
+});
 
 it("reports applied for a pass the typed local path published", async () => {
   await seed("outcome-local-applied");
