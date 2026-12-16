@@ -2,6 +2,8 @@
   import { onDestroy } from 'svelte';
   import type { GameAction, GameObject, ObjectId } from '../../../../client/src/adapter/types';
   import { game, GameSession } from '../../lib/game/session';
+  import { computePTDisplay } from '../../../../client/src/viewmodel/cardProps';
+  import PTBox from '../../lib/board/PTBox.svelte';
 
   let session: GameSession | undefined;
   let playerDeck = $state('60 Island');
@@ -112,7 +114,11 @@
     <section aria-label="Permanents">
       <h2 class="mb-3 text-xl font-semibold">Battlefield</h2>
       {#if state.battlefield.length === 0}<p class="text-stone-400">No permanents.</p>{/if}
-      <ul class="flex flex-wrap gap-2">{#each state.battlefield as id (id)}<li class="rounded border border-stone-600 p-3">{cardName(id)} · Player {(state.objects[id]?.controller ?? 0) + 1}{state.objects[id]?.tapped ? ' · tapped' : ''}</li>{/each}</ul>
+      <ul class="flex flex-wrap gap-2">{#each state.battlefield as id (id)}
+        {@const object = state.objects[id]}
+        {@const pt = object?.display_visible_to_viewer ? computePTDisplay(object) : null}
+        <li class="relative rounded border border-stone-600 p-3 pb-6">{cardName(id)} · Player {(object?.controller ?? 0) + 1}{object?.tapped ? ' · tapped' : ''}{#if pt}<PTBox ptDisplay={pt} />{/if}</li>
+      {/each}</ul>
     </section>
     <section aria-label="Your hand">
       <h2 class="mb-3 text-xl font-semibold">Your hand</h2>
