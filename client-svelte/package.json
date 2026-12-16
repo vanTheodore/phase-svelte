@@ -4,10 +4,12 @@
   "type": "module",
   "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
+    "protocol:generate": "node ../scripts/protocol-versions.mjs generate",
+    "protocol:check": "node ../scripts/check-protocol-version.mjs",
+    "dev": "bun run protocol:generate && vite dev",
+    "build": "bun run protocol:generate && bun run protocol:check && vite build",
     "preview": "vite preview",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "bun run protocol:generate && bun run protocol:check && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
