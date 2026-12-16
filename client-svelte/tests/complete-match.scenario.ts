@@ -21,6 +21,7 @@ test('two original Island decks reach a natural result against the original AI',
   await context.route('**/card-data.json', route => route.fulfill({ json: cards }));
   await page.goto('/game');
   await page.getByLabel('Opponent deck').fill('60 Island');
+  await page.getByLabel('Game seed').fill(process.env.PHASE_MATCH_SEED ?? '117');
   await page.getByRole('button', { name: 'Start game' }).click();
   await page.getByRole('button', { name: 'Keep Hand' }).click({ timeout: 60_000 });
   let discards = 0;

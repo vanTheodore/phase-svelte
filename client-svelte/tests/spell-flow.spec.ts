@@ -91,4 +91,15 @@ test('a Standard-legal upstream creature can be cast after playing a land', asyn
   expect(cast, 'fixture must draw and offer Spectral Sailor within 48 decisions').toBe(true);
   await expect.poll(() => page.evaluate(() => (window as any).__spellTrace.some((snapshot: any) => snapshot.stack.length > 0)), { timeout: 30_000 }).toBe(true);
   await expect(page.getByRole('region', { name: 'Stack' })).toBeVisible({ timeout: 30_000 });
+  // Continue with the original engine until the creature actually resolves;
+  // observing a stack object alone is not proof of resolution.
+  const battlefield = page.getByRole('region', { name: 'Permanents' });
+  for (let i = 0; i < 12 && !await battlefield.getByRole('button', { name: 'Inspect Spectral Sailor' }).isVisible(); i++) {
+    const pass = page.locator('[data-action-type=PassPriority]');
+    await expect(pass).toBeEnabled({ timeout: 30_000 });
+    const prior = await page.locator('[data-game-page]').getAttribute('data-snapshot');
+    await pass.click();
+    await expect(page.locator('[data-game-page]')).not.toHaveAttribute('data-snapshot', prior!, { timeout: 30_000 });
+  }
+  await expect(battlefield.getByRole('button', { name: 'Inspect Spectral Sailor' })).toBeVisible({ timeout: 30_000 });
 });
