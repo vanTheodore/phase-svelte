@@ -11,9 +11,21 @@ test('Predictive Preparations targets two creatures and puts counters on each', 
   const oneTarget = process.env.PHASE_PREP_ONE === '1';
   const cancelPayment = process.env.PHASE_PREP_CANCEL === '1';
   const manual = process.env.PHASE_PREP_MANUAL === '1' || cancelPayment;
-  await page.addInitScript(() => {
-    localStorage.setItem('phase-preferences', JSON.stringify({ version: 41, state: { language: 'en', priorityPassingMode: 'FullControl', phaseStops: [], animationSpeedMultiplier: 0, masterVolume: 0, sfxVolume: 0, musicVolume: 0 } }));
-    (window as any).__prep = { seeds: [], snapshots: [], commands: [], outcomes: [] };
+  const kinetics = !!process.env.PHASE_PREP_KINETICS;
+  const reduced = process.env.PHASE_PREP_KINETICS === '1';
+  if (kinetics) await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  await page.addInitScript(({ kinetics }) => {
+    localStorage.setItem('phase-preferences', JSON.stringify({ version: 41, state: { language: 'en', priorityPassingMode: 'FullControl', phaseStops: [], animationSpeedMultiplier: kinetics ? 1 : 0, masterVolume: 0, sfxVolume: 0, musicVolume: 0 } }));
+    (window as any).__prep = { seeds: [], snapshots: [], commands: [], outcomes: [], animations: [] };
+    if (kinetics) {
+      const native = Element.prototype.animate;
+      Element.prototype.animate = function(keyframes, options) {
+        if (this.hasAttribute('data-pt-float') || this.hasAttribute('data-permanent-card')) {
+          (window as any).__prep.animations.push({ float: this.hasAttribute('data-pt-float'), text: this.textContent, frames: keyframes });
+        }
+        return native.call(this, keyframes, options);
+      };
+    }
     const Native = window.Worker;
     window.Worker = class extends Native {
       constructor(url: string | URL, options?: WorkerOptions) { super(url, options); this.addEventListener('message', ({ data }) => {
@@ -30,7 +42,7 @@ test('Predictive Preparations targets two creatures and puts counters on each', 
         if (Array.isArray(transferOrOptions)) super.postMessage(message, transferOrOptions); else super.postMessage(message, transferOrOptions);
       }
     };
-  });
+  }, { kinetics });
   await context.route('**/engine-worker-*.js', async route => { const response = await route.fetch(); await route.fulfill({ response, body: `self.addEventListener('message', e => { if (e.data?.type === 'initializeGame') self.postMessage({ type: 'prepSeed', seed: e.data.seed }); });\n${await response.text()}` }); });
   await context.route('**/card-data.json', route => route.fulfill({ json: cards }));
   await page.goto('/game');
@@ -107,6 +119,20 @@ test('Predictive Preparations targets two creatures and puts counters on each', 
   if (cancelPayment) { expect(cancelledPaymentId).toBeTruthy(); expect(replacementPaymentId).toBeTruthy(); expect(replacementPaymentId).not.toBe(cancelledPaymentId); }
   expect(cast).toBe(true); expect(targets).toHaveLength(oneTarget ? 1 : 2); expect(new Set(targets).size).toBe(targets.length);
   const trace = await page.evaluate(() => (window as any).__prep);
+  if (kinetics) {
+    const floats = trace.animations.filter((row: any) => row.float);
+    expect(floats.length).toBeGreaterThanOrEqual(2);
+    expect(floats.every((row: any) => row.text === '+1/+1')).toBe(true);
+    if (reduced) {
+      expect(floats.every((row: any) => row.frames.every((frame: any) => frame.translate === '0 0' || frame.translate === '0 0px'))).toBe(true);
+      expect(trace.animations.some((row: any) => !row.float && row.frames.every((frame: any) => frame.outline))).toBe(true);
+    } else {
+      expect(floats.every((row: any) => row.frames.some((frame: any) => frame.translate === '0 -50px'))).toBe(true);
+      expect(trace.animations.some((row: any) => !row.float && row.frames.some((frame: any) => frame.boxShadow?.includes('251,191,36')))).toBe(true);
+    }
+    await page.getByRole('button', { name: 'Close session' }).click();
+    await expect(page.locator('[data-pt-float]')).toHaveCount(0);
+  }
   const prompts = trace.snapshots.filter((s: any) => s.state.waiting_for.type === 'TargetSelection');
   const slots = new Map(prompts.map((p: any) => [p.state.waiting_for.data.selection.current_slot, p]));
   expect(slots.size).toBe(2);

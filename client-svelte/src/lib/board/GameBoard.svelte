@@ -1,6 +1,9 @@
 <script lang="ts">
   import type { GameAction, GameLogEntry, GameObject, GameState, ObjectAction } from '../../../../client/src/adapter/types';
   import i18n from '../../../../client/src/i18n/core';
+  import { onMount } from 'svelte';
+  import { mountPowerToughnessPresentation } from '../kinetics/powerToughnessPresentation';
+  onMount(mountPowerToughnessPresentation);
   import PlayerArea from './PlayerArea.svelte';
   import PlayerHand from '../hand/PlayerHand.svelte';
   import PlayerHud from '../hud/PlayerHud.svelte';

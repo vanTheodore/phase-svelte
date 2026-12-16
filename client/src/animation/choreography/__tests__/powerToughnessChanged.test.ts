@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameEvent, GameObject } from "../../../adapter/types.ts";
-import { useGameStore } from "../../../stores/gameStore.ts";
+import { useGameStore } from "../../../stores/gameStoreCore.ts";
 import { gameObjectFactory } from "../../../test/factories/gameObjectFactory.ts";
 import { gameStateFactory } from "../../../test/factories/gameStateFactory.ts";
 import type { ChoreographyContext, ClassicPresenter } from "../../presenters/types.ts";

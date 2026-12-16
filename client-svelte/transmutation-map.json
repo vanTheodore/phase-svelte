@@ -527,6 +527,22 @@
         "client-svelte/tests/opt-differential.spec.ts"
       ],
       "stage": "translation"
+    },
+    {
+      "react": "client/src/components/animation/AnimationOverlay.tsx",
+      "svelte": "client-svelte/src/lib/kinetics/powerToughnessPresentation.ts",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "stage": "integration",
+      "shared": [
+        "client/src/animation/choreography/powerToughnessChanged.ts",
+        "client/src/stores/animationStoreCore.ts"
+      ],
+      "tests": [
+        "client-svelte/src/lib/kinetics/powerToughnessPresentation.test.ts",
+        "client-svelte/tests/predictive-targets.spec.ts",
+        "client/src/animation/choreography/__tests__/powerToughnessChanged.test.ts"
+      ]
     }
   ]
 }
