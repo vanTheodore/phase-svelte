@@ -75,6 +75,7 @@
 
 <svelte:head><title>Game · Phase</title></svelte:head>
 <section aria-label="Game setup" class="space-y-5">
+  <a href="/foundation" class="text-sm text-slate-400">Foundation status</a>
   <p class="text-xs uppercase tracking-widest text-amber-200">First contact · experimental</p>
   <h1 class="text-3xl font-semibold">Play Phase</h1>
   {#if !started}

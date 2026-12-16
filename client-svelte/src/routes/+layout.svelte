@@ -1,12 +1,15 @@
 <script lang="ts">
+  import '../../../client/node_modules/@fontsource-variable/newsreader/index.css';
+  import '../../../client/node_modules/@fontsource-variable/jetbrains-mono/index.css';
   import '../app.css';
+  import { page } from '$app/state';
+  import AppShell from '../lib/chrome/AppShell.svelte';
+  import AppToast from '../lib/chrome/AppToast.svelte';
   let { children } = $props();
 </script>
-<div class="mx-auto max-w-3xl px-6 py-10">
-  <nav aria-label="Foundation navigation" class="mb-12 flex gap-6 border-b border-stone-700 pb-4 text-sm">
-    <a href="/">Phase / Svelte</a>
-    <a href="/game">Play</a>
-    <a href="/foundation">Foundation status</a>
-  </nav>
-  {@render children()}
-</div>
+{#if page.url.pathname.startsWith('/game')}
+  <main class="mx-auto max-w-3xl px-6 py-10">{@render children()}</main>
+{:else}
+  <AppShell>{@render children()}</AppShell>
+{/if}
+<AppToast />

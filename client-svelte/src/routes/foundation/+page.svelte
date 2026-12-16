@@ -5,7 +5,7 @@
 <main>
   <p class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-amber-200">Migration status</p>
   <h1 class="mb-4 text-3xl font-semibold">Foundation, not parity</h1>
-  <p class="max-w-xl leading-relaxed text-stone-300">The React client remains the reference. Static routing and the Svelte toolchain can be tested independently; a real engine session is still required.</p>
+  <p class="max-w-xl leading-relaxed text-stone-300">The React client remains the reference. An experimental local session uses the original engine, but the shell and game board are not yet at parity.</p>
   <PhaseNotification />
   <p class="mt-8"><a href="/">← Back to overview</a></p>
 </main>
