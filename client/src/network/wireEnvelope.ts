@@ -45,7 +45,7 @@ export async function decodeJsonEnvelope(bytes: Uint8Array): Promise<string> {
     return new TextDecoder("utf-8", { fatal: true }).decode(payload);
   }
   if (format === FORMAT_GZIP) {
-    const stream = new Blob([payload]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const stream = new Blob([new Uint8Array(payload)]).stream().pipeThrough(new DecompressionStream("gzip"));
     const decoded = new Uint8Array(await new Response(stream).arrayBuffer());
     return new TextDecoder("utf-8", { fatal: true }).decode(decoded);
   }

@@ -593,7 +593,7 @@ async function allCachedObjectsMatch(cache: Cache, records: readonly ObjectRecor
 }
 
 async function sha256(bytes: Uint8Array): Promise<CatalogRoot> {
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes)));
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("") as CatalogRoot;
 }
 
@@ -626,7 +626,7 @@ async function fetchImage(descriptor: ScryfallAssetDescriptor, signal: AbortSign
 }
 
 async function storeVerifiedObject(cache: Cache, path: string, media: VisualPackMedia, bytes: Uint8Array): Promise<void> {
-  await cache.put(path, new Response(bytes, {
+  await cache.put(path, new Response(new Uint8Array(bytes), {
     headers: {
       "Content-Type": media,
       "Content-Length": String(bytes.byteLength),

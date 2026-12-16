@@ -2356,7 +2356,7 @@ export async function decodeDraftWireMessage(bytes: Uint8Array): Promise<DraftP2
   if (version === FORMAT_RAW) {
     json = new TextDecoder().decode(payload);
   } else if (version === FORMAT_GZIP) {
-    const stream = new Blob([payload]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const stream = new Blob([new Uint8Array(payload)]).stream().pipeThrough(new DecompressionStream("gzip"));
     json = await new Response(stream).text();
   } else {
     throw new Error(`unknown draft wire format version: 0x${version.toString(16)}`);
