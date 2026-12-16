@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 // Original, intentionally small browser fixture. Not the generated catalog.
@@ -57,7 +57,7 @@ async function instrument(page: Page, react: boolean): Promise<void> {
   }, { react });
 }
 
-async function initialTrace(browser: Browser, react: boolean): Promise<Trace> {
+async function initialTrace(browser: Browser, react: boolean, testInfo: TestInfo): Promise<Trace> {
   const context = await browser.newContext();
   const page = await context.newPage();
   await instrument(page, react);
@@ -115,6 +115,27 @@ async function initialTrace(browser: Browser, react: boolean): Promise<Trace> {
     const state = snapshot.state.state ?? snapshot.state;
     return state.battlefield?.some((id: string) => state.objects[id]?.controller === 0 && state.objects[id]?.name === 'Island');
   })), { timeout: 30_000 }).toBe(true);
+  // Worker replies can precede the UI commit. Capture only after the land is
+  // rendered in both clients, not merely after observing the engine snapshot.
+  if (react) {
+    const id = await page.evaluate(() => {
+      const trace = (window as unknown as { __phaseTrace: Trace }).__phaseTrace;
+      const pair = trace.snapshots.find(snapshot => {
+        const state = snapshot.state.state ?? snapshot.state;
+        return state.battlefield?.some((id: string) => state.objects[id]?.controller === 0 && state.objects[id]?.name === 'Island');
+      })!;
+      const state = pair.state.state ?? pair.state;
+      return state.battlefield.find((id: string) => state.objects[id]?.controller === 0 && state.objects[id]?.name === 'Island');
+    });
+    await expect(page.getByTestId('player-area-0').locator(`[data-object-id="${id}"]`).first()).toBeVisible({ timeout: 30_000 });
+  } else {
+    await expect(page.getByRole('region', { name: 'Permanents' })).toContainText('Island');
+  }
+  // A visual record for human review, not a pixel-parity assertion.
+  const screenshotName = react ? 'react-land' : 'svelte-land';
+  const screenshotPath = testInfo.outputPath(`${screenshotName}.png`);
+  await page.screenshot({ path: screenshotPath });
+  await testInfo.attach(screenshotName, { path: screenshotPath, contentType: 'image/png' });
   const trace = await page.evaluate(() => (window as unknown as { __phaseTrace: Trace }).__phaseTrace);
   await context.close();
   return trace;
@@ -136,10 +157,10 @@ function normalized(snapshot: Snapshot) {
   };
 }
 
-test('React and Svelte agree through mulligan, priority, and a land play for the same fixture and seed', async ({ browser }) => {
+test('React and Svelte agree through mulligan, priority, and a land play for the same fixture and seed', async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
-  const svelte = await initialTrace(browser, false);
-  const react = await initialTrace(browser, true);
+  const svelte = await initialTrace(browser, false, testInfo);
+  const react = await initialTrace(browser, true, testInfo);
   expect(svelte.initializations).toHaveLength(1);
   expect(react.initializations).toHaveLength(1);
   expect({ seed: react.initializations[0].seed, firstPlayer: react.initializations[0].firstPlayer,
