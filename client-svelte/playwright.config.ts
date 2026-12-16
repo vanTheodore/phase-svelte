@@ -6,7 +6,7 @@ const url = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: './tests',
   // Dev and differential tests require different servers; use their configs.
-  testIgnore: ['dev-wasm.spec.ts', 'differential.spec.ts', 'discard-differential.spec.ts', 'opt-differential.spec.ts'],
+  testIgnore: ['dev-wasm.spec.ts', 'differential.spec.ts', 'discard-differential.spec.ts', 'opt-differential.spec.ts', 'stack-differential.spec.ts'],
   workers: 1,
   use: {
     baseURL: url,
