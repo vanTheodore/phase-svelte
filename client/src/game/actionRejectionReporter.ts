@@ -1,6 +1,6 @@
 import { AdapterError } from "../adapter/types";
 import i18n from "../i18n";
-import { useAppNotificationStore, type AppNotificationAnchor } from "../stores/appToastStore";
+import { appNotificationStore, type AppNotificationAnchor } from "../stores/appToastStoreCore";
 import { objectAnchorSelector } from "../utils/objectAnchorSelector";
 
 const TOAST_MAX_WIDTH_PX = 352;
@@ -74,7 +74,7 @@ export function reportStructuredActionRejection(
   if (err.rejection.disposition === "stale") return "stale";
 
   const anchor = actionRejectionAnchor(err);
-  useAppNotificationStore.getState().showNotification({
+  appNotificationStore.getState().showNotification({
     title,
     description: err.rejection.message,
     ...(anchor ? { anchor } : {}),

@@ -18,7 +18,7 @@ import { debugLog } from "./debugLog";
 import { presentBatchOnce } from "./batchPresentation";
 import i18n from "../i18n";
 import { useAnimationStore } from "../stores/animationStore";
-import { useAppNotificationStore } from "../stores/appToastStore";
+import { appNotificationStore } from "../stores/appToastStoreCore";
 import {
   canUndo,
   captureLocalMutation,
@@ -691,7 +691,7 @@ export function reportActionError(err: unknown, action?: GameAction): void {
     action: action ? actionLabel(action) : i18n.t("actionError.genericAction"),
   });
   if (reportStructuredActionRejection(err, title) !== "not-structured") return;
-  useAppNotificationStore.getState().showNotification({
+  appNotificationStore.getState().showNotification({
     title,
     description: actionErrorMessage(err),
   });

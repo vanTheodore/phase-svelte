@@ -42,7 +42,7 @@ import i18n from "../i18n";
 import { loadCheckpoints, loadGameForRecovery, saveAuthoritativeGame, saveAuthoritativeGameStrict, saveCheckpoints, saveOwnedLocalGame } from "../services/gamePersistence";
 import { claimEngine, currentEngineClaim, isEngineRecovering, isStateLostError, recoverIfStateLost } from "./engineRecoveryGate";
 import { resetStackThroughput } from "../utils/stackThroughput";
-import { useAppNotificationStore } from "./appToastStore";
+import { appNotificationStore } from "./appToastStoreCore";
 import { adoptLoadedReturnMode, priorityModeAtLoadStart } from "./loadedReturnMode";
 import { usePreferencesStore } from "./preferencesStore";
 
@@ -1130,7 +1130,7 @@ async function recoverLocalForward(binding: LocalGameBinding): Promise<void> {
 
 function reportLocalSaveFailure(error: unknown): void {
   console.warn("[local game save] Could not retain the current game", error);
-  useAppNotificationStore.getState().showNotification({
+  appNotificationStore.getState().showNotification({
     title: i18n.t("game:gameProvider.toasts.localSaveFailed"),
     description: "",
   });
