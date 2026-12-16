@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 process.env.PHASE_PRIORITY_DIAGNOSTICS = '1';
 export default defineConfig({
   testDir: './tests',
-  testMatch: 'priority-flow.spec.ts',
+  testMatch: ['priority-flow.spec.ts', 'priority-worker-queue.spec.ts'],
   workers: 1,
   use: {
     baseURL: 'http://127.0.0.1:4181',
