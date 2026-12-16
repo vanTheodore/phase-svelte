@@ -20,6 +20,7 @@ let adapter: WasmAdapter;
 let checkpoint: TrustedGameStateEnvelope;
 let mulliganCheckpoint: TrustedGameStateEnvelope;
 let mainCheckpoint: TrustedGameStateEnvelope;
+let endCheckpoint: TrustedGameStateEnvelope;
 
 function defer<T>() {
   let resolveValue!: (value: T) => void;
@@ -54,6 +55,20 @@ beforeAll(async () => {
   }
   mainCheckpoint = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
   expect(mainCheckpoint.state).toMatchObject({ phase: "PreCombatMain", waiting_for: { type: "Priority", data: { player: 0 } } });
+  // P1 chooses to auto-pass until the end of P0's turn. P0 can then take
+  // the final end-step priority action that drives the actual turn change.
+  if (submit_action(0, pass).status !== "applied") throw new Error("Could not hand priority to P1");
+  const auto = submit_action(1, { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } });
+  if (auto.status !== "applied") throw new Error(JSON.stringify(auto));
+  for (let i = 0; i < 40; i++) {
+    const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+    if (state.phase === "End" && state.waiting_for.type === "Priority" && state.waiting_for.data.player === 0) break;
+    if (state.waiting_for.type !== "Priority") throw new Error(`Unexpected prompt: ${state.waiting_for.type}`);
+    const outcome = submit_action(state.waiting_for.data.player, pass);
+    if (outcome.status !== "applied") throw new Error(JSON.stringify(outcome));
+  }
+  endCheckpoint = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  expect(endCheckpoint.state).toMatchObject({ phase: "End", waiting_for: { type: "Priority", data: { player: 0 } } });
 }, 120_000);
 
 afterEach(() => {
@@ -91,6 +106,23 @@ function holdMutation() {
 }
 
 const rawPassTurn: GameAction = { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } };
+
+it("rejects a queued raw Pass turn when the real engine crosses the turn boundary", async () => {
+  await seed("priority-real-turn-boundary", endCheckpoint);
+  const prior = useGameStore.getState().gameState!;
+  expect(prior.derived?.pass_turn_submission).toBeTruthy();
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const oldPress = dispatchActionWithOutcome(rawPassTurn, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(oldPress).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+  expect(held).toHaveBeenCalledOnce();
+  const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(state.turn_number).toBeGreaterThan(prior.turn_number);
+  expect(state.auto_pass?.[0]).toBeUndefined();
+});
 
 it("rejects an old raw Pass turn after a real engine priority change", async () => {
   await seed("priority-real-holder", mainCheckpoint);
