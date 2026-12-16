@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import init, { clear_game_state, export_game_state_json, initialize_game, submit_action } from "@wasm/engine";
 import { WasmAdapter } from "../../adapter/wasm-adapter";
 import type { GameAction, LocalMutationResult, TrustedGameStateEnvelope } from "../../adapter/types";
-import * as gameStoreModule from "../../stores/gameStore";
+import * as gameStoreModule from "../../stores/gameStoreCore";
 import { getLocalGameBinding, submitLocalMutation, useGameStore } from "../../stores/gameStore";
 import { attemptStateRehydrate } from "../engineRecovery";
 import { usePreferencesStore } from "../../stores/preferencesStore";
