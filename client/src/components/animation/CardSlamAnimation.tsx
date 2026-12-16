@@ -1,7 +1,7 @@
 import type { CombatStrikeBand } from "../../animation/combatStrike.ts";
 import { FIXED_SLAM } from "../../animation/combatStrike.ts";
 import { SWING_BOW_PX, swingPoseAt } from "../../animation/swingPath.ts";
-import { CARD_SURFACE_IDENTITY_ATTRIBUTES } from "./cardVfx/cardAnchors.ts";
+import { CARD_SURFACE_IDENTITY_ATTRIBUTES } from "./cardVfx/surfaceIdentity.ts";
 
 /** Height of the card the swing was drawn on; its pixel distances scale from it. */
 const DRAWN_CARD_HEIGHT_PX = 102;

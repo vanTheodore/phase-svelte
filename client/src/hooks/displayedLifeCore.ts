@@ -33,6 +33,19 @@ export function lifeReadout(
   };
 }
 
+/** Resolve the landed engine reading only while it belongs to the current commit. */
+export function displayedLifeReadout(
+  gameState: GameState | null | undefined,
+  playerId: PlayerId,
+  displayedLife: { epoch: number; totals: ReadonlyMap<number, import("../adapter/types.ts").ReportedLife> } | null,
+  engineCommitEpoch: number,
+): LifeReadout {
+  const readout = lifeReadout(gameState, playerId);
+  if (readout.magnitude === "Unbounded" || !displayedLife || displayedLife.epoch !== engineCommitEpoch) return readout;
+  const landed = displayedLife.totals.get(playerId);
+  return landed === undefined ? readout : { magnitude: "Finite", life: landed.total, projection: landed.projection };
+}
+
 export function formatLifeReadout(readout: LifeReadout): string {
   switch (readout.magnitude) {
     case "Unbounded":

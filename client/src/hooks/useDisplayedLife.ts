@@ -1,7 +1,7 @@
 import type { PlayerId } from "../adapter/types.ts";
 import { useAnimationStore } from "../stores/animationStore.ts";
 import { useGameStore } from "../stores/gameStore.ts";
-import { lifeReadout, type LifeReadout } from "./displayedLifeCore.ts";
+import { displayedLifeReadout, type LifeReadout } from "./displayedLifeCore.ts";
 export * from "./displayedLifeCore.ts";
 
 /**
@@ -17,16 +17,5 @@ export function useDisplayedLife(playerId: PlayerId): LifeReadout {
   const displayedLife = useAnimationStore((state) => state.displayedLife);
   const engineCommitEpoch = useGameStore((state) => state.engineCommitEpoch);
 
-  const readout = lifeReadout(gameState, playerId);
-  // A landed total is finite, so it never replaces the engine's `∞`.
-  if (readout.magnitude === "Unbounded") return readout;
-
-  // Totals recorded before the current snapshot describe an older one; the
-  // snapshot itself is then both newer and authoritative.
-  if (!displayedLife || displayedLife.epoch !== engineCommitEpoch) return readout;
-
-  const landed = displayedLife.totals.get(playerId);
-  return landed === undefined
-    ? readout
-    : { magnitude: "Finite", life: landed.total, projection: landed.projection };
+  return displayedLifeReadout(gameState, playerId, displayedLife, engineCommitEpoch);
 }

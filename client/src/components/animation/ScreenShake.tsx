@@ -20,17 +20,22 @@ export function applyScreenShake(
   element: HTMLElement,
   intensity: "light" | "medium" | "heavy",
   speedMultiplier: number,
-): void {
+): () => void {
   const config = SHAKE_CONFIGS[intensity];
   const duration = config.duration * speedMultiplier;
   const start = performance.now();
+  let frameId = 0;
+  let cancelled = false;
+  const previous = element.style.transform;
 
   const frame = (now: number) => {
+    if (cancelled) return;
     const elapsed = now - start;
     const progress = elapsed / duration;
 
     if (progress >= 1) {
-      element.style.transform = "";
+      cancelled = true;
+      element.style.transform = previous;
       return;
     }
 
@@ -40,8 +45,14 @@ export function applyScreenShake(
     const offsetY = Math.sin(angle) * (config.amplitude * 0.5) * decay;
     element.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
 
-    requestAnimationFrame(frame);
+    frameId = requestAnimationFrame(frame);
   };
 
-  requestAnimationFrame(frame);
+  frameId = requestAnimationFrame(frame);
+  return () => {
+    if (cancelled) return;
+    cancelled = true;
+    cancelAnimationFrame(frameId);
+    element.style.transform = previous;
+  };
 }

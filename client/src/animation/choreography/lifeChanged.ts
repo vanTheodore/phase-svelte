@@ -1,5 +1,5 @@
-import { useAnimationStore } from "../../stores/animationStore.ts";
-import { useGameStore } from "../../stores/gameStore.ts";
+import { useAnimationStore } from "../../stores/animationStoreCore.ts";
+import { useGameStore } from "../../stores/gameStoreCore.ts";
 import {
   isLossOfHit,
   isPlayerDamageAnimationEvent,

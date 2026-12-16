@@ -1,11 +1,16 @@
 <script lang="ts">
   import type { GameState, Player } from '../../../../client/src/adapter/types';
-  import { lifeReadout, formatLifeReadout, lifeTierClass } from '../../../../client/src/hooks/displayedLifeCore';
+  import { displayedLifeReadout, formatLifeReadout, lifeTierClass } from '../../../../client/src/hooks/displayedLifeCore';
+  import { useAnimationStore } from '../../../../client/src/stores/animationStoreCore';
+  import { useGameStore } from '../../../../client/src/stores/gameStoreCore';
+  import { toReadable } from '../zustand-readable';
+  const animation = toReadable(useAnimationStore);
+  const gameStore = toReadable(useGameStore);
   import { lifeBarModel } from '../../../../client/src/viewmodel/lifeBar';
   import LifeBarTrack from '../controls/LifeBarTrack.svelte';
   import i18n from '../../../../client/src/i18n/core';
   let { state, player, language }: { state: GameState; player: Player; language: string } = $props();
-  let life = $derived(lifeReadout(state, player.id));
+  let life = $derived(displayedLifeReadout(state, player.id, $animation.displayedLife, $gameStore.engineCommitEpoch));
   let bar = $derived(lifeBarModel(life));
   let turn = $derived.by(() => { language; return i18n.t(state.waiting_for?.type === 'MulliganDecision' ? 'stateDisplay.turn.beforeGame' : state.active_player === 0 ? 'stateDisplay.turn.yours' : 'stateDisplay.turn.theirs', { ns: 'game' }); });
   let phase = $derived.by(() => { language; return i18n.t(state.waiting_for?.type === 'MulliganDecision' ? 'stateDisplay.status.openingHands' : `phaseShortName.${state.phase}`, { ns: 'game' }); });

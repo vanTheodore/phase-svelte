@@ -3,16 +3,15 @@
 // on an event itself; it calls `presentEffect`, which offers the event to the
 // card VFX layer first and otherwise runs the event's Classic choreography.
 
-import { audioManager } from "../../audio/AudioManager.ts";
 import { cardVfxSpecFor } from "../../components/animation/cardVfx/cardVfxSpecs.ts";
 import { useAnimationStore } from "../../stores/animationStore.ts";
 import { useGameStore } from "../../stores/gameStore.ts";
 import type { AnimationEvent, StepEffect } from "../types.ts";
 import type { Choreography, ChoreographyContext } from "../presenters/types.ts";
-import { showsDamageNumber } from "../lifePop.ts";
 import { stepLandings } from "../stepLandings.ts";
 import { presentCardsRevealed } from "./cardsRevealed.ts";
 import { presentDamageDealt } from "./damageDealt.ts";
+import { routeDamageHit } from "./damageRouting.ts";
 import { presentDestruction } from "./destruction.ts";
 import { presentGroupedDamageFlurry } from "./groupedDamageFlurry.ts";
 import { presentLifeChanged } from "./lifeChanged.ts";
@@ -72,33 +71,8 @@ export function presentEffect(effect: StepEffect, context: ChoreographyContext):
         stepEvents: stepEventsOf(context.stepEffects),
       })
     : null;
-  // A pair is one exchange, regardless of which presenter takes its lead hit.
-  // Never launch a second flight or guess when the first one will land.
-  const lead = event.type === "DamageDealt"
-    ? landings.pairLead(effect, (hit) => specFor(hit) !== null)
-    : undefined;
-  const onImpact = event.type === "DamageDealt"
-    ? landings.registerHit(effect, () => {
-        const position = context.classic.damageTargetPosition(event.data.target);
-        if (lead) {
-          // The exchange shakes once, with its lead.
-          audioManager.playSfx("DamageDealt");
-          context.classic.spawnFloat(position, -event.data.amount, "#ef4444");
-          return;
-        }
-        context.classic.landDamageHit(
-          position,
-          event.data.amount,
-          "Player" in event.data.target,
-          showsDamageNumber(context.stepEffects, event.data.target),
-          landings.exchangeAmount(effect),
-        );
-      })
-    : undefined;
-  if (lead && onImpact) {
-    landings.whenHit(lead, onImpact);
-    return;
-  }
+  const { deferred, onImpact } = routeDamageHit(effect, context, (hit) => specFor(hit) !== null);
+  if (deferred) return;
   const spec = specFor(effect);
   // Every damage presenter reports through the same once-only landing.
   if (!spec) classic();

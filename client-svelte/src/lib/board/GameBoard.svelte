@@ -3,7 +3,9 @@
   import i18n from '../../../../client/src/i18n/core';
   import { onMount } from 'svelte';
   import { mountPowerToughnessPresentation } from '../kinetics/powerToughnessPresentation';
+  import { mountCombatPresentation } from '../kinetics/combatPresentation';
   onMount(mountPowerToughnessPresentation);
+  onMount(mountCombatPresentation);
   import PlayerArea from './PlayerArea.svelte';
   import PlayerHand from '../hand/PlayerHand.svelte';
   import PlayerHud from '../hud/PlayerHud.svelte';
