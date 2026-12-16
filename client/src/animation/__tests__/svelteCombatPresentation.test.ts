@@ -20,7 +20,7 @@ describe("Svelte combat presenter", () => {
   let unmount: () => void;
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as CanvasRenderingContext2D);
     vi.spyOn(HTMLElement.prototype, "animate").mockImplementation(() => ({ cancel: vi.fn() }) as unknown as Animation);
     preferencesStore.setState({ animationSpeedMultiplier: 1, vfxQuality: "full" });

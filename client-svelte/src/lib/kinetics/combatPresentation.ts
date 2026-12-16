@@ -14,6 +14,7 @@ import { useAnimationStore, type AnimationStore } from '../../../../client/src/s
 import { useGameStore } from '../../../../client/src/stores/gameStoreCore';
 import type { ClassicPresenter, ChoreographyContext, Point } from '../../../../client/src/animation/presenters/types';
 import type { TargetRef } from '../../../../client/src/adapter/types';
+import { mountFlightPresentation } from './flightPresentation';
 
 /** The original Classic combat/life choreographies on Svelte's rendered board.
  * Other event families are not claimed by this presenter. */
@@ -25,6 +26,7 @@ export function mountCombatPresentation(): () => void {
   const particles = new ParticleSystem(); particles.attach(canvas);
   const resize = () => particles.resize(); window.addEventListener('resize', resize);
   const detach = director.attachPresenter();
+  const flights = mountFlightPresentation();
   let lifetime = new AbortController();
   let current: ReturnType<typeof stepLandings> | null = null;
   let stepTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -42,7 +44,7 @@ export function mountCombatPresentation(): () => void {
   };
   const clearStep = () => { current?.cancel(); current = null; for (const timer of stepTimers) clearTimeout(timer); stepTimers.clear(); vignette?.remove(); vignette = null; };
   const cancel = () => {
-    lifetime.abort(); clearStep(); cancelCardSlams(); stopShake?.(); stopShake = undefined;
+    lifetime.abort(); clearStep(); flights.cancel(); cancelCardSlams(); stopShake?.(); stopShake = undefined;
     for (const anim of animations) anim.cancel(); animations.clear();
     for (const node of overlays) node.remove(); overlays.clear();
     particles.detach(); particles.attach(canvas);
@@ -57,6 +59,7 @@ export function mountCombatPresentation(): () => void {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const quality = prefs.vfxQuality;
     const landings = stepLandings(step.effects); current = landings;
+    flights.present(step, pace);
     const float = (point: Point, value: number, color: string) => {
       const el = document.createElement('div'); el.dataset.combatFloat = '';
       el.textContent = value > 0 ? `+${value}` : String(value);
@@ -114,5 +117,5 @@ export function mountCombatPresentation(): () => void {
     if (next.pendingUndoId !== previous.pendingUndoId || next.rewindCount !== previous.rewindCount || next.gameSessionGeneration !== previous.gameSessionGeneration) cancel();
   });
   present(useAnimationStore.getState());
-  return () => { stopAnimation(); stopGame(); cancel(); lifetime.abort(); detach(); window.removeEventListener('resize', resize); particles.detach(); canvas.remove(); };
+  return () => { stopAnimation(); stopGame(); cancel(); flights.destroy(); lifetime.abort(); detach(); window.removeEventListener('resize', resize); particles.detach(); canvas.remove(); };
 }

@@ -1,6 +1,6 @@
 import type { ObjectId, PlayerId, Zone } from "../../../adapter/types.ts";
-import { carryFace } from "../../../animation/cardCarry.ts";
-import { useGameStore } from "../../../stores/gameStore.ts";
+import { carryFace } from "../../../animation/cardCarryGeometry.ts";
+import { useGameStore } from "../../../stores/gameStoreCore.ts";
 import { resolvePileSeat } from "../../../viewmodel/gameStateView.ts";
 import type { CardFlightRoute, FlightDestination } from "./cardFlightSpecs.ts";
 

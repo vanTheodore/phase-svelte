@@ -357,7 +357,8 @@
         "client/src/game/dispatch.ts"
       ],
       "tests": [
-        "client-svelte/tests/spell-flow.spec.ts"
+        "client-svelte/tests/spell-flow.spec.ts",
+        "client-svelte/tests/motion-differential.spec.ts"
       ],
       "stage": "translation"
     },
@@ -657,6 +658,38 @@
         "client/src/audio/__tests__/AudioManager.test.ts"
       ],
       "stage": "integration"
+    },
+    {
+      "react": "client/src/components/animation/cardVfx/CardVfxLayer.tsx",
+      "svelte": "client-svelte/src/lib/kinetics/flightPresentation.ts",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/components/animation/cardVfx/cardVfxController.ts",
+        "client/src/components/animation/cardVfx/cardFlightSpecs.ts",
+        "client/src/animation/director.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/kinetics-flight.spec.ts",
+        "client/src/components/animation/cardVfx/__tests__/CardVfxLayer.test.tsx"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/stack/StackTargetArcs.tsx",
+      "svelte": "client-svelte/src/lib/stack/StackTargetArcs.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/components/stack/stackArcModel.ts",
+        "client/src/components/targeting/arcPath.ts",
+        "client/src/utils/visibleRect.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/motion-differential.spec.ts",
+        "client/src/components/stack/__tests__/StackDisplay.test.tsx"
+      ],
+      "stage": "translation"
     }
   ]
 }
