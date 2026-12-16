@@ -129,7 +129,7 @@ async function initialTrace(browser: Browser, react: boolean, testInfo: TestInfo
     });
     await expect(page.getByTestId('player-area-0').locator(`[data-object-id="${id}"]`).first()).toBeVisible({ timeout: 30_000 });
   } else {
-    await expect(page.getByRole('region', { name: 'Permanents' })).toContainText('Island');
+    await expect(page.getByRole('region', { name: 'Permanents' }).getByRole('button', { name: 'Inspect Island' }).first()).toBeVisible();
   }
   // A visual record for human review, not a pixel-parity assertion.
   const screenshotName = react ? 'react-land' : 'svelte-land';

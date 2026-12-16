@@ -72,7 +72,7 @@
         "client/src/test/transmutationPTBox.ts",
         "client-svelte/tests/differential.spec.ts"
       ],
-      "stage": "translation"
+      "stage": "integration"
     },
     {
       "react": "client/src/components/card/CardArtFallback.tsx",
@@ -87,7 +87,7 @@
         "client/src/test/transmutationCardFallback.ts",
         "client-svelte/tests/first-contact.spec.ts"
       ],
-      "stage": "translation"
+      "stage": "integration"
     },
     {
       "react": "client/src/components/mana/ManaSymbol.tsx",
@@ -130,6 +130,50 @@
         "client-svelte/tests/first-contact.spec.ts"
       ],
       "stage": "translation"
+    },
+    {
+      "react": "client/src/components/card/CardImage.tsx",
+      "svelte": "client-svelte/src/lib/card/CardImage.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/services/cardImageLookup.ts",
+        "client/src/services/scryfall.ts",
+        "client/src/services/visualPacks/repository.ts",
+        "client/src/components/card/cardImageSrcSet.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/card-family.spec.ts"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/card/CardBackFallback.tsx",
+      "svelte": "client-svelte/src/lib/card/CardBackFallback.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/services/scryfall.ts",
+        "client/src/services/visualPacks/repository.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/board/PermanentCard.tsx",
+      "svelte": "client-svelte/src/lib/board/PermanentCard.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/cardProps.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts",
+        "client-svelte/tests/card-family.spec.ts"
+      ],
+      "stage": "integration"
     }
   ]
 }

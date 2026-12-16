@@ -57,7 +57,7 @@ test('opens and closes a local WASM game with a minimal test database', async ({
   await expect(page.getByRole('button', { name: /PlayLand: Island/ }).first()).toBeVisible({ timeout: 30_000 });
   const before = await page.getByText(/^Snapshot /).innerText();
   await page.getByRole('button', { name: /PlayLand: Island/ }).first().click();
-  await expect(page.getByRole('region', { name: 'Permanents' })).toContainText('Island', { timeout: 30_000 });
+  await expect(page.getByRole('region', { name: 'Permanents' }).getByRole('button', { name: 'Inspect Island' }).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/^Snapshot /)).not.toHaveText(before);
   for (let step = 0; step < 12; step++) {
     if ((await page.locator('body').innerText()).includes('Turn 2 ·')) break;
@@ -69,15 +69,15 @@ test('opens and closes a local WASM game with a minimal test database', async ({
   }
   await expect(page.getByText(/Turn 2 ·/)).toBeVisible({ timeout: 30_000 });
   for (let step = 0; step < 12; step++) {
-    if (await page.getByRole('region', { name: 'Permanents' }).getByText('Island').count() >= 2) break;
+    if (await page.getByRole('region', { name: 'Permanents' }).getByRole('button', { name: 'Inspect Island' }).count() >= 2) break;
     const previous = await page.getByText(/^Snapshot /).innerText();
     const pass = page.getByRole('button', { name: 'PassPriority', exact: true });
     await expect(pass).toBeEnabled({ timeout: 30_000 });
     await pass.click();
     await expect(page.getByText(/^Snapshot /)).not.toHaveText(previous, { timeout: 30_000 });
   }
-  await expect(page.getByRole('region', { name: 'Permanents' }).getByText('Island')).toHaveCount(2, { timeout: 30_000 });
-  await expect(page.getByRole('region', { name: 'Permanents' })).toContainText('Island · Player 2');
+  await expect(page.getByRole('region', { name: 'Permanents' }).getByRole('button', { name: 'Inspect Island' })).toHaveCount(2, { timeout: 30_000 });
+  await expect(page.getByRole('region', { name: 'Permanents' }).locator('[data-controller="1"]')).toHaveCount(1);
   expect(workers.some(url => url.includes('engine-worker'))).toBe(true);
   const submitted = await page.evaluate(() => (window as unknown as { __decisionTrace: Array<{ command?: { kind: string; actor?: number; action?: { type: string }; proposal?: { actor: number; action: { type: string } } } }> }).__decisionTrace);
   expect(submitted.some(entry => entry.command?.kind === 'action' && entry.command.actor === 0 && entry.command.action?.type === 'MulliganDecision')).toBe(true);

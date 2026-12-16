@@ -2,10 +2,8 @@
   import { onDestroy } from 'svelte';
   import type { GameAction, GameObject, ObjectId } from '../../../../client/src/adapter/types';
   import { game, GameSession } from '../../lib/game/session';
-  import { computePTDisplay } from '../../../../client/src/viewmodel/cardProps';
-  import PTBox from '../../lib/board/PTBox.svelte';
-  import CardArtFallback from '../../lib/card/CardArtFallback.svelte';
-  import ManaCostSymbols from '../../lib/mana/ManaCostSymbols.svelte';
+  import CardImage from '../../lib/card/CardImage.svelte';
+  import PermanentCard from '../../lib/board/PermanentCard.svelte';
 
   let session: GameSession | undefined;
   let playerDeck = $state('60 Island');
@@ -14,6 +12,7 @@
   let busy = $state(false);
   let error = $state('');
   let started = $state(false);
+  let inspectedId = $state<ObjectId | null>(null);
 
   // The original engine enumerates simultaneous mulligan choices for every
   // pending seat. The flat viewer result can consequently contain the exact
@@ -57,6 +56,7 @@
     session?.close();
     session = undefined;
     started = false;
+    inspectedId = null;
   }
   function visibleName(object: GameObject | undefined): string {
     return object?.display_visible_to_viewer ? object.name : 'Hidden card';
@@ -118,24 +118,25 @@
       {#if state.battlefield.length === 0}<p class="text-stone-400">No permanents.</p>{/if}
       <ul class="flex flex-wrap gap-2">{#each state.battlefield as id (id)}
         {@const object = state.objects[id]}
-        {@const pt = object?.display_visible_to_viewer ? computePTDisplay(object) : null}
-        <li class="relative rounded border border-stone-600 p-2 pb-6">
-          <span>{cardName(id)} · Player {(object?.controller ?? 0) + 1}{object?.tapped ? ' · tapped' : ''}</span>
-          <CardArtFallback name={cardName(id)} oracleText={object?.display_visible_to_viewer ? object.token_rules_text : undefined} className="mt-1 h-28 w-20 rounded-lg" variant="fullCard" />
-          {#if pt}<PTBox ptDisplay={pt} />{/if}
-        </li>
+        {#if object}<li class="relative p-4"><PermanentCard {object} oninspect={(card) => inspectedId = card.id} /></li>{/if}
       {/each}</ul>
     </section>
     <section aria-label="Your hand">
       <h2 class="mb-3 text-xl font-semibold">Your hand</h2>
       <ul class="flex flex-wrap gap-2">{#each state.players[0]?.hand ?? [] as id (id)}
         {@const object = state.objects[id]}
-        <li class="relative">
-          <CardArtFallback name={cardName(id)} oracleText={object?.display_visible_to_viewer ? object.token_rules_text : undefined} className="h-36 w-24 rounded-lg border border-slate-600" />
-          {#if object?.display_visible_to_viewer && object.mana_cost.type === 'Cost'}<div class="absolute bottom-1 left-1"><ManaCostSymbols cost={object.mana_cost} size="xs" /></div>{/if}
-        </li>
+        {#if object}<li><button type="button" aria-label={`Inspect ${cardName(id)}`} onclick={() => inspectedId = id} class="rounded-lg focus-visible:outline-2 focus-visible:outline-cyan-300"><CardImage {object} className="h-36 w-24 rounded-lg border border-slate-600" /></button></li>{/if}
       {/each}</ul>
     </section>
+    {#if inspectedId !== null && state.objects[inspectedId]}
+      {@const inspected = state.objects[inspectedId]}
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6" role="presentation" onclick={() => inspectedId = null}>
+        <div role="dialog" tabindex="-1" aria-modal="true" aria-label="Card inspection" class="max-h-full overflow-auto rounded-lg bg-slate-950 p-4" onclick={(event) => event.stopPropagation()} onkeydown={(event) => { if (event.key === 'Escape') inspectedId = null; }}>
+          <button type="button" class="mb-2 block rounded border border-slate-500 px-3 py-1" onclick={() => inspectedId = null}>Close</button>
+          <CardImage object={inspected} className="h-auto w-64 max-w-full rounded-lg" />
+        </div>
+      </div>
+    {/if}
     <section aria-label="Available actions">
       <h2 class="mb-3 text-xl font-semibold">Legal actions</h2>
       {#if !$game.legalActions.length}<p class="text-stone-400">Waiting for the engine or opponent.</p>{/if}
