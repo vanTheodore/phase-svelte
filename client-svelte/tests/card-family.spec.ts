@@ -20,4 +20,10 @@ test('renders the original image lookup and inspects the same engine object', as
   await expect(dialog.getByRole('img', { name: 'Island' })).toHaveAttribute('src', 'https://example.test/island.jpg');
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toHaveCount(0);
+  const self = page.getByTestId('player-area-0');
+  await self.getByRole('button', { name: /^Library/ }).click();
+  const library = page.getByRole('dialog', { name: 'library viewer' });
+  await expect(library.getByText('No visible cards.')).toBeVisible();
+  await expect(library.getByRole('img', { name: 'Island' })).toHaveCount(0);
+  await library.getByRole('button', { name: 'Close' }).click();
 });

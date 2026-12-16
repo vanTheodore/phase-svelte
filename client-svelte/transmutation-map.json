@@ -216,6 +216,113 @@
         "client/src/components/card/__tests__/UnimplementedMechanicsBadge.test.tsx"
       ],
       "stage": "integration"
+    },
+    {
+      "react": "client/src/components/board/BattlefieldRow.tsx",
+      "svelte": "client-svelte/src/lib/board/BattlefieldRow.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/battlefieldProps.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/board/PlayerArea.tsx",
+      "svelte": "client-svelte/src/lib/board/PlayerArea.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/battlefieldProps.ts",
+        "client/src/hooks/displayedLifeCore.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/controls/LifeBar.tsx",
+      "svelte": "client-svelte/src/lib/controls/LifeBarTrack.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/lifeBar.ts",
+        "client/src/hooks/displayedLifeCore.ts"
+      ],
+      "tests": [
+        "client-svelte/src/lib/controls/LifeBarTrack.test.ts",
+        "client/src/components/controls/__tests__/LifeBar.test.tsx"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/hand/PlayerHand.tsx",
+      "svelte": "client-svelte/src/lib/hand/PlayerHand.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/components/card/fanGeometry.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/card-family.spec.ts"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/zone/ZoneViewer.tsx",
+      "svelte": "client-svelte/src/lib/zone/ZoneViewer.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/gameStateView.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/card-family.spec.ts"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/zone/LibraryPile.tsx",
+      "svelte": "client-svelte/src/lib/zone/ZonePile.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/gameStateView.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/card-family.spec.ts"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/zone/GraveyardPile.tsx",
+      "svelte": "client-svelte/src/lib/zone/ZonePile.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/gameStateView.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/card-family.spec.ts"
+      ],
+      "stage": "integration"
+    },
+    {
+      "react": "client/src/components/zone/ExilePile.tsx",
+      "svelte": "client-svelte/src/lib/zone/ZonePile.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/gameStateView.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/card-family.spec.ts"
+      ],
+      "stage": "integration"
     }
   ]
 }

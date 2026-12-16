@@ -3,7 +3,9 @@
   import type { GameAction, GameObject, ObjectId } from '../../../../client/src/adapter/types';
   import { game, GameSession } from '../../lib/game/session';
   import CardImage from '../../lib/card/CardImage.svelte';
-  import PermanentCard from '../../lib/board/PermanentCard.svelte';
+  import PlayerArea from '../../lib/board/PlayerArea.svelte';
+  import PlayerHand from '../../lib/hand/PlayerHand.svelte';
+  import ZoneViewer from '../../lib/zone/ZoneViewer.svelte';
 
   let session: GameSession | undefined;
   let playerDeck = $state('60 Island');
@@ -13,6 +15,7 @@
   let error = $state('');
   let started = $state(false);
   let inspectedId = $state<ObjectId | null>(null);
+  let viewingZone = $state<{ zone: 'library' | 'graveyard' | 'exile'; player: number } | null>(null);
 
   // The original engine enumerates simultaneous mulligan choices for every
   // pending seat. The flat viewer result can consequently contain the exact
@@ -57,6 +60,7 @@
     session = undefined;
     started = false;
     inspectedId = null;
+    viewingZone = null;
   }
   function visibleName(object: GameObject | undefined): string {
     return object?.display_visible_to_viewer ? object.name : 'Hidden card';
@@ -104,30 +108,11 @@
       <span>Priority: Player {state.priority_player + 1}</span>
       <span>Snapshot {$game.lastCommittedSeq}</span>
     </div>
-    <div class="grid gap-3 sm:grid-cols-2">
-      {#each state.players as player (player.id)}
-        <section aria-label={player.id === 0 ? 'You' : `Opponent ${player.id}`} class="rounded border border-stone-700 p-4">
-          <h2 class="font-semibold">{player.id === 0 ? 'You' : `Opponent ${player.id}`}</h2>
-          <p>Life: {player.has_no_life_total ? '—' : player.life}</p>
-          <p class="text-sm text-stone-400">Library {player.library.length} · Hand {player.hand.length} · Graveyard {player.graveyard.length}</p>
-        </section>
-      {/each}
+    <div aria-label="Permanents" role="region" class="flex min-h-[360px] flex-col gap-2">
+      {#each [...state.players].reverse() as player (player.id)}<PlayerArea {state} {player} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} />{/each}
     </div>
-    <section aria-label="Permanents">
-      <h2 class="mb-3 text-xl font-semibold">Battlefield</h2>
-      {#if state.battlefield.length === 0}<p class="text-stone-400">No permanents.</p>{/if}
-      <ul class="flex flex-wrap gap-2">{#each state.battlefield as id (id)}
-        {@const object = state.objects[id]}
-        {#if object}<li class="relative p-4"><PermanentCard {object} counterDisplay={state.derived?.counter_display?.[String(id)]} keywordBadges={state.derived?.battlefield_keyword_badges?.[String(id)]} oninspect={(card) => inspectedId = card.id} /></li>{/if}
-      {/each}</ul>
-    </section>
-    <section aria-label="Your hand">
-      <h2 class="mb-3 text-xl font-semibold">Your hand</h2>
-      <ul class="flex flex-wrap gap-2">{#each state.players[0]?.hand ?? [] as id (id)}
-        {@const object = state.objects[id]}
-        {#if object}<li><button type="button" aria-label={`Inspect ${cardName(id)}`} onclick={() => inspectedId = id} class="rounded-lg focus-visible:outline-2 focus-visible:outline-cyan-300"><CardImage {object} className="h-36 w-24 rounded-lg border border-slate-600" /></button></li>{/if}
-      {/each}</ul>
-    </section>
+    <PlayerHand {state} ids={state.players[0]?.hand ?? []} oninspect={(card) => inspectedId = card.id} />
+    {#if viewingZone}<ZoneViewer {state} zone={viewingZone.zone} playerId={viewingZone.player} onclose={() => viewingZone = null} oninspect={(card) => { viewingZone = null; inspectedId = card.id; }} />{/if}
     {#if inspectedId !== null && state.objects[inspectedId]}
       {@const inspected = state.objects[inspectedId]}
       <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6" role="presentation" onclick={() => inspectedId = null}>
