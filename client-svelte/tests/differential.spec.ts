@@ -131,11 +131,18 @@ async function initialTrace(browser: Browser, react: boolean, testInfo: TestInfo
   } else {
     await expect(page.getByRole('region', { name: 'Permanents' }).getByRole('button', { name: 'Inspect Island' }).first()).toBeVisible();
   }
+  // Align the Svelte viewport with its board after the action auto-scrolls.
+  // This is still not a pixel-parity assertion: the layouts differ substantially.
+  if (!react) await page.getByRole('region', { name: 'Battlefield', exact: true }).evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
   // A visual record for human review, not a pixel-parity assertion.
   const screenshotName = react ? 'react-land' : 'svelte-land';
   const screenshotPath = testInfo.outputPath(`${screenshotName}.png`);
   await page.screenshot({ path: screenshotPath });
   await testInfo.attach(screenshotName, { path: screenshotPath, contentType: 'image/png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobilePath = testInfo.outputPath(`${screenshotName}-mobile.png`);
+  await page.screenshot({ path: mobilePath });
+  await testInfo.attach(`${screenshotName}-mobile`, { path: mobilePath, contentType: 'image/png' });
   const trace = await page.evaluate(() => (window as unknown as { __phaseTrace: Trace }).__phaseTrace);
   await context.close();
   return trace;

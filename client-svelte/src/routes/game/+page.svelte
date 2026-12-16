@@ -6,6 +6,8 @@
   import PlayerArea from '../../lib/board/PlayerArea.svelte';
   import PlayerHand from '../../lib/hand/PlayerHand.svelte';
   import ZoneViewer from '../../lib/zone/ZoneViewer.svelte';
+  import ActionButton from '../../lib/board/ActionButton.svelte';
+  import StackDisplay from '../../lib/stack/StackDisplay.svelte';
 
   let session: GameSession | undefined;
   let playerDeck = $state('60 Island');
@@ -76,7 +78,14 @@
         : `Mulligan: ${choice.type}`;
     }
     if (action.type === 'PlayLand' || action.type === 'CastSpell') return `${action.type}: ${cardName(action.data.object_id)}`;
-    return action.type;
+    if (action.type === 'ActivateAbility') return `ActivateAbility: ${cardName(action.data.source_id)} #${action.data.ability_index + 1}`;
+    if (action.type === 'ChooseTarget') {
+      const target = action.data.target;
+      return target === null ? 'ChooseTarget: none' : 'Object' in target ? `ChooseTarget: ${cardName(target.Object)} #${target.Object}` : `ChooseTarget: Player ${target.Player + 1}`;
+    }
+    if (action.type === 'ChooseOption') return `ChooseOption: ${action.data.choice}`;
+    if (action.type === 'ChooseBranch' || action.type === 'ChooseReplacement' || action.type === 'ChooseCastingVariant') return `${action.type}: ${action.data.index + 1}`;
+    return 'data' in action ? `${action.type}: ${JSON.stringify(action.data)}` : action.type;
   }
   onDestroy(close);
 </script>
@@ -119,14 +128,15 @@
         <div role="dialog" tabindex="-1" aria-modal="true" aria-label="Card inspection" class="max-h-full overflow-auto rounded-lg bg-slate-950 p-4" onclick={(event) => event.stopPropagation()} onkeydown={(event) => { if (event.key === 'Escape') inspectedId = null; }}>
           <button type="button" class="mb-2 block rounded border border-slate-500 px-3 py-1" onclick={() => inspectedId = null}>Close</button>
           <CardImage object={inspected} className="h-auto w-64 max-w-full rounded-lg" />
+          {#if ($game.legalActionsByObject[String(inspected.id)] ?? []).length}
+            <div class="mt-3 flex flex-col gap-2" aria-label="Card actions">{#each $game.legalActionsByObject[String(inspected.id)] as action, index (index)}
+              <button type="button" class="rounded border border-amber-500/60 px-3 py-2 text-left disabled:opacity-50" disabled={busy} onclick={() => { const { interactionActionId: _id, ...offered } = action; inspectedId = null; void act(offered as GameAction); }}>{actionLabel(action)}</button>
+            {/each}</div>
+          {/if}
         </div>
       </div>
     {/if}
-    <section aria-label="Available actions">
-      <h2 class="mb-3 text-xl font-semibold">Legal actions</h2>
-      {#if !$game.legalActions.length}<p class="text-stone-400">Waiting for the engine or opponent.</p>{/if}
-      <div class="flex flex-wrap gap-2">{#each displayedActions as action, index (`${index}-${action.type}`)}<button class="rounded border border-amber-600 px-3 py-2 disabled:opacity-50" disabled={busy} onclick={() => act(action)}>{actionLabel(action)}</button>{/each}</div>
-    </section>
+    <div class="grid gap-3 md:grid-cols-[1fr_20rem] items-start"><ActionButton actions={displayedActions} {busy} label={actionLabel} {act} /><StackDisplay {state} /></div>
     <section aria-label="Game history">
       <h2 class="mb-3 text-xl font-semibold">Game history</h2>
       <ol class="space-y-1 text-sm text-stone-300">{#each $game.logHistory.slice(-12) as entry (entry.seq)}<li>{#each entry.segments as segment}{typeof segment.value === 'object' ? ('name' in segment.value ? segment.value.name : '') : segment.value}{/each}</li>{/each}</ol>

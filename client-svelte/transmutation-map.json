@@ -323,6 +323,34 @@
         "client-svelte/tests/card-family.spec.ts"
       ],
       "stage": "integration"
+    },
+    {
+      "react": "client/src/components/board/ActionButton.tsx",
+      "svelte": "client-svelte/src/lib/board/ActionButton.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/adapter/types.ts",
+        "client/src/game/dispatch.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/spell-flow.spec.ts"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/stack/StackDisplay.tsx",
+      "svelte": "client-svelte/src/lib/stack/StackDisplay.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/adapter/types.ts",
+        "client/src/game/dispatch.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/spell-flow.spec.ts"
+      ],
+      "stage": "translation"
     }
   ]
 }
