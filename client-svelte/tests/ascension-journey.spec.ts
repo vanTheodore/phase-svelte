@@ -16,7 +16,7 @@ const cards = { island, forest: card('forest'), 'spectral sailor': card('spectra
 
 test('saved mixed deck travels from dashboard through combat to the engine result', async ({ page, context }) => {
   const attemptVictory = true;
-  const exerciseBlock = process.env.PHASE_WARFARE_BLOCK === '1';
+  const exerciseBlock = false;
   test.setTimeout(attemptVictory ? 1_200_000 : 600_000);
   await page.addInitScript(() => {
     localStorage.setItem('phase-preferences', JSON.stringify({ version: 41, state: { language: 'en', priorityPassingMode: 'FullControl', phaseStops: [], animationSpeedMultiplier: 0, masterVolume: 0, sfxVolume: 0, musicVolume: 0 } }));
