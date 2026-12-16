@@ -75,6 +75,8 @@ interface SetupOptions {
 // Each fixture intentionally reloads module boundaries: canonical promises, private
 // resources, repositories and normal caches must start independently in paired runs.
 async function setup(options: SetupOptions = {}) {
+  // resetModules creates a new react-i18next graph; bootstrap it as the app does.
+  await import("../../i18n/index.ts");
   const data = catalogs();
   const gate = deferred<Response>();
   const installed = new Map<string, ResolvedAsset[]>();

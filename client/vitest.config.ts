@@ -1,5 +1,6 @@
 import { generateProtocolVersions, protocolGenerationPlugin } from "./protocol-generation";
 import path from "node:path";
+import { existsSync } from "node:fs";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { resolveMultiplayerServerUrls } from "./src/config/multiplayerServerUrls";
@@ -35,15 +36,12 @@ function wasmStubPlugin(): Plugin {
   return {
     name: "wasm-stub",
     enforce: "pre",
-    async resolveId(id) {
+    resolveId(id) {
       const artifact = artifacts[id];
       if (!artifact) return;
-      try {
-        await import("node:fs/promises").then((fs) => fs.access(artifact));
-        return artifact;
-      } catch {
-        return `\0${id}-stub`;
-      }
+      // Resolve synchronously so Vitest's mock and coverage transforms use the
+      // same module identity even when the real generated artifact is present.
+      return existsSync(artifact) ? artifact : `\0${id}-stub`;
     },
     load(id) {
       if (id.startsWith("\0@wasm/") && id.endsWith("-stub")) {

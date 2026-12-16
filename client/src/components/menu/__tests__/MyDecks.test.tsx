@@ -79,8 +79,13 @@ vi.mock("../../../services/deckCompatibility", async (importOriginal) => ({
   evaluateDeckCompatibilityBatch: vi.fn(),
 }));
 
+const preconLoader = vi.hoisted(() => vi.fn());
+vi.mock("../../../services/preconDeckMap", () => ({
+  loadPreconDeckMap: preconLoader,
+  isCommanderPreconDeck: (deck: { type: string }) => deck.type === "Commander Deck",
+}));
 vi.mock("../../../hooks/useDecks", () => ({
-  loadPreconDeckMap: vi.fn(),
+  loadPreconDeckMap: preconLoader,
   isCommanderPreconDeck: (deck: { type: string }) => deck.type === "Commander Deck",
   useDecks: vi.fn(() => ({ decks: null, status: "loading" as const })),
 }));
