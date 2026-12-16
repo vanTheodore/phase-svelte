@@ -30,7 +30,7 @@ export class GameSession {
     const result = await useGameStore.getState().initGame(
       'phase-svelte-first-contact', this.adapter,
       { player, opponent, ai_decks: [], ai_difficulties: ['Medium'] },
-      undefined, 2, undefined, 0, 'best-effort', this.setup
+      undefined, 2, { match_type: 'Bo1', loop_detection: { type: 'Off' } }, 0, 'best-effort', this.setup
     );
     if (this.closed || result !== 'installed') return;
     this.controller = createGameLoopController({ mode: 'ai', difficulty: 'Medium', playerCount: 2 });

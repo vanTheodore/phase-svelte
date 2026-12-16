@@ -11,6 +11,21 @@
   let error = $state('');
   let started = $state(false);
 
+  // The original engine enumerates simultaneous mulligan choices for every
+  // pending seat. The flat viewer result can consequently contain the exact
+  // same payload more than once; this UI always submits for seat 0. Collapse
+  // only byte-identical mulligan payloads, not distinct decisions or actions.
+  let displayedActions = $derived.by(() => {
+    const seen = new Set<string>();
+    return $game.legalActions.filter(action => {
+      if (action.type !== 'MulliganDecision') return true;
+      const key = JSON.stringify(action);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  });
+
   async function start() {
     if (busy || session) return;
     busy = true;
@@ -46,7 +61,12 @@
     return visibleName($game.gameState?.objects[id]);
   }
   function actionLabel(action: GameAction): string {
-    if (action.type === 'MulliganDecision') return `Mulligan: ${action.data.choice.type}`;
+    if (action.type === 'MulliganDecision') {
+      const choice = action.data.choice;
+      return choice.type === 'UseSerumPowder'
+        ? `Mulligan: ${choice.type} (${cardName(choice.data.object_id)} #${choice.data.object_id})`
+        : `Mulligan: ${choice.type}`;
+    }
     if (action.type === 'PlayLand' || action.type === 'CastSpell') return `${action.type}: ${cardName(action.data.object_id)}`;
     return action.type;
   }
@@ -100,7 +120,7 @@
     <section aria-label="Available actions">
       <h2 class="mb-3 text-xl font-semibold">Legal actions</h2>
       {#if !$game.legalActions.length}<p class="text-stone-400">Waiting for the engine or opponent.</p>{/if}
-      <div class="flex flex-wrap gap-2">{#each $game.legalActions as action, index (`${index}-${action.type}`)}<button class="rounded border border-amber-600 px-3 py-2 disabled:opacity-50" disabled={busy} onclick={() => act(action)}>{actionLabel(action)}</button>{/each}</div>
+      <div class="flex flex-wrap gap-2">{#each displayedActions as action, index (`${index}-${action.type}`)}<button class="rounded border border-amber-600 px-3 py-2 disabled:opacity-50" disabled={busy} onclick={() => act(action)}>{actionLabel(action)}</button>{/each}</div>
     </section>
     <section aria-label="Game history">
       <h2 class="mb-3 text-xl font-semibold">Game history</h2>
