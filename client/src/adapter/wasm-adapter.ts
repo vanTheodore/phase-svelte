@@ -318,7 +318,10 @@ export class WasmAdapter
   private disposed = false;
   private unregisterDiagnostics: (() => void) | null = null;
 
-  constructor() {
+  constructor(private readonly options: { seed?: number } = {}) {
+    if (options.seed !== undefined && (!Number.isSafeInteger(options.seed) || options.seed < 0)) {
+      throw new RangeError("Game seed must be a non-negative safe integer");
+    }
     this.registerDiagnostics();
   }
 
@@ -1879,7 +1882,7 @@ export class WasmAdapter
       throw error;
     }
     const draftMinimum = draftSessionAuthorityOf(formatConfig);
-    const seed = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+    const seed = this.options.seed ?? Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
     if (admit && !admit()) throw new LocalInstallationSuperseded();
     if (this.engine) {
       const result = await this.engine.initializeGame(

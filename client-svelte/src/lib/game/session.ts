@@ -1,0 +1,59 @@
+import { WasmAdapter } from '../../../../client/src/adapter/wasm-adapter';
+import type { GameAction } from '../../../../client/src/adapter/types';
+import { createGameLoopController, type GameLoopController } from '../../../../client/src/game/controllers/gameLoopController';
+import { dispatchActionWithOutcome } from '../../../../client/src/game/dispatch';
+import { clearPromptOverlayState } from '../../../../client/src/game/sessionCleanup';
+import { detectAndParseDeck, expandParsedDeck } from '../../../../client/src/services/deckParser';
+import { retireLocalInstallation, useGameStore, type LocalGameSetup } from '../../../../client/src/stores/gameStore';
+import { toReadable } from '../zustand-readable';
+
+// This adapter observes the original store; it does not create a second game authority.
+export const game = toReadable(useGameStore);
+
+export class GameSession {
+  private readonly setup: LocalGameSetup = {};
+  private readonly adapter: WasmAdapter;
+  private controller: GameLoopController | undefined;
+  private closed = false;
+
+  constructor(seed: number) {
+    this.adapter = new WasmAdapter({ seed });
+  }
+
+  async start(playerText: string, opponentText: string): Promise<void> {
+    if (this.closed) throw new Error('This session is closed.');
+    const player = expandParsedDeck(detectAndParseDeck(playerText));
+    const opponent = expandParsedDeck(detectAndParseDeck(opponentText));
+    if (!player.main_deck.length || !opponent.main_deck.length) throw new Error('Both decks must contain cards.');
+    useGameStore.getState().setGameMode('ai');
+    useGameStore.getState().setEngineMode('wasm');
+    const result = await useGameStore.getState().initGame(
+      'phase-svelte-first-contact', this.adapter,
+      { player, opponent, ai_decks: [], ai_difficulties: ['Medium'] },
+      undefined, 2, undefined, 0, 'best-effort', this.setup
+    );
+    if (this.closed || result !== 'installed') return;
+    this.controller = createGameLoopController({ mode: 'ai', difficulty: 'Medium', playerCount: 2 });
+    this.controller.start();
+  }
+
+  async act(action: GameAction): Promise<void> {
+    if (this.closed) return;
+    const outcome = await dispatchActionWithOutcome(action, 0);
+    if (outcome.status === 'refused') throw outcome.error;
+    if (outcome.status === 'superseded') throw new Error(`Action was superseded: ${outcome.cause}`);
+  }
+
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.controller?.dispose();
+    retireLocalInstallation(this.setup);
+    if (useGameStore.getState().adapter === this.adapter) {
+      clearPromptOverlayState();
+      useGameStore.getState().reset();
+    } else {
+      this.adapter.dispose();
+    }
+  }
+}
