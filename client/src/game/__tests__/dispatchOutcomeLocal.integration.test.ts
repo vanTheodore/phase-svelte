@@ -124,6 +124,27 @@ it("rejects a queued raw Pass turn when the real engine crosses the turn boundar
   expect(state.auto_pass?.[0]).toBeUndefined();
 });
 
+it("keeps a queued cancellation standing across the real install's priority change", async () => {
+  await seed("priority-real-cancel", mainCheckpoint);
+  const { held, reached, release } = holdMutation();
+  const install = dispatchActionWithOutcome(rawPassTurn, 0);
+  await reached.promise;
+  // The reducer has installed P0's request and handed priority to P1, but the
+  // client still displays P0's original position until the held receipt lands.
+  const afterInstall = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(afterInstall.waiting_for).toEqual({ type: "Priority", data: { player: 1 } });
+  expect(afterInstall.auto_pass?.[0]).toBeTruthy();
+  const cancel = dispatchActionWithOutcome({ type: "CancelAutoPass" }, 0);
+  release.resolve();
+  await expect(install).resolves.toEqual({ status: "applied" });
+  await expect(cancel).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  expect(held.mock.calls[1][0].command).toEqual({ kind: "action", actor: 0, action: { type: "CancelAutoPass" } });
+  const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(state.waiting_for).toEqual({ type: "Priority", data: { player: 1 } });
+  expect(state.auto_pass?.[0]).toBeUndefined();
+});
+
 it("rejects an old raw Pass turn after a real engine priority change", async () => {
   await seed("priority-real-holder", mainCheckpoint);
   expect(useGameStore.getState().gameState?.derived?.pass_turn_submission).toBeTruthy();
