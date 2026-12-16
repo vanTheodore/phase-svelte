@@ -3,6 +3,8 @@
   import type { GameAction, GameObject, ObjectId } from '../../../../client/src/adapter/types';
   import { game, GameSession } from '../../lib/game/session';
   import CardImage from '../../lib/card/CardImage.svelte';
+  import RichLabel from '../../lib/mana/RichLabel.svelte';
+  import { abilityChoiceLabel } from '../../../../client/src/viewmodel/costLabel';
   import GameBoard from '../../lib/board/GameBoard.svelte';
   import i18n from '../../../../client/src/i18n/core';
   import { focusDialog } from '../../lib/dialog/focusDialog';
@@ -228,7 +230,12 @@
       return destination?.type === 'Step' ? t(`phaseName.${destination.data}`) : destination?.type === 'NextTurn' ? t('advance.toNextTurn') : t('advance.passPriority');
     }
     if (action.type === 'PlayLand' || action.type === 'CastSpell') return cardName(action.data.object_id);
-    if (action.type === 'ActivateAbility') return `${cardName(action.data.source_id)} #${action.data.ability_index + 1}`;
+    if (action.type === 'ActivateAbility') {
+      const object = $game.gameState?.objects[action.data.source_id];
+      if (!object?.display_visible_to_viewer) return `${cardName(action.data.source_id)} #${action.data.ability_index + 1}`;
+      const { label, description } = abilityChoiceLabel(action, object, $game.gameState?.objects);
+      return `${object.name}: ${label}${description ? ` — ${description}` : ''}`;
+    }
     // These decisions need their original context, choice bindings and
     // confirmation UI. Never present their internal payload as a playable UI.
     return null;
@@ -298,7 +305,7 @@
           <CardImage object={inspected} className="h-auto w-64 max-w-full rounded-lg" />
           {#if ($game.legalActionsByObject[String(inspected.id)] ?? []).length}
             <div class="mt-3 flex flex-col gap-2" aria-label="Card actions">{#each $game.legalActionsByObject[String(inspected.id)].filter((action, index) => actionLabel(action, index) !== null) as action, index (index)}
-              <button type="button" data-action-type={action.type} class="rounded border border-amber-500/60 px-3 py-2 text-left disabled:opacity-50" disabled={busy} onclick={() => { const { interactionActionId: _id, ...offered } = action; inspectedId = null; void act(offered as GameAction); }}>{actionLabel(action, index)}</button>
+              <button type="button" data-action-type={action.type} class="rounded border border-amber-500/60 px-3 py-2 text-left disabled:opacity-50" disabled={busy} onclick={() => { const { interactionActionId: _id, ...offered } = action; inspectedId = null; void act(offered as GameAction); }}><RichLabel text={actionLabel(action, index) ?? ''} /></button>
             {/each}</div>
           {/if}
         </div>
