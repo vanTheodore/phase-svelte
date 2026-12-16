@@ -480,6 +480,36 @@
         "client-svelte/src/lib/choice/attackSelection.test.ts"
       ],
       "stage": "integration"
+    },
+    {
+      "react": "client/src/components/targeting/TargetingOverlay.tsx",
+      "svelte": "client-svelte/src/lib/choice/TargetChoice.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/targetSelection.ts",
+        "client/src/game/dispatch.ts"
+      ],
+      "tests": [
+        "client-svelte/src/lib/choice/targetSelection.test.ts",
+        "client-svelte/tests/arcana-spell.spec.ts"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/mana/ManaPaymentUI.tsx",
+      "svelte": "client-svelte/src/lib/choice/ManaPayment.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/manaPaymentSelection.ts",
+        "client/src/game/dispatch.ts"
+      ],
+      "tests": [
+        "client-svelte/src/lib/choice/manaPaymentSelection.test.ts",
+        "client-svelte/tests/arcana-spell.spec.ts"
+      ],
+      "stage": "translation"
     }
   ]
 }

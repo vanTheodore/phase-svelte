@@ -10,6 +10,12 @@
   import DiscardChoice from '../../lib/choice/DiscardChoice.svelte';
   import AttackChoice from '../../lib/choice/AttackChoice.svelte';
   import BlockChoice from '../../lib/choice/BlockChoice.svelte';
+  import TargetChoice from '../../lib/choice/TargetChoice.svelte';
+  import ManaPayment from '../../lib/choice/ManaPayment.svelte';
+  import { manaPaymentOffer, manaPaymentSubmission, type ManaPaymentOffer } from '../../../../client/src/viewmodel/manaPaymentSelection';
+  import { preferencesStore, type SpellPaymentMode } from '../../../../client/src/stores/preferencesStoreCore';
+  import { toReadable } from '../../lib/zustand-readable';
+  import { targetSelectionOffer, targetSelectionSubmission, type TargetSelectionOffer } from '../../../../client/src/viewmodel/targetSelection';
   import { blockSelectionOffer, blockSelectionSubmission, type BlockSelectionOffer } from '../../../../client/src/viewmodel/blockSelection';
   import { canSubmitBlockDraft, type BlockOffer } from '../../../../client/src/game/choiceDraftCore';
   import type { BlockerAssignments } from '../../../../client/src/stores/uiStoreCore';
@@ -20,6 +26,7 @@
   import { dispatchInteraction } from '../../../../client/src/game/dispatch';
   import { getCanActForWaitingState, getPlayerId } from '../../../../client/src/hooks/playerIdCore';
   import { useGameStore } from '../../../../client/src/stores/gameStoreCore';
+  const preferences = toReadable(preferencesStore);
   let language = $state(i18n.language);
   $effect(() => { const changed = (value: string) => { language = value; }; i18n.on('languageChanged', changed); return () => { i18n.off('languageChanged', changed); }; });
   function t(key: string) { language; return i18n.t(key, { ns: 'game' }); }
@@ -47,6 +54,16 @@
     return getCanActForWaitingState() ? blockSelectionOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch) : null;
   });
 
+  let targetOffer = $derived.by(() => {
+    const current = $game;
+    return getCanActForWaitingState() ? targetSelectionOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch, current.legalActions.some(action => action.type === 'CancelCast')) : null;
+  });
+
+  let manaOffer = $derived.by(() => {
+    const current = $game;
+    return getCanActForWaitingState() ? manaPaymentOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch) : null;
+  });
+
   // The original engine enumerates simultaneous mulligan choices for every
   // pending seat. The flat viewer result can consequently contain the exact
   // same payload more than once; this UI always submits for seat 0. Collapse
@@ -54,7 +71,8 @@
   let displayedActions = $derived.by(() => {
     const seen = new Set<string>();
     return $game.legalActions.filter(action => {
-      if (action.type === 'SelectCards' && discardOffer) return false;
+      if (action.type === 'SelectCards' && (discardOffer || (targetOffer && $game.waitingFor?.type === 'MultiTargetSelection'))) return false;
+      if (targetOffer && (action.type === 'ChooseTarget' || action.type === 'CancelCast')) return false;
       if (action.type !== 'MulliganDecision') return true;
       const key = JSON.stringify(action);
       if (seen.has(key)) return false;
@@ -129,6 +147,41 @@
     } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
     finally { busy = false; }
   }
+  async function chooseMana(offer: ManaPaymentOffer, id: InteractionChoiceId) {
+    if (!session || busy) return;
+    const current = useGameStore.getState();
+    const live = manaPaymentOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch);
+    const submission = manaPaymentSubmission(offer, id);
+    if (!live || live.key !== offer.key || !submission || !getCanActForWaitingState()) { error = 'This decision is no longer available.'; return; }
+    busy = true; error = '';
+    try {
+      const result = await dispatchInteraction(submission, getPlayerId());
+      if (result.status !== 'applied') error = 'This decision was not accepted.';
+    } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
+    finally { busy = false; }
+  }
+  function liveTargetOffer() {
+    const current = useGameStore.getState();
+    return targetSelectionOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch, current.legalActions.some(action => action.type === 'CancelCast'));
+  }
+  async function confirmTarget(offer: TargetSelectionOffer, selected: InteractionChoiceId[]) {
+    if (!session || busy) return;
+    const live = liveTargetOffer();
+    const submission = targetSelectionSubmission(offer, selected);
+    if (!live || live.key !== offer.key || !submission || !getCanActForWaitingState()) { error = 'This decision is no longer available.'; return; }
+    busy = true; error = '';
+    try {
+      const result = await dispatchInteraction(submission, getPlayerId());
+      if (result.status !== 'applied') error = 'This decision was not accepted.';
+    } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
+    finally { busy = false; }
+  }
+  async function cancelTarget(offer: TargetSelectionOffer) {
+    if (!session || busy) return;
+    const live = liveTargetOffer();
+    if (!live || live.key !== offer.key || !live.canCancel || !getCanActForWaitingState()) { error = 'This decision is no longer available.'; return; }
+    await act({ type: 'CancelCast' });
+  }
   function close() {
     session?.close();
     session = undefined;
@@ -175,6 +228,7 @@
       <label class="grid gap-2">Your deck<textarea class="rounded border border-stone-600 bg-stone-900 p-3" rows="5" bind:value={playerDeck} disabled={busy}></textarea></label>
       <label class="grid gap-2">Opponent deck<textarea class="rounded border border-stone-600 bg-stone-900 p-3" rows="5" bind:value={opponentDeck} disabled={busy}></textarea></label>
     </div>
+    <label class="flex items-center gap-3">Mana payment <select aria-label="Mana payment" class="rounded border border-stone-600 bg-stone-900 p-2" value={$preferences.spellPaymentMode} disabled={busy} onchange={(event) => preferencesStore.getState().setSpellPaymentMode(event.currentTarget.value as SpellPaymentMode)}><option value="auto">Automatic</option><option value="autoExceptSacrificialMana">Automatic except sacrificial sources</option><option value="manual">Manual</option></select></label>
     <label class="flex items-center gap-3">Game seed <input class="w-32 rounded border border-stone-600 bg-stone-900 p-2" type="number" min="0" step="1" bind:value={seed} disabled={busy} /></label>
     <button class="rounded bg-amber-200 px-4 py-2 font-semibold text-stone-950 disabled:opacity-50" onclick={start} disabled={busy}>{busy ? 'Starting…' : 'Start game'}</button>
   {:else}
@@ -186,7 +240,13 @@
 
 {#if started && $game.gameState}
   {@const state = $game.gameState}
-  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!discardOffer || !!attackOffer || !!blockOffer} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!discardOffer || !!attackOffer || !!blockOffer || !!targetOffer || !!manaOffer} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  {#if manaOffer}
+    {#key manaOffer.key}<ManaPayment offer={manaOffer} {busy} onchoose={(offer, id) => void chooseMana(offer, id)} />{/key}
+  {/if}
+  {#if targetOffer}
+    {#key targetOffer.key}<TargetChoice offer={targetOffer} {busy} onconfirm={(offer, ids) => void confirmTarget(offer, ids)} oncancel={(offer) => void cancelTarget(offer)} />{/key}
+  {/if}
   {#if blockOffer}
     {#key blockOffer.key}<BlockChoice offer={blockOffer} {busy} onconfirm={(offer, draft, assignments) => void confirmBlock(offer, draft, assignments)} />{/key}
   {/if}

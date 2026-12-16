@@ -50,8 +50,14 @@
       "signature": "ac1c3c2c2f7af580af095a06be721228376a526c039626c876cbc09557fdbc8e"
     },
     "WaitingFor.ManaPayment": {
-      "stage": "unported",
-      "signature": "81a706766df5e6de0af0095e46a962cbb7ccb1e347bcf444bc4369ed234b8363"
+      "stage": "engine-tested",
+      "signature": "81a706766df5e6de0af0095e46a962cbb7ccb1e347bcf444bc4369ed234b8363",
+      "mechanism": "mana-payment",
+      "evidence": [
+        "client-svelte/tests/arcana-spell.spec.ts",
+        "client-svelte/src/lib/choice/manaPaymentSelection.test.ts"
+      ],
+      "note": "Engine-tested only for manual Island payment of Unsummon. Additional costs, pinned mana, convoke and complete payment parity remain unported."
     },
     "WaitingFor.ManaSourceSelection": {
       "stage": "unported",
@@ -66,8 +72,14 @@
       "signature": "996f7dcdd519af101a4a56d0931bbd5c469c8574997a451b23da9d51f7c93931"
     },
     "WaitingFor.TargetSelection": {
-      "stage": "unported",
-      "signature": "09ead64e4c55a408920eb4ea172c9114605159f773facd06b723ef525a393041"
+      "stage": "engine-tested",
+      "signature": "09ead64e4c55a408920eb4ea172c9114605159f773facd06b723ef525a393041",
+      "mechanism": "targeting",
+      "evidence": [
+        "client-svelte/tests/arcana-spell.spec.ts",
+        "client-svelte/src/lib/choice/targetSelection.test.ts"
+      ],
+      "note": "Engine-tested only for the single mandatory Unsummon object target and cancellation; other slots, optional/multiple targets and visual parity remain unverified."
     },
     "WaitingFor.DeclareAttackers": {
       "stage": "engine-tested",
