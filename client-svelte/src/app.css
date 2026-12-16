@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+:root { color-scheme: dark; font-family: system-ui, sans-serif; }
+body { margin: 0; background: #14171c; color: #ede8dd; }
+a { color: #e5bd77; }
+a:hover { color: #fff0d2; }
