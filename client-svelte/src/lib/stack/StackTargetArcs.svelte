@@ -6,12 +6,12 @@
   import { preferencesStore } from '../../../../client/src/stores/preferencesStoreCore';
   import { toReadable } from '../zustand-readable';
 
-  let { stack, details }: { stack: StackEntry[]; details: Record<string, StackEntryDisplay> } = $props();
+  let { stack, details, inspected = null }: { stack: StackEntry[]; details: Record<string, StackEntryDisplay>; inspected?: number | null } = $props();
   const preferences = toReadable(preferencesStore);
   const uid = $props.id();
   let geometries = $state<Record<string, string>>({});
   let arcs = $derived(stackArcData(stack, details, new Map(stack.map(entry => [entry.id, entry.id]))));
-  let active = $derived(stack.at(-1)?.id);
+  let active = $derived(inspected ?? stack.at(-1)?.id);
 
   $effect(() => {
     const current = arcs;

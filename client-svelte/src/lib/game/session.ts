@@ -1,3 +1,5 @@
+import { priorityTrace } from '../../../../client/src/game/priorityTrace';
+import { useAnimationStore } from '../../../../client/src/stores/animationStoreCore';
 import { WasmAdapter } from '../../../../client/src/adapter/wasm-adapter';
 import type { FormatConfig, GameAction, LoopDetectionMode } from '../../../../client/src/adapter/types';
 import { createGameLoopController, type GameLoopController } from '../../../../client/src/game/controllers/gameLoopController';
@@ -16,9 +18,23 @@ export class GameSession {
   private readonly adapter: WasmAdapter;
   private controller: GameLoopController | undefined;
   private closed = false;
+  private readonly diagnostics: Array<() => void> = [];
+
 
   constructor(seed: number) {
     this.adapter = new WasmAdapter({ seed });
+    if (typeof window !== 'undefined' && (window as Window & { __phasePriorityTrace?: unknown }).__phasePriorityTrace) {
+      this.diagnostics.push(useGameStore.subscribe((next, prev) => {
+        if (next.lastCommittedSeq !== prev.lastCommittedSeq || next.waitingFor !== prev.waitingFor) {
+          priorityTrace('store.commit', { seq: next.lastCommittedSeq, turn: next.gameState?.turn_number, phase: next.gameState?.phase, waiting: next.waitingFor, pendingUndo: next.pendingUndoId, mode: next.gameMode, position: next.localPosition });
+        }
+      }));
+      const initial = useAnimationStore.getState();
+      priorityTrace('director.state', { generation: initial.activeGeneration, active: initial.activeStep?.snapshotSeq, queued: initial.queue.length, pace: initial.pace });
+      this.diagnostics.push(useAnimationStore.subscribe((next, prev) => {
+        if (next.activeGeneration !== prev.activeGeneration || next.queue.length !== prev.queue.length) priorityTrace('director.state', { generation: next.activeGeneration, active: next.activeStep?.snapshotSeq, queued: next.queue.length, pace: next.pace });
+      }));
+    }
   }
 
   async start(playerText: string | ParsedDeck, opponentText: string | ParsedDeck, options?: { format: FormatConfig; difficulty: AIDifficulty; loopDetection: LoopDetectionMode; firstPlayer?: number }): Promise<void> {
@@ -49,6 +65,7 @@ export class GameSession {
   close(): void {
     if (this.closed) return;
     this.closed = true;
+    for (const unsubscribe of this.diagnostics) unsubscribe();
     this.controller?.dispose();
     retireLocalInstallation(this.setup);
     if (useGameStore.getState().adapter === this.adapter) {

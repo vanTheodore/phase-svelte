@@ -13,12 +13,17 @@ test('priority mode, phase stops and pass turn use the original game session', a
   page.on('crash', () => { crashed = true; });
   page.context().browser()?.on('disconnected', () => { browserDisconnected = true; });
   if (diagnostic) await page.addInitScript(() => {
-    (window as any).__priorityTrace = { snapshots: [], commands: [] };
+    const trace: any = (window as any).__priorityTrace = { snapshots: [], commands: [], events: [] };
+    const record = (stage: string, details: unknown) => { trace.events.push({ t: performance.now(), stage, details }); if (trace.events.length > 2000) trace.events.shift(); };
+    (window as any).__phasePriorityTrace = record;
+    document.addEventListener('click', event => { const el = (event.target as Element)?.closest('[data-pass-turn]'); if (el) record('dom.click', { turn: document.querySelector('[data-game-page]')?.getAttribute('data-turn'), disabled: (el as HTMLButtonElement).disabled }); }, true);
+    new MutationObserver(() => { const board = document.querySelector('[data-game-page]'); if (!board) return; const pass = document.querySelector('[data-pass-turn]') as HTMLButtonElement | null; const value = JSON.stringify([board.getAttribute('data-turn'), board.getAttribute('data-snapshot'), pass?.disabled, !!document.querySelector('[data-stop-passing]')]); if ((window as any).__lastPriorityDom !== value) { (window as any).__lastPriorityDom = value; record('dom.update', JSON.parse(value)); } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-turn', 'data-snapshot', 'disabled'] });
     const Native = window.Worker;
     window.Worker = class extends Native {
       constructor(url: string | URL, options?: WorkerOptions) { super(url, options); this.addEventListener('message', ({ data }) => {
         const snapshot = data?.data?.pair?.snapshot ?? data?.data?.snapshot ?? data?.data;
         const state = snapshot?.state?.state ?? snapshot?.state;
+        if (data?.type) record('worker.receive', { type: data.type, id: data.id, requestId: data.requestId, seq: snapshot?.seq, turn: state?.turn_number, phase: state?.phase, waiting: state?.waiting_for });
         if (state?.waiting_for) {
           const entries = (window as any).__priorityTrace.snapshots;
           entries.push({ turn: state.turn_number, phase: state.phase, waiting: state.waiting_for, actions: snapshot?.legalResult?.actions?.map((a: any) => a.type) });
@@ -28,6 +33,7 @@ test('priority mode, phase stops and pass turn use the original game session', a
       postMessage(message: any, transfer: Transferable[]): void;
       postMessage(message: any, options?: StructuredSerializeOptions): void;
       postMessage(message: any, transferOrOptions?: Transferable[] | StructuredSerializeOptions): void {
+        if (message?.type) record('worker.send', { type: message.type, id: message.id, requestId: message.requestId, command: message.request?.command });
         if (message?.type === 'mutateLocal') { const commands = (window as any).__priorityTrace.commands; commands.push(message.request?.command); if (commands.length > 25) commands.shift(); }
         if (Array.isArray(transferOrOptions)) super.postMessage(message, transferOrOptions); else super.postMessage(message, transferOrOptions);
       }
@@ -66,8 +72,10 @@ test('priority mode, phase stops and pass turn use the original game session', a
   const before = Number(await page.locator('[data-game-page]').getAttribute('data-turn'));
   const pass = page.locator('[data-pass-turn]');
   await expect(pass).toBeVisible({ timeout: 30_000 });
+  if (diagnostic) await page.evaluate((n) => (window as any).__phasePriorityTrace('test.expected', { before: n, condition: 'data-turn greater than before' }), before);
   await pass.click();
   await expect.poll(async () => Number(await page.locator('[data-game-page]').getAttribute('data-turn')), { timeout: 30_000 }).toBeGreaterThan(before);
+  if (diagnostic) await page.evaluate(() => (window as any).__phasePriorityTrace('test.satisfied', { turn: document.querySelector('[data-game-page]')?.getAttribute('data-turn') }));
   } finally {
     if (timer) clearInterval(timer);
     if (diagnostic) {

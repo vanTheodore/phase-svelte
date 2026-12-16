@@ -1,3 +1,4 @@
+import { priorityTrace } from "../priorityTrace";
 import { getPlayerId } from "../../hooks/playerIdCore";
 import { effectivePriorityPassingMode } from "../../stores/effectivePriorityPassingModeCore";
 import { useGameStore } from "../../stores/gameStoreCore";
@@ -122,6 +123,7 @@ export function createGameLoopController(config: GameLoopConfig): GameLoopContro
       return;
     }
     const next = currentOfferKey();
+    priorityTrace("loop.offer", { active, next, offered, attempts, submitting, timer: autoPassTimeout !== null, held: isAutomaticPassHeld(), gesture: isCardGestureHeld(useUiStore.getState()), seq: useGameStore.getState().lastCommittedSeq });
     if (next !== offered) {
       clearAutoPassTimeout();
       offered = next;
@@ -163,6 +165,7 @@ export function createGameLoopController(config: GameLoopConfig): GameLoopContro
         return;
       }
       attempts += 1;
+      priorityTrace("loop.submit", { key, attempts });
       submitting = true;
       // The auto-pass beat has no caller to propagate to, and `dispatchAction`
       // already surfaces the failure itself through `reportActionError`. Every

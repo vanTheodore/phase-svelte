@@ -98,6 +98,11 @@ async function play(browser: Browser, react: boolean) {
         await expect.poll(() => paths.last().getAttribute('d')).not.toBe(before);
         await page.setViewportSize({ width: 1280, height: 720 });
         await page.waitForTimeout(200);
+      } else {
+        // Exercise the same viewport sequence in both clients.
+        await page.setViewportSize({ width: 1120, height: 700 });
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await page.waitForTimeout(200);
       }
       const mark = (Date.now() - started) / 1000;
       await page.screenshot({ path: resolve(output, `${label}-stack.png`) });
@@ -153,4 +158,12 @@ test('records equivalent genuine two-spell stack in React and Svelte', async ({ 
   if (process.env.PHASE_MOTION_REACT_ONLY === '1') { await play(browser, true); return; }
   const svelte = await play(browser, false); const react = await play(browser, true);
   expect(react).toEqual(svelte);
+  const reactGeometry = JSON.parse(readFileSync(resolve(output, 'react-observation.json'), 'utf8')).geometry;
+  const svelteGeometry = JSON.parse(readFileSync(resolve(output, 'svelte-observation.json'), 'utf8')).geometry;
+  expect(svelteGeometry.map((item: any) => item.id)).toEqual(reactGeometry.map((item: any) => item.id));
+  for (let i = 0; i < reactGeometry.length; i++) {
+    for (const [key, tolerance] of [['x', 3], ['y', 10], ['width', 2], ['height', 2]] as const) {
+      expect(Math.abs(svelteGeometry[i][key] - reactGeometry[i][key]), `${key} of entry ${i}`).toBeLessThanOrEqual(tolerance);
+    }
+  }
 });

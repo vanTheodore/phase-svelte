@@ -12,7 +12,7 @@ import {
   gameStateFactory,
 } from "../../test/factories/gameStateFactory";
 import { isAutomaticPassHeld } from "../automaticPassHold";
-import { abandonPendingDispatches, dispatchAction } from "../dispatch";
+import { abandonPendingDispatches, dispatchAction, subscribeDispatchBusy } from "../dispatch";
 import { dispatchPassTurn } from "../passTurnRequest";
 
 // A "Fewer stops" Pass turn over the real dispatch pipeline: the press sends the
@@ -283,5 +283,34 @@ describe("dispatchPassTurn on every other mode", () => {
     await dispatchPassTurn();
     expect(actions).toEqual([{ type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } }]);
     expect(interactions).toEqual([]);
+  });
+});
+
+
+describe("dispatch mutex observation", () => {
+  it("reports in-flight work and releases once after it settles", async () => {
+    const { adapter } = seed();
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async () => { await gate; return { events: [] }; });
+    const values: boolean[] = [];
+    const unsubscribe = subscribeDispatchBusy(value => values.push(value));
+    const work = dispatchAction({ type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } });
+    await vi.waitFor(() => expect(adapter.submitAction).toHaveBeenCalled());
+    expect(values).toEqual([false, true]);
+    release(); await work;
+    expect(values).toEqual([false, true, false]);
+    unsubscribe();
+  });
+  it("releases on abandonment even if the old adapter never answers", async () => {
+    const { adapter } = seed();
+    vi.mocked(adapter.submitAction).mockImplementation(() => new Promise<never>(() => {}));
+    const values: boolean[] = [];
+    const unsubscribe = subscribeDispatchBusy(value => values.push(value));
+    void dispatchAction({ type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } });
+    await vi.waitFor(() => expect(adapter.submitAction).toHaveBeenCalled());
+    abandonPendingDispatches();
+    expect(values).toEqual([false, true, false]);
+    unsubscribe();
   });
 });

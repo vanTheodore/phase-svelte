@@ -85,8 +85,8 @@ test('Unsummon in response to Giant Growth invalidates its target', async ({ pag
     if (responseCast && current.stack.length === 2) {
       const stack = page.getByRole('region', { name: 'Stack' });
       await expect(stack.locator('[data-stack-entry]')).toHaveCount(2);
-      await expect(stack.locator('[data-stack-entry]').nth(0)).toContainText('Unsummon');
-      await expect(stack.locator('[data-stack-entry]').nth(1)).toContainText('Giant Growth');
+      await expect(stack.locator('[data-stack-entry]').nth(1)).toContainText('Unsummon');
+      await expect(stack.locator('[data-stack-entry]').nth(0)).toContainText('Giant Growth');
       await expect(stack.locator('[data-stack-entry]').nth(0)).toContainText('Spectral Sailor');
       await expect(stack.locator('[data-stack-entry]').nth(1)).toContainText('Spectral Sailor');
     }

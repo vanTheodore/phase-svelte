@@ -1,3 +1,4 @@
+import { priorityTrace } from "./priorityTrace";
 import type { AiActionProposal, EngineAdapter, EngineSnapshot, GameAction, GameEvent, GameLogEntry, GameState, LocalCheckpoint, LocalGamePosition, LocalMutationResult, PersistedGameState, RewindOption, UndoOutcome, WaitingFor } from "../adapter/types";
 import type {
   InteractionPreview,
@@ -239,6 +240,21 @@ type GameSessionPreferenceAction = Extract<
 
 /** Module-level mutex — replaces useRef from the hook version. */
 let isAnimating = false;
+const dispatchBusyListeners = new Set<(busy: boolean) => void>();
+/** Reflect the existing dispatch mutex without creating another action queue. */
+export function subscribeDispatchBusy(listener: (busy: boolean) => void): () => void {
+  dispatchBusyListeners.add(listener);
+  listener(isAnimating);
+  return () => { dispatchBusyListeners.delete(listener); };
+}
+function setDispatchBusy(busy: boolean): void {
+  if (isAnimating === busy) return;
+  isAnimating = busy;
+  priorityTrace("dispatch.mutex", { busy, queued: pendingQueue.length });
+  for (const listener of dispatchBusyListeners) {
+    try { listener(busy); } catch { /* Observation cannot break dispatch. */ }
+  }
+}
 
 /**
  * Unified queue for local actions and remote state updates.
@@ -429,12 +445,12 @@ export function abandonPendingDispatches({
   if (keepPresentation) useAnimationStore.getState().abandonPendingSnapshotCommits();
   else director.abandon();
   inFlightLocalAction = null;
-  isAnimating = false;
   while (pendingQueue.length > 0) {
     const discarded = pendingQueue.shift()!;
     if (discarded.kind === "local") discarded.settle({ status: "superseded", cause });
     else discarded.resolve();
   }
+  setDispatchBusy(false);
   // Queued callers settled above, in order, ahead of the active one.
   clearAutomaticPassHolds();
   for (const observer of replaced.observers ?? []) observer({ status: "superseded", cause });
@@ -459,10 +475,10 @@ function releaseDispatchMutex(generation: DispatchGeneration): void {
 
   if (pendingQueue.length > 0) {
     processQueue(generation).catch(() => {
-      if (isCurrentDispatchGeneration(generation)) isAnimating = false;
+      if (isCurrentDispatchGeneration(generation)) setDispatchBusy(false);
     });
   } else {
-    isAnimating = false;
+    setDispatchBusy(false);
   }
 }
 
@@ -1166,10 +1182,12 @@ function playGameOverStinger(events: GameEvent[]): void {
 async function processQueue(generation: DispatchGeneration): Promise<void> {
   while (isCurrentDispatchGeneration(generation) && pendingQueue.length > 0) {
     const next = pendingQueue.shift()!;
+    priorityTrace("queue.dequeue", { kind: next.kind, action: next.kind === "local" ? next.action.type : null, remaining: pendingQueue.length });
     try {
       if (next.kind === "local") {
         const cause = queuedLocalActionDropCause(next);
         if (cause) {
+          priorityTrace("queue.drop", { action: next.action.type, actor: next.actor, cause, seq: useGameStore.getState().lastCommittedSeq });
           debugLog(`dropping queued action ${next.action.type}: ${cause}`);
           next.settle({ status: "superseded", cause });
           continue;
@@ -1259,7 +1277,7 @@ async function processQueue(generation: DispatchGeneration): Promise<void> {
       }
     }
   }
-  if (isCurrentDispatchGeneration(generation)) isAnimating = false;
+  if (isCurrentDispatchGeneration(generation)) setDispatchBusy(false);
 }
 
 /**
@@ -1321,7 +1339,8 @@ async function admitAction(
   observer: OutcomeObserver | undefined,
   stillWanted: (() => boolean) | undefined,
 ): Promise<DispatchOutcome> {
-  const decide = (outcome: DispatchOutcome) => publishOutcome(outcome, observer);
+  const decide = (outcome: DispatchOutcome) => { priorityTrace("dispatch.outcome", { action: action.type, actor, outcome }); return publishOutcome(outcome, observer); };
+  priorityTrace("dispatch.admit", { action: action.type, actor, automated, mutex: isAnimating, queued: pendingQueue.length, seq: useGameStore.getState().lastCommittedSeq });
   if (!isBoundGameSessionCurrent(session)) return decide({ status: "superseded", cause: "abandoned" });
   const { gameMode, pendingUndoId } = useGameStore.getState();
   const engineRecovering = isEngineRecovering(useGameStore.getState());
@@ -1411,6 +1430,7 @@ async function admitAction(
       }
     }
     debugLog(`dispatch queued (mutex held): ${submittedAction.type}, queue=${pendingQueue.length}`, "warn");
+    priorityTrace("queue.enqueue", { action: submittedAction.type, actor, queued: pendingQueue.length + 1 });
     return new Promise<DispatchOutcome>((resolve, reject) => {
       pendingQueue.push({
         kind: "local",
@@ -1440,7 +1460,8 @@ async function admitAction(
   }
 
   const generation = dispatchGeneration;
-  isAnimating = true;
+  priorityTrace("dispatch.start", { action: submittedAction.type, actor, queued: pendingQueue.length });
+  setDispatchBusy(true);
   inFlightLocalAction = {
     action: submittedAction,
     actor,
@@ -1460,6 +1481,7 @@ async function admitAction(
   } finally {
     if (isCurrentDispatchGeneration(generation)) inFlightLocalAction = null;
     releaseDispatchMutex(generation);
+    priorityTrace("dispatch.release", { action: submittedAction.type, actor, queued: pendingQueue.length });
   }
 }
 
@@ -1790,7 +1812,7 @@ export async function processRemoteUpdate(
   }
 
   const generation = dispatchGeneration;
-  isAnimating = true;
+  setDispatchBusy(true);
   try {
     await processRemoteUpdateInner(snapshot, events, logEntries, generation, rewindTargets);
   } finally {

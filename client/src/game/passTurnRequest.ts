@@ -1,3 +1,4 @@
+import { priorityTrace } from "./priorityTrace";
 import type { AutoPassRequest } from "../adapter/types";
 import { getPlayerId } from "../hooks/playerIdCore";
 import { effectivePriorityPassingMode } from "../stores/effectivePriorityPassingModeCore";
@@ -30,6 +31,7 @@ const END_OF_TURN_REQUEST: AutoPassRequest = { type: "UntilTurnBoundary", until:
  */
 export async function dispatchPassTurn(): Promise<void> {
   const mode = effectivePriorityPassingMode();
+  priorityTrace("user.pass-turn", { mode, seq: useGameStore.getState().lastCommittedSeq });
   if (mode !== "SkipLowUseWindows") {
     await dispatchAction({ type: "SetAutoPass", data: { mode: END_OF_TURN_REQUEST } });
     return;
