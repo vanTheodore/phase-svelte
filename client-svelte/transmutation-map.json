@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "entries": [
     {
       "react": "client/src/components/chrome/AppShell.tsx",
@@ -13,7 +13,8 @@
       "tests": [
         "client-svelte/tests/shell.spec.ts",
         "client-svelte/tests/navigation.spec.ts"
-      ]
+      ],
+      "stage": "translation"
     },
     {
       "react": "client/src/components/chrome/AppToast.tsx",
@@ -27,7 +28,8 @@
       "tests": [
         "client-svelte/tests/shell.spec.ts",
         "client-svelte/src/lib/zustand-readable.test.ts"
-      ]
+      ],
+      "stage": "translation"
     },
     {
       "react": "client/src/components/menu/MenuActionTile.tsx",
@@ -39,7 +41,8 @@
       ],
       "tests": [
         "client-svelte/tests/shell.spec.ts"
-      ]
+      ],
+      "stage": "translation"
     },
     {
       "react": "client/src/components/menu/home/HomeDashboard.tsx",
@@ -52,7 +55,8 @@
       ],
       "tests": [
         "client-svelte/tests/shell.spec.ts"
-      ]
+      ],
+      "stage": "translation"
     },
     {
       "react": "client/src/components/board/PTBox.tsx",
@@ -67,7 +71,65 @@
         "client-svelte/src/lib/board/PTBox.test.ts",
         "client/src/test/transmutationPTBox.ts",
         "client-svelte/tests/differential.spec.ts"
-      ]
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/card/CardArtFallback.tsx",
+      "svelte": "client-svelte/src/lib/card/CardArtFallback.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/i18n/core.ts"
+      ],
+      "tests": [
+        "client-svelte/src/lib/card/CardArtFallback.test.ts",
+        "client/src/test/transmutationCardFallback.ts",
+        "client-svelte/tests/first-contact.spec.ts"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/mana/ManaSymbol.tsx",
+      "svelte": "client-svelte/src/lib/mana/ManaSymbol.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/services/scryfall.ts",
+        "client/src/services/visualPacks/repository.ts",
+        "client/src/hooks/imageSourceLadder.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/mana/RichLabel.tsx",
+      "svelte": "client-svelte/src/lib/mana/RichLabel.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/services/scryfall.ts"
+      ],
+      "tests": [
+        "client-svelte/src/lib/card/CardArtFallback.test.ts"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/mana/ManaCostSymbols.tsx",
+      "svelte": "client-svelte/src/lib/mana/ManaCostSymbols.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/viewmodel/costLabel.ts",
+        "client/src/i18n/core.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/first-contact.spec.ts"
+      ],
+      "stage": "translation"
     }
   ]
 }
