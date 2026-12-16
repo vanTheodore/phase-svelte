@@ -1,5 +1,6 @@
 import { CardVfxController, cardVfxSupported, type FaceRequest } from '../../../../client/src/components/animation/cardVfx/cardVfxController';
-import { cardFlightSpecFor } from '../../../../client/src/components/animation/cardVfx/cardFlightSpecs';
+import { sourceElement, ownNode, provisionalNode, playerHudSurface } from '../../../../client/src/components/animation/cardVfx/cardAnchors';
+import { cardFlightSpecFor, type CardFlightSpec } from '../../../../client/src/components/animation/cardVfx/cardFlightSpecs';
 import type { AnimationStep } from '../../../../client/src/animation/types';
 import { useAnimationStore } from '../../../../client/src/stores/animationStoreCore';
 import { useGameStore } from '../../../../client/src/stores/gameStoreCore';
@@ -19,6 +20,7 @@ export function mountFlightPresentation() {
   let canvas: HTMLCanvasElement | null = null;
   const pending = new Map<number, { alive: boolean }>();
   let generation = 0;
+  const classicNodes = new Map<HTMLElement, Animation>();
   const enabled = () => {
     const prefs = preferencesStore.getState();
     return prefs.cardAnimationStyle === 'webgl' && prefs.vfxQuality !== 'minimal' && !motion.matches && cardVfxSupported();
@@ -39,7 +41,7 @@ export function mountFlightPresentation() {
     };
     next();
   }
-  async function sourcesFor(request: FaceRequest): Promise<CardImageSource[]> {
+  async function sourcesFor(request: Pick<FaceRequest, 'face' | 'size'>): Promise<CardImageSource[]> {
     const { face, size } = request;
     const offline = selectEffectiveOffline(connectivityStore.getState());
     const local = semanticCardCandidateGroups({ cardName: face.cardName, faceName: face.faceName ?? face.cardName, oracleId: face.oracleId?.toLowerCase(), variant: 'full_card', rung: size }).map(group => ({ requested: group.keys }));
@@ -64,8 +66,38 @@ export function mountFlightPresentation() {
         .catch(() => { if (state.alive && owner === controller) owner?.faceFailed(request.token); });
     }
   }
+  function classic(spec: CardFlightSpec, ownerGeneration: number) {
+    if (generation !== ownerGeneration || motion.matches || preferencesStore.getState().vfxQuality === 'minimal' || spec.pace <= 0) return;
+    const { from, to, ownerId } = spec.route;
+    // The original Classic choreography has cast and two resolution arcs; it
+    // does not invent a face or a generic flight for the other zone events.
+    const mode = to === 'Stack' ? 'cast' : from === 'Stack' && to === 'Battlefield' ? 'resolve-permanent' : from === 'Stack' && to === 'Graveyard' ? 'resolve-spell' : null;
+    if (!mode) return;
+    const source = sourceElement(spec.route, spec.sourceId);
+    const destination = ownNode(spec.route, spec.objectId) ?? provisionalNode(spec.route);
+    const hud = playerHudSurface(ownerId);
+    const center = (element: HTMLElement | null) => { const r = element?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight / 2 }; };
+    const start = center(source ?? hud), end = mode === 'resolve-spell' ? start : center(destination ?? hud);
+    const snapshot = mode === 'cast' ? spec.endFace : spec.startFace;
+    const el = document.createElement('div'); el.dataset.classicFlight = mode; el.dataset.objectId = String(spec.objectId); el.setAttribute('aria-hidden', 'true');
+    Object.assign(el.style, { position: 'fixed', left: '0', top: '0', width: '80px', height: '112px', borderRadius: '6px', overflow: 'hidden', pointerEvents: 'none', zIndex: '45', background: 'rgba(0,0,0,.7)', color: 'white', fontSize: '10px', textAlign: 'center' });
+    // A null snapshot carries no identity. Do not look up a hidden face.
+    el.textContent = snapshot?.cardName ?? '';
+    document.body.append(el);
+    const point = (p: { x: number; y: number }, scale = 1) => `translate(${p.x - 40}px, ${p.y - 56}px) scale(${scale})`;
+    const frames = mode === 'resolve-spell'
+      ? [{ transform: point(start), opacity: 1 }, { transform: point(start, .3), opacity: 0 }]
+      : [{ transform: point(start), opacity: 1 }, { transform: point({ x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - 100 }, 1.1), opacity: 1 }, { transform: point(end), opacity: 1 }];
+    const animation = el.animate(frames, { duration: (mode === 'cast' ? 400 : 300) * Math.min(1, spec.pace), easing: 'ease-in-out', fill: 'forwards' });
+    classicNodes.set(el, animation);
+    const cleanup = () => { classicNodes.delete(el); el.remove(); };
+    animation.onfinish = cleanup; animation.oncancel = cleanup;
+    if (snapshot) void sourcesFor({ face: snapshot, size: 'normal' }).then(sources => load(sources, () => generation === ownerGeneration && classicNodes.has(el), image => { el.replaceChildren(image); Object.assign(image.style, { width: '100%', height: '100%', objectFit: 'cover' }); }, () => {})).catch(() => {});
+  }
   function stop() {
     generation++;
+    for (const [node, animation] of classicNodes) { animation.cancel(); node.remove(); }
+    classicNodes.clear();
     // Invalidate loaders before unmount causes failed callbacks.
     for (const state of pending.values()) state.alive = false;
     pending.clear();
@@ -94,13 +126,16 @@ export function mountFlightPresentation() {
   motion.addEventListener('change', sync);
   return {
     present(step: AnimationStep & { snapshotSeq: number }, pace: number) {
-      if (!enabled()) return;
-      start();
-      if (!controller) return;
+      if (enabled()) start();
+      const ownerGeneration = generation;
       const context = { pre: useGameStore.getState().gameState, post: useAnimationStore.getState().animationNewState, pace, owningStepMs: step.duration, snapshotSeq: step.snapshotSeq, stepEvents: step.effects.map(effect => effect.event) };
       for (const effect of step.effects) {
         const spec = cardFlightSpecFor(effect.event, context);
-        if (spec) controller.present(spec, () => {});
+        if (spec) {
+          const fallback = () => classic(spec, ownerGeneration);
+          if (controller && enabled()) controller.present(spec, fallback);
+          else fallback();
+        }
       }
     },
     cancel: stop,

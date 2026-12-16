@@ -17,9 +17,10 @@ test('original WebGL controller presents a genuine game and releases all veils',
   const attemptVictory = false;
   const exerciseBlock = false;
   test.setTimeout(attemptVictory ? 1_200_000 : 600_000);
-  await page.addInitScript(() => {
-    localStorage.setItem('phase-preferences', JSON.stringify({ version: 41, state: { language: 'en', priorityPassingMode: 'FullControl', phaseStops: [], animationSpeedMultiplier: 1, cardAnimationStyle: 'webgl', vfxQuality: 'full', masterVolume: 0, sfxVolume: 0, musicVolume: 0 } }));
-    (window as any).__visual = { swings: 0, floats: [], traces: [], canvases: 0, veils: 0, veilNodes: [] };
+  await page.addInitScript((config) => {
+    if (config.noWebgl) Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined, configurable: true });
+    localStorage.setItem('phase-preferences', JSON.stringify({ version: 41, state: { language: 'en', priorityPassingMode: 'FullControl', phaseStops: [], animationSpeedMultiplier: 1, cardAnimationStyle: config.classic ? 'classic' : 'webgl', vfxQuality: 'full', masterVolume: 0, sfxVolume: 0, musicVolume: 0 } }));
+    (window as any).__visual = { swings: 0, floats: [], traces: [], canvases: 0, veils: 0, veilNodes: [], classics: [] };
     new MutationObserver(records => {
       for (const record of records) {
         const el = record.target as HTMLElement;
@@ -34,6 +35,7 @@ test('original WebGL controller presents a genuine game and releases all veils',
         }
         for (const node of record.addedNodes) if (node instanceof HTMLElement) {
           if (node.hasAttribute('data-combat-float')) (window as any).__visual.floats.push(node.textContent);
+          if (node.hasAttribute('data-classic-flight')) (window as any).__visual.classics.push({ mode: node.dataset.classicFlight, id: Number(node.dataset.objectId) });
           for (const candidate of [node, ...node.querySelectorAll<HTMLElement>('[data-hand-card], [data-permanent-card], [data-stack-entry]')]) {
             if (candidate.style.visibility !== 'hidden' || !candidate.matches('[data-hand-card], [data-permanent-card], [data-stack-entry]')) continue;
             (window as any).__visual.veilNodes.push({ id: Number(candidate.getAttribute('data-object-id') ?? candidate.getAttribute('data-stack-entry')), surface: candidate.hasAttribute('data-hand-card') ? 'hand' : candidate.hasAttribute('data-stack-entry') ? 'stack' : 'battlefield' });
@@ -67,7 +69,7 @@ test('original WebGL controller presents a genuine game and releases all veils',
         if (Array.isArray(transferOrOptions)) super.postMessage(message, transferOrOptions); else super.postMessage(message, transferOrOptions);
       }
     };
-  });
+  }, { classic: process.env.PHASE_FLIGHT_CLASSIC === '1', noWebgl: process.env.PHASE_FLIGHT_NO_WEBGL === '1' });
   // Instrument the actual Worker entry point: this independent listener reports
   // the message after delivery inside the Worker, without changing it or the
   // engine. The normal client ignores the test-only response type.
@@ -87,7 +89,7 @@ test('original WebGL controller presents a genuine game and releases all veils',
     map[key] = entry; map[entry.oracle_id] = entry;
   }
   await context.route('**/scryfall-data.json', route => route.fulfill({ json: map }));
-  await context.route('https://cards.scryfall.io/**', route => route.fulfill({ body: image, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }));
+  await context.route('https://cards.scryfall.io/**', route => process.env.PHASE_FLIGHT_IMAGE_FAIL === '1' ? route.abort() : route.fulfill({ body: image, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }));
   await context.route('https://backs.scryfall.io/**', route => route.fulfill({ body: image, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' } }));
 
   await page.goto('/game');
@@ -178,7 +180,11 @@ test('original WebGL controller presents a genuine game and releases all veils',
   console.log('COMBAT VISUAL', JSON.stringify(visual));
   console.log('FLIGHT EVENTS', JSON.stringify(trace.events));
   expect(visual.floats.some((value: string) => value?.startsWith('-'))).toBe(true);
-  if (process.env.PHASE_FLIGHT_REDUCED === '1') { expect(visual.swings).toBe(0); expect(visual.canvases).toBe(0); expect(visual.veils).toBe(0); }
+  if (process.env.PHASE_FLIGHT_REDUCED === '1') { expect(visual.swings).toBe(0); expect(visual.canvases).toBe(0); expect(visual.veils).toBe(0); expect(visual.classics).toHaveLength(0); }
+  else if (process.env.PHASE_FLIGHT_CLASSIC === '1' || process.env.PHASE_FLIGHT_NO_WEBGL === '1' || process.env.PHASE_FLIGHT_IMAGE_FAIL === '1') {
+    expect(visual.classics.some((item: any) => item.mode === 'cast' && trace.events.some((event: any) => event.type === 'SpellCast' && event.id === item.id))).toBe(true);
+    if (process.env.PHASE_FLIGHT_CLASSIC === '1' || process.env.PHASE_FLIGHT_NO_WEBGL === '1') { expect(visual.canvases).toBe(0); expect(visual.veils).toBe(0); }
+  }
   else {
     expect(visual.swings).toBeGreaterThan(0); expect(visual.canvases).toBeGreaterThan(0); expect(visual.veils).toBeGreaterThan(0);
     expect(visual.veilNodes.some((node: any) => node.surface === 'hand' && trace.events.some((event: any) => event.type === 'ZoneChanged' && event.id === node.id && event.from === 'Hand' && event.to === 'Battlefield'))).toBe(true);
@@ -186,6 +192,6 @@ test('original WebGL controller presents a genuine game and releases all veils',
   }
   await expect.poll(() => page.locator('[data-permanent-card][style*="visibility: hidden"], [data-hand-card][style*="visibility: hidden"], [data-stack-entry][style*="visibility: hidden"]').count(), { timeout: 12_000 }).toBe(0);
   await page.getByRole('button', { name: 'Close session' }).click();
-  await expect(page.locator('[data-combat-particles], [data-combat-float], [data-card-swing-surface], [data-card-vfx]')).toHaveCount(0);
+  await expect(page.locator('[data-combat-particles], [data-combat-float], [data-card-swing-surface], [data-card-vfx], [data-classic-flight]')).toHaveCount(0);
   console.log(`Verified Worker-received initialization seed ${trace.receivedSeeds[0]} and relation submission; blocked pair: ${blockedPair}.`);
 });
