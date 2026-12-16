@@ -16,7 +16,7 @@ import { audioManager } from "../audio/AudioManager";
 import { UNDOABLE_ACTIONS } from "../constants/game";
 import { debugLog } from "./debugLog";
 import { presentBatchOnce } from "./batchPresentation";
-import i18n from "../i18n";
+import i18n from "../i18n/core";
 import { useAnimationStore } from "../stores/animationStore";
 import { appNotificationStore } from "../stores/appToastStoreCore";
 import {

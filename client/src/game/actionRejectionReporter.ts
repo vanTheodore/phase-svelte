@@ -1,5 +1,5 @@
 import { AdapterError } from "../adapter/types";
-import i18n from "../i18n";
+import i18n from "../i18n/core";
 import { appNotificationStore, type AppNotificationAnchor } from "../stores/appToastStoreCore";
 import { objectAnchorSelector } from "../utils/objectAnchorSelector";
 
