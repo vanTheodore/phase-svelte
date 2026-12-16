@@ -41,9 +41,10 @@
       "mechanism": "mulligan",
       "evidence": [
         "client-svelte/tests/priority-flow.spec.ts",
-        "client-svelte/tests/first-contact.spec.ts"
+        "client-svelte/tests/first-contact.spec.ts",
+        "client-svelte/src/lib/board/mulliganActions.test.ts"
       ],
-      "note": "Partial rendering; not certification of every variant or authority mode."
+      "note": "Partial rendering; declaration-only viewer opportunities do not expose a rival BottomCards flat action as an unported local choice. Own bottoming and other authority modes remain unported or uncertified."
     },
     "WaitingFor.OpeningHandBottomCards": {
       "stage": "unported",
@@ -101,8 +102,14 @@
       "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
     },
     "WaitingFor.GameOver": {
-      "stage": "unported",
-      "signature": "8bd5a29e183a2b929af9595891f3525d3e8e603cc0e3e278c4f490fbd893f9db"
+      "stage": "engine-tested",
+      "signature": "8bd5a29e183a2b929af9595891f3525d3e8e603cc0e3e278c4f490fbd893f9db",
+      "mechanism": "terminal",
+      "evidence": [
+        "client-svelte/tests/ascension-journey.spec.ts",
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Victory against the AI, engine winner and life totals, close surface and session cleanup exercised in a saved Standard Bo1 journey. Draw, defeat, alternate terminal causes and React parity are not certified."
     },
     "WaitingFor.ReplacementChoice": {
       "stage": "unported",
@@ -163,7 +170,8 @@
       "evidence": [
         "client-svelte/tests/opt-scry.spec.ts",
         "client-svelte/tests/opt-differential.spec.ts",
-        "client-svelte/src/lib/choice/scrySelection.test.ts"
+        "client-svelte/src/lib/choice/scrySelection.test.ts",
+        "client-svelte/tests/ascension-journey.spec.ts"
       ],
       "note": "Opt scry 1: top and bottom engine-tested; bottom compared against React. Larger scry/reordering, other variants and visual parity remain unverified."
     },

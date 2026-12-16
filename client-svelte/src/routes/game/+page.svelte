@@ -7,6 +7,7 @@
   import RichLabel from '../../lib/mana/RichLabel.svelte';
   import { abilityChoiceLabel } from '../../../../client/src/viewmodel/costLabel';
   import GameBoard from '../../lib/board/GameBoard.svelte';
+  import { visibleMulliganActions } from '../../lib/board/mulliganActions';
   import i18n from '../../../../client/src/i18n/core';
   import { focusDialog } from '../../lib/dialog/focusDialog';
   import ZoneViewer from '../../lib/zone/ZoneViewer.svelte';
@@ -118,7 +119,7 @@
   // only byte-identical mulligan payloads, not distinct decisions or actions.
   let displayedActions = $derived.by(() => {
     const seen = new Set<string>();
-    return $game.legalActions.filter(action => {
+    return visibleMulliganActions($game.legalActions, $game.waitingFor, $game.viewerInteraction, getPlayerId()).filter(action => {
       if (action.type === 'SelectCards' && (discardOffer || scry || (targetOffer && $game.waitingFor?.type === 'MultiTargetSelection'))) return false;
       if (targetOffer && (action.type === 'ChooseTarget' || action.type === 'CancelCast')) return false;
       if (action.type !== 'MulliganDecision') return true;
