@@ -5,7 +5,7 @@ import {
   discardTimedOutLocalPublication, getLocalGameBinding, isLocalGameBindingCurrent, nextGameSessionGeneration, recoverLocalGame,
   resumeWithGameplayPreferences, retainsRecoveryBinding, useGameStore, wakeLocalRecoveryPublication,
   type LocalGameBinding, type LocalGameRecovery,
-} from "../stores/gameStore";
+} from "../stores/gameStoreCore";
 import { loadCheckpoints, loadGameForRecovery } from "../services/gamePersistence";
 import { trackEvent } from "../services/telemetry";
 import { AdapterError, AdapterErrorCode, type EngineAdapter } from "../adapter/types";

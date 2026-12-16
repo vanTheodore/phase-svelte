@@ -9,7 +9,7 @@ const { invokeMock, isDesktopTauriMock, listenMock, effectiveOfflineMock } = vi.
 }));
 
 vi.mock("../platform", () => ({ isDesktopTauri: isDesktopTauriMock }));
-vi.mock("../../stores/connectivityStore", () => ({
+vi.mock("../../stores/connectivityStoreCore", () => ({
   getEffectiveOffline: effectiveOfflineMock,
 }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: invokeMock }));

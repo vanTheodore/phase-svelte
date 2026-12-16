@@ -4,7 +4,7 @@ import { createGameLoopController, type GameLoopController } from '../../../../c
 import { dispatchActionWithOutcome } from '../../../../client/src/game/dispatch';
 import { clearPromptOverlayState } from '../../../../client/src/game/sessionCleanup';
 import { detectAndParseDeck, expandParsedDeck } from '../../../../client/src/services/deckParser';
-import { retireLocalInstallation, useGameStore, type LocalGameSetup } from '../../../../client/src/stores/gameStore';
+import { retireLocalInstallation, useGameStore, type LocalGameSetup } from '../../../../client/src/stores/gameStoreCore';
 import { toReadable } from '../zustand-readable';
 
 // This adapter observes the original store; it does not create a second game authority.

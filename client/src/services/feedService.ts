@@ -30,8 +30,8 @@ import {
   hydrateFeedCache,
   removeCachedFeed,
   setCachedFeed,
-} from "./feedPersistence";
-import { getEffectiveOffline } from "../stores/connectivityStore";
+} from "./feedPersistenceCore";
+import { getEffectiveOffline } from "../stores/connectivityStoreCore";
 
 // --- Validation ---
 
@@ -436,7 +436,7 @@ export function listSubscriptions(): FeedSubscription[] {
   return loadFeedSubscriptions();
 }
 
-export { getCachedFeed } from "./feedPersistence";
+export { getCachedFeed } from "./feedPersistenceCore";
 
 export function getDeckFeedOrigin(deckName: string): string | null {
   return loadDeckOrigins()[deckName] ?? null;

@@ -1,6 +1,6 @@
 import { abandonPendingDispatches } from "./dispatch.ts";
-import { useGameStore } from "../stores/gameStore.ts";
-import { useUiStore } from "../stores/uiStore.ts";
+import { useGameStore } from "../stores/gameStoreCore.ts";
+import { useUiStore } from "../stores/uiStoreCore.ts";
 
 /**
  * Drop engine prompt + UI overlay state without disposing the WASM adapter.

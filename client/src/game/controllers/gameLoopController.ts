@@ -1,8 +1,8 @@
-import { getPlayerId } from "../../hooks/usePlayerId";
-import { effectivePriorityPassingMode } from "../../stores/effectivePriorityPassingMode";
-import { useGameStore } from "../../stores/gameStore";
-import { holdsFullControl, usePreferencesStore } from "../../stores/preferencesStore";
-import { isCardGestureHeld, useUiStore } from "../../stores/uiStore";
+import { getPlayerId } from "../../hooks/playerIdCore";
+import { effectivePriorityPassingMode } from "../../stores/effectivePriorityPassingModeCore";
+import { useGameStore } from "../../stores/gameStoreCore";
+import { holdsFullControl, preferencesStore } from "../../stores/preferencesStoreCore";
+import { isCardGestureHeld, useUiStore } from "../../stores/uiStoreCore";
 import { pressureMultiplier } from "../../utils/stackPressure";
 import { effectiveStackPressure } from "../../utils/stackThroughput";
 import { currentPass, needsBoundPass } from "../../viewmodel/passAdmission";
@@ -144,7 +144,7 @@ export function createGameLoopController(config: GameLoopConfig): GameLoopContro
     // slider change applies to the next beat); 0 = immediate pass (0ms beat) but
     // the pass still dispatches — we never skip it, only its wait.
     const stackLen = useGameStore.getState().gameState?.stack?.length ?? 0;
-    const speed = usePreferencesStore.getState().animationSpeedMultiplier;
+    const speed = preferencesStore.getState().animationSpeedMultiplier;
     const beat = Math.max(atLeast, Math.round(
       AUTO_PASS_BEAT_MS * pressureMultiplier(effectiveStackPressure(stackLen)) * speed,
     ));

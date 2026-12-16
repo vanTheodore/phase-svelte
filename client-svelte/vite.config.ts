@@ -8,6 +8,7 @@ import wasm from 'vite-plugin-wasm';
 import { dataFileDefines, dataFilesManifest, externalEngineWasm, localeArtShards, wasmEnvShim } from '../client/vite-shared';
 import { protocolGenerationPlugin } from '../client/protocol-generation';
 import { engineWasmAsset } from './engine-wasm-asset';
+import { reactZeroGate } from './react-zero-gate';
 
 export default defineConfig(({ mode }) => {
   // Opt-in only: do not inherit the original client's deployment endpoints.
@@ -50,8 +51,8 @@ export default defineConfig(({ mode }) => {
       '@wasm/engine': resolve('../client/src/wasm/engine_wasm'),
       '@wasm/draft': resolve('../client/src/wasm/draft_wasm')
     } },
-    plugins: [protocolGenerationPlugin(), engineAsset.main, externalEngineWasm(Boolean(engineUrl)), wasmEnvShim(), wasm(), tailwindcss(), sveltekit({ adapter: adapter({ fallback: '200.html' }), preprocess: vitePreprocess(), files: { assets: '../client/public' } })],
-    worker: { plugins: () => [engineAsset.worker(), externalEngineWasm(Boolean(engineUrl)), wasmEnvShim()] },
+    plugins: [protocolGenerationPlugin(), engineAsset.main, externalEngineWasm(Boolean(engineUrl)), wasmEnvShim(), wasm(), tailwindcss(), sveltekit({ adapter: adapter({ fallback: '200.html' }), preprocess: vitePreprocess(), files: { assets: '../client/public' } }), reactZeroGate()],
+    worker: { plugins: () => [engineAsset.worker(), externalEngineWasm(Boolean(engineUrl)), wasmEnvShim(), reactZeroGate()] },
     // The original WASM is outside this app's root. Keep the dev allowlist
     // narrow rather than exposing the whole sibling client directory.
     server: { allowedHosts: ['.e2b.app'], fs: { allow: [resolve('.'), resolve('../client/src/wasm')] } },

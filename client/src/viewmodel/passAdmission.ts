@@ -1,6 +1,6 @@
 import type { InteractionSubmission } from "../adapter/types.ts";
-import { getPlayerId } from "../hooks/usePlayerId.ts";
-import { isAuthorityRemote, type GameStore } from "../stores/gameStore.ts";
+import { getPlayerId } from "../hooks/playerIdCore.ts";
+import { isAuthorityRemote, type GameStore } from "../stores/gameStoreCore.ts";
 
 type PassInputs = Pick<GameStore, "gameState" | "waitingFor" | "legalActions">
   & Partial<Pick<GameStore, "viewerInteraction" | "gameMode" | "adapter">>;

@@ -26,7 +26,7 @@ import type { EngineSnapshot, GameState } from "../adapter/types";
 import { debugLog } from "./debugLog";
 import { isDispatchIdle, processRemoteUpdate } from "./dispatch";
 import { isEngineRecovering } from "../stores/engineRecoveryGate";
-import { useGameStore } from "../stores/gameStore";
+import { useGameStore } from "../stores/gameStoreCore";
 
 /** Quiet time after a commit before its one-shot divergence check fires. */
 export const WATCHDOG_ARM_DELAY_MS = 10_000;

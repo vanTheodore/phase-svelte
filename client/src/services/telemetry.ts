@@ -18,7 +18,7 @@
  *   the operational fields their call sites pass. The batch envelope adds build
  *   metadata (version, hash, release, platform) and nothing request-derived.
  */
-import { usePreferencesStore } from "../stores/preferencesStore";
+import { preferencesStore } from "../stores/preferencesStoreCore";
 import { isTauri } from "./platform";
 
 /** Max characters retained for any single string field (defence against a
@@ -90,7 +90,7 @@ function platform(): string {
 export function trackEvent(name: string, fields: Record<string, unknown> = {}): boolean {
   try {
     if (DISABLED) return false;
-    if (!usePreferencesStore.getState().telemetryEnabled) return false;
+    if (!preferencesStore.getState().telemetryEnabled) return false;
     if (eventsThisSession >= MAX_EVENTS_PER_SESSION) return false;
     const cap = PER_EVENT_CAPS[name];
     if (cap !== undefined && (perEventCounts[name] ?? 0) >= cap) return false;

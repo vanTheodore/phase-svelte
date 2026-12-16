@@ -26,7 +26,7 @@
  *   preset or hand-added (possibly private, possibly LAN) address never leaves
  *   this machine.
  */
-import { usePreferencesStore } from "../stores/preferencesStore";
+import { preferencesStore } from "../stores/preferencesStoreCore";
 import { directoryUrl } from "./serverDirectory";
 
 /** What a client observed about one server. Mirrors `ProbeOutcome` in
@@ -206,7 +206,7 @@ export function reportConnectOutcome(
   rttMs?: number,
 ): void {
   try {
-    if (!usePreferencesStore.getState().telemetryEnabled) return;
+    if (!preferencesStore.getState().telemetryEnabled) return;
     if (reportsThisSession >= MAX_REPORTS_PER_SESSION) return;
 
     const report: ServerProbeReport = { url: announcedUrl, outcome };

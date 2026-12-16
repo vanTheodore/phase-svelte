@@ -11,13 +11,13 @@ import { attemptOwnedStateRehydrate, attemptStateRehydrate, handleOwnedLocalEngi
 import { normalizeEvents } from "../animation/eventNormalizer";
 import { director } from "../animation/director";
 import { SPECTATOR_PLAYER_ID } from "../constants/game";
-import { getPlayerId } from "../hooks/usePlayerId";
+import { getPlayerId } from "../hooks/playerIdCore";
 import { audioManager } from "../audio/AudioManager";
 import { UNDOABLE_ACTIONS } from "../constants/game";
 import { debugLog } from "./debugLog";
 import { presentBatchOnce } from "./batchPresentation";
 import i18n from "../i18n/core";
-import { useAnimationStore } from "../stores/animationStore";
+import { useAnimationStore } from "../stores/animationStoreCore";
 import { appNotificationStore } from "../stores/appToastStoreCore";
 import {
   canUndo,
@@ -51,12 +51,12 @@ import {
   type LocalMutationWitness,
   type LocalReplacementSave,
   saveAuthoritativeGame,
-} from "../stores/gameStore";
-import { getOpponentDisplayName } from "../stores/multiplayerStore";
-import { holdsFullControl, usePreferencesStore } from "../stores/preferencesStore";
-import { autoPassBoundaryCrossed, effectivePriorityPassingMode } from "../stores/effectivePriorityPassingMode";
+} from "../stores/gameStoreCore";
+import { getOpponentDisplayName } from "../stores/multiplayerStoreCore";
+import { holdsFullControl, preferencesStore } from "../stores/preferencesStoreCore";
+import { autoPassBoundaryCrossed, effectivePriorityPassingMode } from "../stores/effectivePriorityPassingModeCore";
 import { claimEngine, currentEngineClaim, isEngineRecovering, recoverIfStateLost, setLostStateHandler } from "../stores/engineRecoveryGate";
-import { isCardGestureHeld, useUiStore } from "../stores/uiStore";
+import { isCardGestureHeld, useUiStore } from "../stores/uiStoreCore";
 import { recordStackResolutions } from "../utils/stackThroughput";
 import { applySpellPaymentPreference } from "./castPaymentMode";
 import { currentPass, currentPassTurn, needsBoundPass } from "../viewmodel/passAdmission";
@@ -1073,7 +1073,7 @@ async function runAction(
   if (!result.stale) presentBatchOnce(receipt ?? events, events);
 
   // 6. Normalize events into animation steps
-  const pacingMultipliers = usePreferencesStore.getState().pacingMultipliers;
+  const pacingMultipliers = preferencesStore.getState().pacingMultipliers;
   const steps = skipPresentation
     ? []
     : normalizeEvents(events, {
@@ -1721,7 +1721,7 @@ async function processRemoteUpdateInner(
   if (!skipAnimation) presentBatchOnce(events, events);
 
   // 3. Normalize events into animation steps
-  const pacingMultipliers = usePreferencesStore.getState().pacingMultipliers;
+  const pacingMultipliers = preferencesStore.getState().pacingMultipliers;
   // The store has not committed this update yet (step 5): its gameState is the
   // state before `events`, while `state` is the post-update snapshot.
   const preEventState = useGameStore.getState().gameState;
