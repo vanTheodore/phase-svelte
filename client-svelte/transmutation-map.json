@@ -543,6 +543,49 @@
         "client-svelte/tests/predictive-targets.spec.ts",
         "client/src/animation/choreography/__tests__/powerToughnessChanged.test.ts"
       ]
+    },
+    {
+      "react": "client/src/pages/MyDecksPage.tsx",
+      "svelte": "client-svelte/src/routes/my-decks/+page.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "stage": "translation",
+      "shared": [
+        "client/src/constants/storage.ts",
+        "client/src/components/menu/deckHelpers.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/deck-export.spec.ts"
+      ]
+    },
+    {
+      "react": "client/src/components/menu/MyDecks.tsx",
+      "svelte": "client-svelte/src/routes/my-decks/+page.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "stage": "translation",
+      "shared": [
+        "client/src/constants/storage.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/deck-export.spec.ts"
+      ]
+    },
+    {
+      "react": "client/src/components/deck-builder/ExportDeckControl.tsx",
+      "svelte": "client-svelte/src/lib/deck/ExportDeckControl.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "stage": "integration",
+      "shared": [
+        "client/src/services/deckParser.ts",
+        "client/src/services/copyText.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/deck-export.spec.ts",
+        "client-svelte/tests/export-differential.spec.ts",
+        "client/src/components/deck-builder/__tests__/ExportDeckControl.test.tsx"
+      ]
     }
   ]
 }

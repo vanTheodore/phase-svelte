@@ -9,7 +9,7 @@
     i18n.on('languageChanged', changed);
     return () => { i18n.off('languageChanged', changed); };
   });
-  const nav = [{ key: 'home', path: '/', icon: 'home' }, { key: 'play', path: '/game', icon: 'play' }] as const;
+  const nav = [{ key: 'home', path: '/', icon: 'home' }, { key: 'play', path: '/game', icon: 'play' }, { key: 'decks', path: '/my-decks', icon: 'decks' }] as const;
   let label = $derived.by(() => { language; return i18n.t('nav.label', { ns: 'menu' }); });
   function text(key: string) { language; return i18n.t(`nav.${key}`, { ns: 'menu' }); }
 </script>

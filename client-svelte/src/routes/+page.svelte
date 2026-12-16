@@ -20,6 +20,7 @@
     <div class="grid w-full grid-cols-1 gap-4 min-[680px]:grid-cols-3">
       <MenuActionTile title={text('home.setup.title')} description={text('home.setup.description')} enterLabel={text('home.dashboard.enter')} href="/game" />
     </div>
+    <a href="/my-decks" class="rounded-card border border-hairline p-5 text-fg surface-card hover:border-hairline-hover">{text('home.decks.title')} <span class="text-fg-muted">— {text('home.decks.description')}</span></a>
     <a href="/foundation" class="text-xs text-fg-meta">Migration status</a>
   </div>
 </div>
