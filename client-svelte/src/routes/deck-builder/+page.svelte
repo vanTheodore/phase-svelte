@@ -3,14 +3,16 @@
   import type { GameFormat } from '../../../../client/src/adapter/types';
   import { captureSavedDeck, loadSavedDeck, loadSavedDeckBracket, loadSavedDeckComboDeclaration, saveBuilderDeck, type SavedDeckSnapshot } from '../../../../client/src/constants/storage';
   import { DECK_CONSTRUCTION_FORMATS, formatMetadata } from '../../../../client/src/data/formatRegistry';
-  import { detectAndParseDeck, addOneCopy, removeOneCopy, takeOneCopy, repairParsedDeck, deckEntryKey, type ParsedDeck, type DeckEntry } from '../../../../client/src/services/deckParser';
+  import { detectAndParseDeck, addOneCopy, removeOneCopy, takeOneCopy, repairParsedDeck, deckEntryKey, commanderNames, type ParsedDeck, type DeckEntry } from '../../../../client/src/services/deckParser';
   import { serializeSavedDeck } from '../../../../client/src/services/savedDeckProjection';
   import { canonicalizeDeckNames } from '../../../../client/src/services/canonicalCardNames';
   import { resolveCommander } from '../../../../client/src/services/commanderResolution';
   import { evaluateDeckCompatibility, type DeckCompatibilityResult } from '../../../../client/src/services/deckCompatibility';
-  import { searchCards } from '../../../../client/src/services/engineRuntime';
+  import { searchCards, maxDeckCopies, type DeckCopyLimit } from '../../../../client/src/services/engineRuntime';
+  import { combinedDeckCopyCounts, canIncrementDeckCopy } from '../../../../client/src/components/deck-builder/copyLimitPolicy';
   import { getSharedAdapter } from '../../../../client/src/adapter/wasm-adapter';
-  import type { ScryfallCard } from '../../../../client/src/services/scryfall';
+  import { scryfallLegalityKey, type ScryfallCard } from '../../../../client/src/services/scryfall';
+  import { hasSearchCriteria } from '../../../../client/src/components/deck-builder/searchFilters';
   import { UNDECLARED_COMBO, type CommanderBracket, type ComboDeclaration } from '../../../../client/src/types/bracket';
   import ExportDeckControl from '../../lib/deck/ExportDeckControl.svelte';
 
@@ -21,7 +23,25 @@
   let dirty = $state(false), busy = $state(false), error = $state(''), message = $state('');
   let text = $state(''), search = $state(''), results = $state<ScryfallCard[]>([]), searchStatus = $state('');
   let compatibility = $state<DeckCompatibilityResult | null>(null), compatibilityStatus = $state('');
+  let searchColors = $state<string[]>([]), searchType = $state(''), searchCmc = $state<number | undefined>(undefined), browseFormat = $state<GameFormat | 'all'>('all');
   let revision = 0, alive = true;
+  let limits = $state<Map<string, DeckCopyLimit>>(new Map());
+  let limitStatus = $state('');
+  let copyKey = $derived(JSON.stringify([...new Set([...deck.main, ...deck.sideboard].map(row => row.name))].sort()));
+  let counts = $derived(combinedDeckCopyCounts(deck, commanderNames(deck.commander)));
+  $effect(() => {
+    const names: string[] = JSON.parse(copyKey);
+    const config = formatMetadata(format)?.default_config;
+    let cancelled = false;
+    limits = new Map();
+    if (!names.length || !config) { limitStatus = ''; return; }
+    limitStatus = 'Checking copy limits…';
+    Promise.all(names.map(async name => [name, await maxDeckCopies(name, config)] as const))
+      .then(answer => { if (!cancelled) { limits = new Map(answer); limitStatus = ''; } })
+      .catch(() => { if (!cancelled) { limits = new Map(); limitStatus = 'Copy limits unavailable; editing remains open. Check compatibility with the engine.'; } });
+    return () => { cancelled = true; };
+  });
+  function canIncrement(name: string) { return canIncrementDeckCopy(name, counts, limits); }
   const plain = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
   function changed() { dirty = true; revision++; compatibility = null; }
   function load(nameToLoad: string) {
@@ -58,7 +78,7 @@
     try { const parsed = detectAndParseDeck(text); if (!parsed.main.length && !parsed.sideboard.length && !parsed.commander?.length) throw new Error('No cards found in the list.'); deck = repairParsedDeck(parsed); changed(); message = 'Imported into the editor. Save to keep it.'; error = ''; }
     catch (e) { error = e instanceof Error ? e.message : String(e); }
   }
-  function add(card: string | DeckEntry, section: 'main' | 'sideboard') { deck = { ...deck, [section]: addOneCopy(deck[section], card) }; changed(); }
+  function add(card: string | DeckEntry, section: 'main' | 'sideboard', increment = false) { if (increment && !canIncrement(typeof card === 'string' ? card : card.name)) return; deck = { ...deck, [section]: addOneCopy(deck[section], card) }; changed(); }
   function remove(card: DeckEntry, section: 'main' | 'sideboard') { deck = { ...deck, [section]: removeOneCopy(deck[section], card) }; changed(); }
   function move(card: DeckEntry, section: 'main' | 'sideboard') {
     const to = section === 'main' ? 'sideboard' : 'main';
@@ -66,8 +86,10 @@
     if (!taken) return; deck = { ...deck, [section]: remaining, [to]: addOneCopy(deck[to], taken) }; changed();
   }
   async function findCards() {
-    const query = search.trim(); if (!query || busy) return; busy = true; searchStatus = 'Loading card database…'; error = '';
-    try { await getSharedAdapter().warmCardDatabase(); const found = await searchCards({ text: query, limit: 60 }); if (alive) { results = found.cards; searchStatus = `${found.total} results (showing up to 60).`; } }
+    const cmcMax = searchCmc;
+    const filters = { text: search, colors: [...searchColors], type: searchType, cmcMax, sets: [], browseFormat };
+    if (!hasSearchCriteria(filters) || busy) return; busy = true; searchStatus = 'Loading card database…'; error = '';
+    try { await getSharedAdapter().warmCardDatabase(); const found = await searchCards({ text: filters.text.trim() || undefined, colors: filters.colors, type: filters.type || undefined, cmcMax, legalFormat: filters.browseFormat === 'all' ? undefined : scryfallLegalityKey(filters.browseFormat), limit: 60 }); if (alive) { results = found.cards; searchStatus = `${found.total} results (showing up to 60).`; } }
     catch (e) { if (alive) searchStatus = `Search unavailable: ${e instanceof Error ? e.message : String(e)}`; }
     finally { if (alive) busy = false; }
   }
@@ -82,12 +104,13 @@
 <svelte:head><title>Deck Builder · Phase</title></svelte:head>
 <div class="relative z-10 mx-auto max-w-6xl px-6 py-9 text-stone-100">
   <a href="/my-decks" onclick={leave} class="text-amber-200">← My Decks</a><h1 class="mt-3 font-display text-4xl">Deck Builder</h1>
-  <p class="mt-3 rounded border border-amber-700/50 bg-amber-950/50 p-3 text-sm">Partial builder: list editing, import, search and engine compatibility. Commander customization, printings, analysis and full setup are not yet ported. Search and compatibility need the original card catalog. Copy limits are not enforced by these editing controls; check the deck with the engine. Saved decks cannot yet be renamed here.</p>
+  <p class="mt-3 rounded border border-amber-700/50 bg-amber-950/50 p-3 text-sm">Partial builder: list editing, import, search and engine compatibility. Commander customization, printings, analysis and full setup are not yet ported. Search and compatibility need the original card catalog. Saved decks cannot yet be renamed here.</p>
   <div class="mt-5 flex flex-wrap items-end gap-3"><label class="grid gap-1">Deck name<input class="rounded border border-stone-600 bg-stone-900 p-2" bind:value={name} oninput={changed} disabled={busy || baseline.current !== null} /></label><label class="grid gap-1">Format<select class="rounded border border-stone-600 bg-stone-900 p-2" bind:value={format} onchange={changed}>{#each DECK_CONSTRUCTION_FORMATS as item}<option value={item.format}>{item.label}</option>{/each}</select></label><button class="rounded bg-amber-200 px-4 py-2 font-semibold text-stone-950 disabled:opacity-50" onclick={save} disabled={busy}>Save deck</button><ExportDeckControl deck={deck} language="en" /></div>
+  {#if limitStatus}<p role="status" class="mt-2 text-sm text-amber-200">{limitStatus}</p>{/if}
   {#if dirty}<p class="mt-2 text-sm text-amber-200">Unsaved changes</p>{/if}{#if message}<p role="status" class="mt-2 text-emerald-200">{message}</p>{/if}{#if error}<p role="alert" class="mt-2 text-red-300">{error}</p>{/if}
   <div class="mt-6 grid gap-5 lg:grid-cols-2"><section class="rounded border border-white/15 bg-stone-900/70 p-4"><h2 class="text-xl font-semibold">Import list</h2><p class="text-sm text-stone-400">Paste a deck in a format supported by the original parser. Import replaces the current editor contents.</p><textarea aria-label="Deck list to import" rows="7" bind:value={text} class="mt-3 w-full rounded border border-stone-600 bg-stone-950 p-2"></textarea><button onclick={importText} class="mt-2 rounded border border-white/30 px-3 py-2">Import into editor</button></section>
-  <section class="rounded border border-white/15 bg-stone-900/70 p-4"><h2 class="text-xl font-semibold">Search cards</h2><form onsubmit={(e) => { e.preventDefault(); void findCards(); }} class="mt-3 flex gap-2"><input aria-label="Search cards" bind:value={search} class="min-w-0 flex-1 rounded border border-stone-600 bg-stone-950 p-2" /><button disabled={busy} class="rounded border border-white/30 px-3">Search</button></form><p role="status" class="mt-2 text-sm text-stone-400">{searchStatus}</p><ul class="mt-2 max-h-64 overflow-auto">{#each results as card (card.name)}<li class="flex items-center justify-between gap-2 border-b border-white/10 py-2"><span>{card.name} <small class="text-stone-400">{card.type_line}</small></span><button onclick={() => add(card.name, 'main')} class="rounded border border-white/30 px-2 py-1">Add {card.name}</button></li>{/each}</ul></section></div>
-  <div class="mt-5 grid gap-5 md:grid-cols-2">{#each ['main', 'sideboard'] as sectionName}{@const section = sectionName as 'main' | 'sideboard'}<section class="rounded border border-white/15 bg-stone-900/70 p-4"><h2 class="text-xl font-semibold">{section === 'main' ? 'Main deck' : 'Sideboard'} · {deck[section].reduce((sum, row) => sum + row.count, 0)} cards</h2><ul>{#each deck[section] as row (deckEntryKey(row))}<li class="flex flex-wrap items-center gap-2 border-b border-white/10 py-2"><span class="mr-auto">{row.count} × {row.name}</span><button aria-label={`Remove one ${row.name} from ${section}`} onclick={() => remove(row, section)} class="rounded border border-white/30 px-2">−</button><button aria-label={`Add one ${row.name} to ${section}`} onclick={() => add(row, section)} class="rounded border border-white/30 px-2">+</button><button aria-label={`Move one ${row.name} from ${section}`} onclick={() => move(row, section)} class="rounded border border-white/30 px-2">Move</button></li>{/each}</ul></section>{/each}</div>
+  <section class="rounded border border-white/15 bg-stone-900/70 p-4"><h2 class="text-xl font-semibold">Search cards</h2><form onsubmit={(e) => { e.preventDefault(); void findCards(); }} class="mt-3 flex gap-2"><input aria-label="Search cards" bind:value={search} class="min-w-0 flex-1 rounded border border-stone-600 bg-stone-950 p-2" /><button disabled={busy} class="rounded border border-white/30 px-3">Search</button></form><div class="mt-3 flex flex-wrap gap-3"><label>Type <select aria-label="Card type" bind:value={searchType} class="rounded border border-stone-600 bg-stone-950 p-1"><option value="">All</option>{#each ['Creature','Instant','Sorcery','Enchantment','Artifact','Land','Planeswalker'] as kind}<option value={kind}>{kind}</option>{/each}</select></label><label>Max mana value <input aria-label="Maximum mana value" type="number" min="0" bind:value={searchCmc} class="w-16 rounded border border-stone-600 bg-stone-950 p-1" /></label><label>Legal in <select aria-label="Search legality" bind:value={browseFormat} class="rounded border border-stone-600 bg-stone-950 p-1"><option value="all">All</option>{#each DECK_CONSTRUCTION_FORMATS as item}<option value={item.format}>{item.label}</option>{/each}</select></label><fieldset class="flex gap-2"><legend>Colors</legend>{#each ['W','U','B','R','G'] as color}<label><input type="checkbox" value={color} bind:group={searchColors} /> {color}</label>{/each}</fieldset></div><p role="status" class="mt-2 text-sm text-stone-400">{searchStatus}</p><ul class="mt-2 max-h-64 overflow-auto">{#each results as card (card.name)}<li class="flex items-center justify-between gap-2 border-b border-white/10 py-2"><span>{card.name} <small class="text-stone-400">{card.type_line}</small></span><button onclick={() => add(card.name, 'main')} class="rounded border border-white/30 px-2 py-1">Add {card.name}</button></li>{/each}</ul></section></div>
+  <div class="mt-5 grid gap-5 md:grid-cols-2">{#each ['main', 'sideboard'] as sectionName}{@const section = sectionName as 'main' | 'sideboard'}<section class="rounded border border-white/15 bg-stone-900/70 p-4"><h2 class="text-xl font-semibold">{section === 'main' ? 'Main deck' : 'Sideboard'} · {deck[section].reduce((sum, row) => sum + row.count, 0)} cards</h2><ul>{#each deck[section] as row (deckEntryKey(row))}<li class="flex flex-wrap items-center gap-2 border-b border-white/10 py-2"><span class="mr-auto">{row.count} × {row.name}</span><button aria-label={`Remove one ${row.name} from ${section}`} onclick={() => remove(row, section)} class="rounded border border-white/30 px-2">−</button><button aria-label={`Add one ${row.name} to ${section}`} disabled={!canIncrement(row.name)} onclick={() => add(row, section, true)} class="rounded border border-white/30 px-2 disabled:opacity-40">+</button><button aria-label={`Move one ${row.name} from ${section}`} onclick={() => move(row, section)} class="rounded border border-white/30 px-2">Move</button></li>{/each}</ul></section>{/each}</div>
   {#if deck.commander?.length}<p class="mt-4">Commander: {deck.commander.map(c => typeof c === 'string' ? c : c.name).join(', ')}</p>{/if}
   <section class="mt-5 rounded border border-white/15 bg-stone-900/70 p-4"><h2 class="text-xl font-semibold">Engine compatibility</h2><button disabled={busy} onclick={checkDeck} class="mt-2 rounded border border-white/30 px-3 py-2">Check deck</button><p role="status" class="mt-2">{compatibilityStatus}</p>{#if compatibility}<p>Selected format: {compatibility.selected_format_compatible == null ? 'unknown' : compatibility.selected_format_compatible ? 'compatible' : 'not compatible'}</p><ul class="list-disc pl-5">{#each compatibility.selected_format_reasons as reason}<li>{reason}</li>{/each}</ul>{#if compatibility.unknown_cards.length}<p>Unknown cards: {compatibility.unknown_cards.join(', ')}</p>{/if}<p>Color identity: {compatibility.color_identity.join(', ') || 'none reported'}</p>{/if}</section>
 </div>

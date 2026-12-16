@@ -597,10 +597,12 @@
       "stage": "translation",
       "shared": [
         "client/src/constants/storage.ts",
-        "client/src/services/deckParser.ts"
+        "client/src/services/deckParser.ts",
+        "client/src/components/deck-builder/copyLimitPolicy.ts"
       ],
       "tests": [
-        "client-svelte/tests/forge.spec.ts"
+        "client-svelte/tests/forge.spec.ts",
+        "client-svelte/tests/foundry.spec.ts"
       ]
     },
     {
@@ -612,10 +614,13 @@
       "shared": [
         "client/src/services/deckParser.ts",
         "client/src/services/deckCompatibility.ts",
-        "client/src/services/engineRuntime.ts"
+        "client/src/services/engineRuntime.ts",
+        "client/src/components/deck-builder/copyLimitPolicy.ts"
       ],
       "tests": [
-        "client-svelte/tests/forge.spec.ts"
+        "client-svelte/tests/forge.spec.ts",
+        "client-svelte/tests/foundry.spec.ts",
+        "client-svelte/tests/copy-differential.spec.ts"
       ]
     },
     {
@@ -626,10 +631,13 @@
       "stage": "translation",
       "shared": [
         "client/src/constants/storage.ts",
-        "client/src/services/deckParser.ts"
+        "client/src/services/deckParser.ts",
+        "client/src/data/formatRegistry.ts",
+        "client/src/services/deckCompatibility.ts"
       ],
       "tests": [
-        "client-svelte/tests/forge.spec.ts"
+        "client-svelte/tests/forge.spec.ts",
+        "client-svelte/tests/foundry.spec.ts"
       ]
     }
   ]

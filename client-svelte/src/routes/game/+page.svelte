@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import type { GameAction, GameObject, ObjectId } from '../../../../client/src/adapter/types';
   import { game, GameSession } from '../../lib/game/session';
   import CardImage from '../../lib/card/CardImage.svelte';
@@ -35,14 +35,33 @@
   $effect(() => { const changed = (value: string) => { language = value; }; i18n.on('languageChanged', changed); return () => { i18n.off('languageChanged', changed); }; });
   function t(key: string) { language; return i18n.t(key, { ns: 'game' }); }
 
-  import { ACTIVE_DECK_KEY, listSavedDeckNames, loadSavedDeck } from '../../../../client/src/constants/storage';
-  import { onMount } from 'svelte';
+  import { ACTIVE_DECK_KEY, captureSavedDeck, listSavedDeckNames, loadSavedDeck } from '../../../../client/src/constants/storage';
+  import { FORMAT_REGISTRY } from '../../../../client/src/data/formatRegistry';
+  import { AI_DIFFICULTIES, type SelectableAiDifficulty } from '../../../../client/src/constants/ai';
+  import { evaluateDeckCompatibility } from '../../../../client/src/services/deckCompatibility';
+  import { detectAndParseDeck } from '../../../../client/src/services/deckParser';
+  // This path currently supports only two-player constructed formats; other setup families stay explicit.
+  const constructedFormats = FORMAT_REGISTRY.filter(m => m.group === 'Constructed' && m.default_config.min_players <= 2 && m.default_config.max_players >= 2 && !m.default_config.command_zone && !m.default_config.supplies_fixed_deck);
+  let chosenFormat = $state('Standard');
+  let difficulty = $state<SelectableAiDifficulty>('Medium');
+  let firstPlayer = $state<'random' | 'play' | 'draw'>('random');
+  function chooseSavedDeck(name: string) {
+    selectedDeck = name;
+    if (!name) return;
+    const snapshot = captureSavedDeck(name);
+    try {
+      const raw = snapshot.raw ? JSON.parse(snapshot.raw) as { format?: unknown } : {};
+      const parsed = loadSavedDeck(name);
+      chosenFormat = typeof raw.format === 'string' ? raw.format : parsed?.commander?.length ? 'Commander' : 'Standard';
+    } catch { chosenFormat = ''; }
+  }
   onMount(() => {
     savedDeckNames = listSavedDeckNames();
     const active = localStorage.getItem(ACTIVE_DECK_KEY);
-    if (active && savedDeckNames.includes(active)) selectedDeck = active;
+    if (active && savedDeckNames.includes(active)) chooseSavedDeck(active);
   });
 
+  let startGeneration = 0;
   let session: GameSession | undefined;
   let playerDeck = $state('60 Island');
   let savedDeckNames = $state<string[]>([]);
@@ -104,18 +123,35 @@
     if (busy || session) return;
     busy = true;
     error = '';
+    const generation = ++startGeneration;
     try {
+      const snapshot = selectedDeck ? captureSavedDeck(selectedDeck) : null;
+      const saved = selectedDeck ? loadSavedDeck(selectedDeck) : null;
+      if (selectedDeck && (!saved || !snapshot?.raw)) throw new Error('The selected saved deck no longer exists.');
+      const selected = saved ? constructedFormats.find(m => m.format === chosenFormat) : undefined;
+      if (saved && !selected) throw new Error('This saved format is not yet supported by this setup. Select a supported format or return to the builder.');
+      if (saved && selected) {
+        const opponent = detectAndParseDeck(opponentDeck);
+        const [humanCheck, opponentCheck] = await Promise.all([
+          evaluateDeckCompatibility(saved, { selectedFormat: selected.format, selectedMatchType: 'Bo1', playerCount: 2 }),
+          evaluateDeckCompatibility(opponent, { selectedFormat: selected.format, selectedMatchType: 'Bo1', playerCount: 2 }),
+        ]);
+        if (generation !== startGeneration) return;
+        for (const [label, verdict] of [['Your deck', humanCheck], ['Opponent deck', opponentCheck]] as const) {
+          if (verdict.selected_format_compatible !== true) throw new Error(`${label}: ${verdict.selected_format_reasons.join('; ') || 'compatibility is unavailable for this format.'}`);
+        }
+        if (captureSavedDeck(selectedDeck).raw !== snapshot!.raw) throw new Error('The saved deck changed during validation. Review it and try again.');
+      }
       const current = new GameSession(seed);
       session = current;
-      const saved = selectedDeck ? loadSavedDeck(selectedDeck) : null;
-      if (selectedDeck && !saved) throw new Error('The selected saved deck no longer exists.');
-      await current.start(saved ?? playerDeck, opponentDeck);
+      await current.start(saved ?? playerDeck, opponentDeck, selected ? { format: selected.default_config, difficulty, loopDetection: preferencesStore.getState().lastLoopDetection, firstPlayer: firstPlayer === 'play' ? 0 : firstPlayer === 'draw' ? 1 : undefined } : undefined);
       if (session === current) started = true;
     } catch (cause) {
+      if (generation !== startGeneration) return;
       session?.close();
       session = undefined;
       error = cause instanceof Error ? cause.message : String(cause);
-    } finally { busy = false; }
+    } finally { if (generation === startGeneration) busy = false; }
   }
   async function act(action: GameAction) {
     if (!session || busy) return;
@@ -217,6 +253,8 @@
     await act({ type: 'CancelCast' });
   }
   function close() {
+    startGeneration++;
+    busy = false;
     session?.close();
     session = undefined;
     started = false;
@@ -264,8 +302,8 @@
   {#if !started}
     <p class="text-stone-300">A local game using the original Phase engine and AI. An original card-data.json must be installed in client/public.</p>
     <div class="grid gap-4 sm:grid-cols-2">
-      <label class="grid gap-2">Saved deck<select class="rounded border border-stone-600 bg-stone-900 p-3" bind:value={selectedDeck} disabled={busy}><option value="">Pasted list</option>{#each savedDeckNames as savedName}<option value={savedName}>{savedName}</option>{/each}</select></label>
-      {#if selectedDeck}<p class="text-sm text-amber-200">Using the saved list as stored. This experimental setup does not yet apply its saved format or perform the original setup legality gate.</p>{:else}<label class="grid gap-2">Your deck<textarea class="rounded border border-stone-600 bg-stone-900 p-3" rows="5" bind:value={playerDeck} disabled={busy}></textarea></label>{/if}
+      <label class="grid gap-2">Saved deck<select class="rounded border border-stone-600 bg-stone-900 p-3" value={selectedDeck} onchange={(event) => chooseSavedDeck(event.currentTarget.value)} disabled={busy}><option value="">Pasted list</option>{#each savedDeckNames as savedName}<option value={savedName}>{savedName}</option>{/each}</select></label>
+      {#if selectedDeck}<label class="grid gap-2">Format<select aria-label="Game format" bind:value={chosenFormat} disabled={busy} class="rounded border border-stone-600 bg-stone-900 p-3">{#if !constructedFormats.some(m => m.format === chosenFormat)}<option value={chosenFormat}>Unsupported saved format: {chosenFormat || 'unknown'}</option>{/if}{#each constructedFormats as item}<option value={item.format}>{item.label}</option>{/each}</select></label><label class="grid gap-2">AI difficulty<select bind:value={difficulty} disabled={busy} class="rounded border border-stone-600 bg-stone-900 p-3">{#each AI_DIFFICULTIES as level}<option value={level.id}>{level.id}</option>{/each}</select></label><label class="grid gap-2">First player<select bind:value={firstPlayer} disabled={busy} class="rounded border border-stone-600 bg-stone-900 p-3"><option value="random">Random</option><option value="play">You play first</option><option value="draw">Opponent plays first</option></select></label><label class="grid gap-2">Loop detection<select aria-label="Loop detection" value={$preferences.lastLoopDetection.type} disabled={busy} onchange={(event) => preferencesStore.getState().setLastLoopDetection(event.currentTarget.value === 'Interactive' ? { type: 'Interactive' } : { type: 'Off' })} class="rounded border border-stone-600 bg-stone-900 p-3"><option value="Off">Off</option><option value="Interactive">Interactive</option></select></label><p class="text-sm text-amber-200">Two-player constructed, best-of-one only. Both lists are checked by the engine before starting; other setup families are not yet available here.</p>{:else}<p class="text-sm text-amber-200">Legacy sandbox: pasted lists start without format or legality validation.</p><label class="grid gap-2">Your deck<textarea class="rounded border border-stone-600 bg-stone-900 p-3" rows="5" bind:value={playerDeck} disabled={busy}></textarea></label>{/if}
       <label class="grid gap-2">Opponent deck<textarea class="rounded border border-stone-600 bg-stone-900 p-3" rows="5" bind:value={opponentDeck} disabled={busy}></textarea></label>
     </div>
     <label class="flex items-center gap-3">Mana payment <select aria-label="Mana payment" class="rounded border border-stone-600 bg-stone-900 p-2" value={$preferences.spellPaymentMode} disabled={busy} onchange={(event) => preferencesStore.getState().setSpellPaymentMode(event.currentTarget.value as SpellPaymentMode)}><option value="auto">Automatic</option><option value="autoExceptSacrificialMana">Automatic except sacrificial sources</option><option value="manual">Manual</option></select></label>

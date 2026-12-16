@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { formatMetadata } from '../../client/src/data/formatRegistry';
+import { detectAndParseDeck, expandParsedDeck } from '../../client/src/services/deckParser';
 const names = ['island', 'forest', 'spectral sailor', 'giant growth', 'unsummon', 'llanowar elves'];
 const cards = Object.fromEntries(names.map(key => {
   const rows = readFileSync(new URL(`../../crates/engine/tests/fixtures/integration_cards/${key[0]}.jsonl`, import.meta.url), 'utf8').trim().split('\n').map(line => JSON.parse(line));
@@ -53,11 +55,25 @@ test('create, edit, reload, duplicate and start the persisted mixed deck', async
   await page.getByRole('link', { name: 'Game setup' }).click();
   await expect(page.getByLabel('Saved deck')).toHaveValue('Forge mixed');
   await page.getByLabel('Opponent deck').fill('56 Forest\n4 Llanowar Elves');
+  await expect(page.getByLabel('Game format')).toHaveValue('Standard');
+  await page.getByLabel('AI difficulty').selectOption('Hard');
+  await page.getByLabel('First player').selectOption('play');
+  await page.getByLabel('Loop detection').selectOption('Interactive');
   await page.getByLabel('Game seed').fill('23');
   await page.getByRole('button', { name: 'Start game' }).click();
   await expect(page.getByRole('button', { name: 'Keep Hand', exact: true })).toBeVisible({ timeout: 90_000 });
   const initialized = await page.evaluate(() => (window as any).__forge.initializations.at(-1));
+  expect(Object.keys(initialized).sort()).toEqual(['acceptedRegistrations', 'deckData', 'draftSessionMinDeckSize', 'firstPlayer', 'formatConfig', 'id', 'matchConfig', 'playerCount', 'seed', 'type']);
+  expect(initialized.type).toBe('initializeGame');
+  expect(typeof initialized.id).toBe('number');
+  expect(initialized.draftSessionMinDeckSize).toBeUndefined();
+  expect(initialized.acceptedRegistrations).toBeUndefined();
   expect(initialized.seed).toBe(23);
+  expect(initialized.formatConfig).toEqual(formatMetadata('Standard')!.default_config);
+  expect(initialized.matchConfig).toEqual({ match_type: 'Bo1', loop_detection: { type: 'Interactive' } });
+  expect(initialized.playerCount).toBe(2);
+  expect(initialized.firstPlayer).toBe(0);
+  expect(initialized.deckData).toEqual({ player: expandParsedDeck(persisted), opponent: expandParsedDeck(detectAndParseDeck('56 Forest\n4 Llanowar Elves')), ai_decks: [], ai_difficulties: ['Hard'] });
   expect(initialized.deckData.player.main_deck.filter((name: string) => name === 'Island')).toHaveLength(23);
   expect(initialized.deckData.player.main_deck.filter((name: string) => name === 'Forest')).toHaveLength(25);
   expect(initialized.deckData.player.main_deck.filter((name: string) => name === 'Spectral Sailor')).toHaveLength(4);
