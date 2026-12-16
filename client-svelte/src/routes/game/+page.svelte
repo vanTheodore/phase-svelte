@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
+  import { audioManager } from '../../../../client/src/audio/AudioManager';
   import type { GameAction, GameObject, ObjectId } from '../../../../client/src/adapter/types';
   import { game, GameSession } from '../../lib/game/session';
   import CardImage from '../../lib/card/CardImage.svelte';
@@ -71,6 +72,15 @@
   let busy = $state(false);
   let error = $state('');
   let started = $state(false);
+  $effect(() => {
+    audioManager.setContext(started ? 'battlefield' : 'menu');
+  });
+  $effect(() => {
+    if (!started || !$game.gameState) return;
+    const { mid, late } = audioManager.getPhaseBreakpoints();
+    const turn = $game.gameState.turn_number;
+    audioManager.setBattlefieldPhase(turn >= late ? 'late' : turn >= mid ? 'mid' : 'early');
+  });
   let inspectedId = $state<ObjectId | null>(null);
   let reviewingGame = $state(false);
   let viewingZone = $state<{ zone: 'library' | 'graveyard' | 'exile'; player: number } | null>(null);

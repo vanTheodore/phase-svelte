@@ -836,13 +836,17 @@ export const audioManager = new AudioManager();
  * Attach one-shot interaction listeners to warm up AudioContext (iOS/iPadOS)
  * and load the user's selected audio theme.
  */
-export function initAudioOnInteraction(): void {
-  const handler = async () => {
-    // Remove listeners immediately to prevent double-fire (safe in StrictMode)
+export function initAudioOnInteraction(): () => void {
+  let disposed = false;
+  const removeListeners = () => {
     document.removeEventListener("click", handler);
     document.removeEventListener("touchstart", handler);
     document.removeEventListener("keydown", handler);
-
+  };
+  const handler = async () => {
+    // Remove listeners immediately to prevent double-fire (safe in StrictMode)
+    removeListeners();
+    if (disposed || preferencesStore.getState().masterMuted) return;
     audioManager.warmUp();
     try {
       const prefs = preferencesStore.getState();
@@ -850,18 +854,21 @@ export function initAudioOnInteraction(): void {
         prefs.audioThemeId,
         prefs.customThemeUrls,
       );
+      if (disposed || preferencesStore.getState().masterMuted) return;
       await audioManager.loadTheme(manifest);
     } catch (err) {
+      if (disposed || preferencesStore.getState().masterMuted) return;
       console.warn("Failed to load audio theme, falling back to Planeswalker:", err);
       await audioManager.loadTheme(PLANESWALKER_THEME);
     }
     // useAudioContext may have already fired before warmUp completed,
     // so re-apply the current context to start music playback.
-    audioManager.ensurePlayback();
+    if (!disposed && !preferencesStore.getState().masterMuted) audioManager.ensurePlayback();
   };
   document.addEventListener("click", handler);
   document.addEventListener("touchstart", handler);
   document.addEventListener("keydown", handler);
+  return () => { disposed = true; removeListeners(); };
 }
 
 // Subscribe to preferences changes for real-time volume updates
