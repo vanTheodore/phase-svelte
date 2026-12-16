@@ -1,2 +1,5 @@
 /* Phase's original design tokens, scene, and utility definitions. */
 @import '../../client/src/index.css';
+
+/* The same type/keyword/loyalty font used by the React reference. */
+@import "../../client/node_modules/mana-font/css/mana.css";

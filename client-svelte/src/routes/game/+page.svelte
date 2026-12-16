@@ -118,7 +118,7 @@
       {#if state.battlefield.length === 0}<p class="text-stone-400">No permanents.</p>{/if}
       <ul class="flex flex-wrap gap-2">{#each state.battlefield as id (id)}
         {@const object = state.objects[id]}
-        {#if object}<li class="relative p-4"><PermanentCard {object} oninspect={(card) => inspectedId = card.id} /></li>{/if}
+        {#if object}<li class="relative p-4"><PermanentCard {object} counterDisplay={state.derived?.counter_display?.[String(id)]} keywordBadges={state.derived?.battlefield_keyword_badges?.[String(id)]} oninspect={(card) => inspectedId = card.id} /></li>{/if}
       {/each}</ul>
     </section>
     <section aria-label="Your hand">

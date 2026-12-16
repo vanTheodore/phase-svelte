@@ -1,4 +1,5 @@
 import { useSyncExternalStore, type CSSProperties } from "react";
+import { getManaFontReady, subscribeManaFont } from "./manaFontReady";
 
 /**
  * mana-font (Andrew Gioia) icon renderer. Wraps an `<i class="ms …">` glyph
@@ -22,44 +23,14 @@ const SIZE_CLASS: Record<NonNullable<ManaFontIconProps["size"]>, string> = {
 // A single module-level load of the "Mana" family, shared across every icon
 // instance via a useSyncExternalStore-compatible store. Until the font resolves
 // we render `fallbackText`, so no glyph flashes as a tofu box on first paint.
-let manaFontReady = false;
-let loadStarted = false;
-const readyListeners = new Set<() => void>();
-
-function markReady(): void {
-  manaFontReady = true;
-  for (const listener of readyListeners) listener();
-}
-
-function startManaFontLoad(): void {
-  if (loadStarted) return;
-  loadStarted = true;
-  // Non-browser env (SSR/tests without a DOM) or a browser lacking the Font
-  // Loading API: treat as ready so consumers fall straight through to the glyph
-  // path rather than being pinned on fallback text forever.
-  if (typeof document === "undefined" || !("fonts" in document)) {
-    manaFontReady = true;
-    return;
-  }
-  document.fonts.load("1em Mana").then(markReady, markReady);
-}
-
-function subscribe(listener: () => void): () => void {
-  readyListeners.add(listener);
-  startManaFontLoad();
-  return () => {
-    readyListeners.delete(listener);
-  };
-}
-
 /**
  * `true` once the "Mana" webfont has loaded (or immediately in a non-browser
  * env). Kicks off the shared one-time load on first subscription.
  */
 export function useManaFontReady(): boolean {
   return useSyncExternalStore(
-    subscribe,
-    () => manaFontReady,
+    subscribeManaFont,
+    getManaFontReady,
     () => false,
   );
 }
