@@ -1,5 +1,5 @@
 import { createStore } from "zustand/vanilla";
-import type { BlockOffer } from "../game/choiceDraft";
+import type { BlockOffer } from "../game/choiceDraftCore";
 import type {
   ObjectAction,
   ObjectId,
