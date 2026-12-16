@@ -8,10 +8,10 @@ import type { CatalogRoot } from "./types.ts";
 import { loadPrintingsData, loadScryfallData, resolveOracleIdSync, warmPrintingsShards } from "../scryfall.ts";
 import { listSavedDeckNames, loadSavedDeck, STORAGE_KEY_PREFIX } from "../../constants/storage.ts";
 import {
-  usePreferencesStore,
+  preferencesStore,
   type ArtChainEntry,
   type CardArtOverride,
-} from "../../stores/preferencesStore.ts";
+} from "../../stores/preferencesStoreCore.ts";
 
 /**
  * What a membership was planned from, and therefore what a later call must
@@ -172,7 +172,7 @@ function deckPrintings(): CuratedDeckPrinting[] {
  * card data would have to invalidate here as well.
  */
 export function planCuratedPack(): Promise<CuratedMembership> {
-  const { artChain, artOverrides } = usePreferencesStore.getState();
+  const { artChain, artOverrides } = preferencesStore.getState();
   const deckText = savedDeckText();
   const cached = cachedPlan;
   if (
