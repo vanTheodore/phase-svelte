@@ -7,6 +7,7 @@ cards['copy enchantment'].legalities = { ...cards['copy enchantment'].legalities
 
 test('engine-authorized spell reaches the stack after land plays', async ({ page, context }) => {
   test.setTimeout(180_000);
+  page.setDefaultTimeout(10_000);
   await page.addInitScript(() => {
     const Native = window.Worker;
     (window as any).__spellTrace = [];
@@ -49,6 +50,7 @@ test('engine-authorized spell reaches the stack after land plays', async ({ page
 // Both rows below are genuine upstream fixture data, with no legality override.
 test('a Standard-legal upstream creature can be cast after playing a land', async ({ page, context }) => {
   test.setTimeout(180_000);
+  page.setDefaultTimeout(10_000);
   const row = readFileSync(new URL('../../crates/engine/tests/fixtures/integration_cards/s.jsonl', import.meta.url), 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line)).find(row => row.key === 'spectral sailor');
   expect(row?.card?.legalities?.standard).toBe('legal');
   const genuine = { island: cards.island, [row.key]: row.card };

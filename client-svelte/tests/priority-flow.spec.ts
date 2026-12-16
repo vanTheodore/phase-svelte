@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+const cards = JSON.parse(readFileSync(new URL('../../client/e2e/auraCopyChoiceControl.cards.json', import.meta.url), 'utf8'));
+
+test('priority mode, phase stops and pass turn use the original game session', async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => localStorage.setItem('phase-preferences', JSON.stringify({ version: 41, state: { language: 'en', priorityPassingMode: 'FullControl', phaseStops: [], animationSpeedMultiplier: 0 } })));
+  await context.route('**/card-data.json', route => route.fulfill({ json: cards }));
+  await page.goto('/game');
+  await page.getByLabel('Opponent deck').fill('60 Island');
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await page.getByRole('button', { name: 'Keep Hand' }).click({ timeout: 60_000 });
+  const mode = page.getByLabel('Priority control');
+  await expect(mode).toHaveValue('FullControl');
+  await mode.selectOption('Standard');
+  await expect(mode).toHaveValue('Standard');
+  await page.getByText('Turn phases', { exact: true }).click();
+  const upkeep = page.getByRole('button', { name: /Upkeep/ });
+  await upkeep.click();
+  await expect(upkeep).toContainText('All turns');
+  await upkeep.click();
+  await expect(upkeep).toContainText('My turns');
+  await upkeep.click();
+  await expect(upkeep).toContainText("Opponents' turns");
+  await upkeep.click();
+  await expect(upkeep).toHaveAttribute('aria-pressed', 'false');
+  await page.getByText('Turn phases', { exact: true }).click();
+  const before = Number(await page.locator('[data-game-page]').getAttribute('data-turn'));
+  const pass = page.locator('[data-pass-turn]');
+  await expect(pass).toBeVisible({ timeout: 30_000 });
+  await pass.click();
+  await expect.poll(async () => Number(await page.locator('[data-game-page]').getAttribute('data-turn')), { timeout: 30_000 }).toBeGreaterThan(before);
+});

@@ -5,7 +5,7 @@ import type {
   TurnOwner,
   WaitingFor,
 } from "../adapter/types.ts";
-import { waitingPlayer } from "../hooks/usePlayerId.ts";
+import { waitingPlayer } from "../hooks/playerIdCore.ts";
 
 /**
  * Display-only projection of "who must act" for the table wash and the shared

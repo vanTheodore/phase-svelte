@@ -19,6 +19,7 @@
   let error = $state('');
   let started = $state(false);
   let inspectedId = $state<ObjectId | null>(null);
+  let reviewingGame = $state(false);
   let viewingZone = $state<{ zone: 'library' | 'graveyard' | 'exile'; player: number } | null>(null);
 
   // The original engine enumerates simultaneous mulligan choices for every
@@ -65,6 +66,7 @@
     started = false;
     inspectedId = null;
     viewingZone = null;
+    reviewingGame = false;
   }
   function visibleName(object: GameObject | undefined): string {
     return object?.display_visible_to_viewer ? object.name : 'Hidden card';
@@ -72,7 +74,7 @@
   function cardName(id: ObjectId): string {
     return visibleName($game.gameState?.objects[id]);
   }
-  function actionLabel(action: GameAction, index: number): string {
+  function actionLabel(action: GameAction, _index: number): string | null {
     if (action.type === 'MulliganDecision') {
       const choice = action.data.choice;
       if (choice.type === 'Keep') return t('gamePage.mulligan.keepHand');
@@ -85,15 +87,9 @@
     }
     if (action.type === 'PlayLand' || action.type === 'CastSpell') return cardName(action.data.object_id);
     if (action.type === 'ActivateAbility') return `${cardName(action.data.source_id)} #${action.data.ability_index + 1}`;
-    if (action.type === 'ChooseTarget') {
-      const target = action.data.target;
-      return target === null ? 'None' : 'Object' in target ? `${cardName(target.Object)} #${target.Object}` : `Player ${target.Player + 1}`;
-    }
-    if (action.type === 'ChooseOption') return String(action.data.choice);
-    if (action.type === 'ChooseBranch' || action.type === 'ChooseReplacement' || action.type === 'ChooseCastingVariant') return `${index + 1}`;
-    // The remaining decision families have not yet been ported. Preserve their
-    // engine payloads in the existing action surface without leaking enum names.
-    return `${index + 1}: ${'data' in action ? JSON.stringify(action.data) : 'Continue'}`;
+    // These decisions need their original context, choice bindings and
+    // confirmation UI. Never present their internal payload as a playable UI.
+    return null;
   }
   onDestroy(close);
 </script>
@@ -122,6 +118,15 @@
 {#if started && $game.gameState}
   {@const state = $game.gameState}
   <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  {#if state.waiting_for.type === 'GameOver' && !reviewingGame}
+    <div role="presentation" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5">
+      <div use:focusDialog role="dialog" tabindex="-1" aria-modal="true" aria-label={t('gamePage.gameOver.complete')} class="rounded-xl border border-cyan-700 bg-slate-950 p-8 text-center text-white shadow-2xl">
+        <h2 class="text-3xl font-bold">{t(state.waiting_for.data.winner === null ? 'gamePage.gameOver.draw' : state.waiting_for.data.winner === 0 ? 'gamePage.gameOver.victory' : 'gamePage.gameOver.defeat')}</h2>
+        <button type="button" class="mt-6 rounded border border-slate-500 px-4 py-2" onclick={() => reviewingGame = true}>{t('gamePage.gameOver.viewBoard')}</button>
+        <button type="button" class="mt-6 rounded border border-slate-500 px-4 py-2" onclick={close}>Close session</button>
+      </div>
+    </div>
+  {/if}
   {#if error}<p role="alert" class="fixed left-1/2 top-4 z-[60] -translate-x-1/2 rounded border border-red-500 bg-slate-950 p-3 text-red-200">{error}</p>{/if}
     {#if viewingZone}<ZoneViewer {state} zone={viewingZone.zone} playerId={viewingZone.player} onclose={() => viewingZone = null} oninspect={(card) => { viewingZone = null; inspectedId = card.id; }} />{/if}
     {#if inspectedId !== null && state.objects[inspectedId]}
@@ -131,7 +136,7 @@
           <button type="button" class="mb-2 block rounded border border-slate-500 px-3 py-1" onclick={() => inspectedId = null}>Close</button>
           <CardImage object={inspected} className="h-auto w-64 max-w-full rounded-lg" />
           {#if ($game.legalActionsByObject[String(inspected.id)] ?? []).length}
-            <div class="mt-3 flex flex-col gap-2" aria-label="Card actions">{#each $game.legalActionsByObject[String(inspected.id)] as action, index (index)}
+            <div class="mt-3 flex flex-col gap-2" aria-label="Card actions">{#each $game.legalActionsByObject[String(inspected.id)].filter((action, index) => actionLabel(action, index) !== null) as action, index (index)}
               <button type="button" data-action-type={action.type} class="rounded border border-amber-500/60 px-3 py-2 text-left disabled:opacity-50" disabled={busy} onclick={() => { const { interactionActionId: _id, ...offered } = action; inspectedId = null; void act(offered as GameAction); }}>{actionLabel(action, index)}</button>
             {/each}</div>
           {/if}

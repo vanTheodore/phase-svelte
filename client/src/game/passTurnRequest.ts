@@ -1,7 +1,7 @@
 import type { AutoPassRequest } from "../adapter/types";
-import { getPlayerId } from "../hooks/usePlayerId";
-import { effectivePriorityPassingMode } from "../stores/effectivePriorityPassingMode";
-import { useGameStore } from "../stores/gameStore";
+import { getPlayerId } from "../hooks/playerIdCore";
+import { effectivePriorityPassingMode } from "../stores/effectivePriorityPassingModeCore";
+import { useGameStore } from "../stores/gameStoreCore";
 import { currentPassTurn } from "../viewmodel/passAdmission";
 import { holdAutomaticPass } from "./automaticPassHold";
 import { dispatchAction, dispatchPassTurnInteraction } from "./dispatch";

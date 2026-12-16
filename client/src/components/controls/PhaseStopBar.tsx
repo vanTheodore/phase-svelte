@@ -7,6 +7,7 @@ import { useGameStore } from "../../stores/gameStore";
 import { usePreferencesStore } from "../../stores/preferencesStore";
 import { GameplayTooltip } from "../ui/GameplayTooltip.tsx";
 import { PhaseIconFor } from "./phaseIcons.tsx";
+import { cyclePhaseStops } from "./phaseStopCore.ts";
 
 // Turn-phase glyphs live in `./phaseIcons.tsx` — one hand-written SVG component
 // per phase, in the same shape as `chrome/SparkleIcon.tsx` and
@@ -148,21 +149,7 @@ export function usePhaseStopCycle(phase: Phase): {
   const stop = phaseStops.find((s) => s.phase === phase);
 
   const cyclePhase = () => {
-    if (stop === undefined) {
-      setPhaseStops([...phaseStops, { phase, scope: "AllTurns" }]);
-      return;
-    }
-    const next: PhaseStopScope | null =
-      stop.scope === "AllTurns"
-        ? "OwnTurn"
-        : stop.scope === "OwnTurn"
-          ? "OpponentsTurns"
-          : null; // OpponentsTurns → off
-    setPhaseStops(
-      next === null
-        ? phaseStops.filter((s) => s.phase !== phase)
-        : phaseStops.map((s) => (s.phase === phase ? { phase, scope: next } : s)),
-    );
+    setPhaseStops(cyclePhaseStops(phaseStops, phase));
   };
 
   return { stop, cyclePhase };

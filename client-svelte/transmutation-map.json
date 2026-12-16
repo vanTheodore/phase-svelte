@@ -331,10 +331,15 @@
       "status": "partial",
       "shared": [
         "client/src/adapter/types.ts",
-        "client/src/game/dispatch.ts"
+        "client/src/game/dispatch.ts",
+        "client/src/game/passTurnRequest.ts",
+        "client/src/viewmodel/passAdmission.ts",
+        "client/src/hooks/playerIdCore.ts"
       ],
       "tests": [
-        "client-svelte/tests/spell-flow.spec.ts"
+        "client-svelte/tests/spell-flow.spec.ts",
+        "client-svelte/tests/priority-flow.spec.ts",
+        "client-svelte/src/lib/board/ActionButton.test.ts"
       ],
       "stage": "translation"
     },
@@ -409,6 +414,20 @@
       "tests": [
         "client-svelte/tests/first-contact.spec.ts",
         "client-svelte/tests/differential.spec.ts"
+      ],
+      "stage": "translation"
+    },
+    {
+      "react": "client/src/components/controls/PhaseStopBar.tsx",
+      "svelte": "client-svelte/src/lib/controls/PriorityControls.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "shared": [
+        "client/src/components/controls/phaseStopCore.ts",
+        "client/src/stores/preferencesStoreCore.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/priority-flow.spec.ts"
       ],
       "stage": "translation"
     }
