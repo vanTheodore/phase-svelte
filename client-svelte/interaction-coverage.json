@@ -55,9 +55,10 @@
       "mechanism": "mana-payment",
       "evidence": [
         "client-svelte/tests/arcana-spell.spec.ts",
-        "client-svelte/src/lib/choice/manaPaymentSelection.test.ts"
+        "client-svelte/src/lib/choice/manaPaymentSelection.test.ts",
+        "client-svelte/tests/predictive-targets.spec.ts"
       ],
-      "note": "Engine-tested only for manual Island payment of Unsummon. Additional costs, pinned mana, convoke and complete payment parity remain unported."
+      "note": "Manual Island for Unsummon and two Plains for {1}{W} with undo/cancel and floating mana for Predictive Preparations. Other colors, mana abilities, additional costs, pinning, convoke and complete payment parity remain unported or unverified."
     },
     "WaitingFor.ManaSourceSelection": {
       "stage": "unported",
@@ -77,9 +78,10 @@
       "mechanism": "targeting",
       "evidence": [
         "client-svelte/tests/arcana-spell.spec.ts",
-        "client-svelte/src/lib/choice/targetSelection.test.ts"
+        "client-svelte/src/lib/choice/targetSelection.test.ts",
+        "client-svelte/tests/predictive-targets.spec.ts"
       ],
-      "note": "Engine-tested only for the single mandatory Unsummon object target and cancellation; other slots, optional/multiple targets and visual parity remain unverified."
+      "note": "Unsummon single mandatory target and cancellation; Predictive Preparations two distinct sequential slots or optional second omitted. Other prompts, MultiTargetSelection and visual parity remain unverified."
     },
     "WaitingFor.DeclareAttackers": {
       "stage": "engine-tested",
@@ -155,8 +157,15 @@
       "signature": "0fdbad486e5a09f095aaa6aa08b1234b4c0a58ef99a0ca0d6c1c7d82a131d026"
     },
     "WaitingFor.ScryChoice": {
-      "stage": "unported",
-      "signature": "b0d852bb1a349a8ec677cf8c89c90f967034756e3d2ff4cc3ee4bb5f2eb1c5b4"
+      "stage": "react-compared",
+      "signature": "b0d852bb1a349a8ec677cf8c89c90f967034756e3d2ff4cc3ee4bb5f2eb1c5b4",
+      "mechanism": "scry",
+      "evidence": [
+        "client-svelte/tests/opt-scry.spec.ts",
+        "client-svelte/tests/opt-differential.spec.ts",
+        "client-svelte/src/lib/choice/scrySelection.test.ts"
+      ],
+      "note": "Opt scry 1: top and bottom engine-tested; bottom compared against React. Larger scry/reordering, other variants and visual parity remain unverified."
     },
     "WaitingFor.RippleRevealChoice": {
       "stage": "unported",
@@ -3192,9 +3201,10 @@
       "stage": "engine-tested",
       "signature": "00b1e1fe9768a934b9d1bda8dc1a07fb400235d9069abba5268f021be31aff3b",
       "evidence": [
-        "client-svelte/tests/discard-flow.spec.ts"
+        "client-svelte/tests/discard-flow.spec.ts",
+        "client-svelte/tests/opt-scry.spec.ts"
       ],
-      "note": "One exact-count cleanup case; aggregates, up-to and other selections remain open."
+      "note": "Exact-count cleanup and 0\u20131 Opt scry; aggregates and other selections remain open."
     },
     "InteractionResponseSpec.assignAmounts": {
       "stage": "unported",
@@ -3380,9 +3390,10 @@
       "stage": "react-compared",
       "signature": "bbeb8616754269d7a6735545347487f43535b8b57c889b36ecf60d2e8ec4b342",
       "evidence": [
-        "client-svelte/tests/discard-differential.spec.ts"
+        "client-svelte/tests/discard-differential.spec.ts",
+        "client-svelte/tests/opt-differential.spec.ts"
       ],
-      "note": "Single-card cleanup with one fixture and seed; not all responses or multi-selection."
+      "note": "Cleanup discard and Opt scry 1 bottom compared to React; ordered multi-card selections and other responses remain open."
     },
     "InteractionResponse.assignAmounts": {
       "stage": "unported",

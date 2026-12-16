@@ -12,6 +12,8 @@
   import BlockChoice from '../../lib/choice/BlockChoice.svelte';
   import TargetChoice from '../../lib/choice/TargetChoice.svelte';
   import ManaPayment from '../../lib/choice/ManaPayment.svelte';
+  import ScryChoice from '../../lib/choice/ScryChoice.svelte';
+  import { scryOffer, scrySubmission, type ScryOffer } from '../../../../client/src/viewmodel/scrySelection';
   import { manaPaymentOffer, manaPaymentSubmission, type ManaPaymentOffer } from '../../../../client/src/viewmodel/manaPaymentSelection';
   import { preferencesStore, type SpellPaymentMode } from '../../../../client/src/stores/preferencesStoreCore';
   import { toReadable } from '../../lib/zustand-readable';
@@ -64,6 +66,11 @@
     return getCanActForWaitingState() ? manaPaymentOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch) : null;
   });
 
+  let scry = $derived.by(() => {
+    const current = $game;
+    return getCanActForWaitingState() ? scryOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch) : null;
+  });
+
   // The original engine enumerates simultaneous mulligan choices for every
   // pending seat. The flat viewer result can consequently contain the exact
   // same payload more than once; this UI always submits for seat 0. Collapse
@@ -71,7 +78,7 @@
   let displayedActions = $derived.by(() => {
     const seen = new Set<string>();
     return $game.legalActions.filter(action => {
-      if (action.type === 'SelectCards' && (discardOffer || (targetOffer && $game.waitingFor?.type === 'MultiTargetSelection'))) return false;
+      if (action.type === 'SelectCards' && (discardOffer || scry || (targetOffer && $game.waitingFor?.type === 'MultiTargetSelection'))) return false;
       if (targetOffer && (action.type === 'ChooseTarget' || action.type === 'CancelCast')) return false;
       if (action.type !== 'MulliganDecision') return true;
       const key = JSON.stringify(action);
@@ -140,6 +147,19 @@
     const live = blockSelectionOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch);
     const submission = blockSelectionSubmission(offer, assignments);
     if (!live || live.key !== offer.key || !submission || !canSubmitBlockDraft(draft, assignments)) { error = 'This decision is no longer available.'; return; }
+    busy = true; error = '';
+    try {
+      const result = await dispatchInteraction(submission, getPlayerId());
+      if (result.status !== 'applied') error = 'This decision was not accepted.';
+    } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
+    finally { busy = false; }
+  }
+  async function confirmScry(offer: ScryOffer, kept: InteractionChoiceId[]) {
+    if (!session || busy) return;
+    const current = useGameStore.getState();
+    const live = scryOffer(current.waitingFor, current.viewerInteraction, current.gameState, current.gameSessionGeneration, current.engineCommitEpoch);
+    const submission = scrySubmission(offer, kept);
+    if (!live || live.key !== offer.key || !submission || !getCanActForWaitingState()) { error = 'This decision is no longer available.'; return; }
     busy = true; error = '';
     try {
       const result = await dispatchInteraction(submission, getPlayerId());
@@ -240,7 +260,10 @@
 
 {#if started && $game.gameState}
   {@const state = $game.gameState}
-  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!discardOffer || !!attackOffer || !!blockOffer || !!targetOffer || !!manaOffer} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!discardOffer || !!attackOffer || !!blockOffer || !!targetOffer || !!manaOffer || !!scry} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  {#if scry}
+    {#key scry.key}<ScryChoice offer={scry} {state} {busy} {language} onconfirm={(offer, kept) => void confirmScry(offer, kept)} />{/key}
+  {/if}
   {#if manaOffer}
     {#key manaOffer.key}<ManaPayment offer={manaOffer} {busy} onchoose={(offer, id) => void chooseMana(offer, id)} />{/key}
   {/if}
