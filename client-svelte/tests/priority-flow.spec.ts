@@ -23,7 +23,7 @@ test('priority mode, phase stops and pass turn use the original game session', a
       constructor(url: string | URL, options?: WorkerOptions) { super(url, options); this.addEventListener('message', ({ data }) => {
         const snapshot = data?.data?.pair?.snapshot ?? data?.data?.snapshot ?? data?.data;
         const state = snapshot?.state?.state ?? snapshot?.state;
-        if (data?.type) record('worker.receive', { type: data.type, id: data.id, requestId: data.requestId, seq: snapshot?.seq, turn: state?.turn_number, phase: state?.phase, waiting: state?.waiting_for });
+        if (data?.type) record('worker.receive', { type: data.type, id: data.id, requestId: data.requestId, mutationKind: data?.data?.kind, outcomeStatus: data?.data?.outcome?.status, seq: snapshot?.seq, turn: state?.turn_number, phase: state?.phase, waiting: state?.waiting_for });
         if (state?.waiting_for) {
           const entries = (window as any).__priorityTrace.snapshots;
           entries.push({ turn: state.turn_number, phase: state.phase, waiting: state.waiting_for, actions: snapshot?.legalResult?.actions?.map((a: any) => a.type) });
@@ -75,7 +75,23 @@ test('priority mode, phase stops and pass turn use the original game session', a
   if (diagnostic) await page.evaluate((n) => (window as any).__phasePriorityTrace('test.expected', { before: n, condition: 'data-turn greater than before' }), before);
   await pass.click();
   await expect.poll(async () => Number(await page.locator('[data-game-page]').getAttribute('data-turn')), { timeout: 30_000 }).toBeGreaterThan(before);
-  if (diagnostic) await page.evaluate(() => (window as any).__phasePriorityTrace('test.satisfied', { turn: document.querySelector('[data-game-page]')?.getAttribute('data-turn') }));
+  if (diagnostic) {
+    await page.evaluate(() => (window as any).__phasePriorityTrace('test.satisfied', { turn: document.querySelector('[data-game-page]')?.getAttribute('data-turn') }));
+    // No Worker stub: correlate the actual RPC and its response by request ID.
+    expect(page.workers().some(worker => worker.url().includes('engine-worker'))).toBe(true);
+    const evidence = await page.evaluate(() => {
+      const events = (window as any).__priorityTrace.events as Array<{ stage: string; details: any }>;
+      const click = events.findIndex(event => event.stage === 'dom.click');
+      const sends = events.slice(click + 1).filter(event => event.stage === 'worker.send'
+        && event.details.type === 'mutateLocal' && event.details.command?.action?.type === 'SetAutoPass');
+      const answers = sends.map(send => events.find(event => event.stage === 'worker.receive' && event.details.id === send.details.id));
+      return { click, sends: sends.map(event => event.details), answers: answers.map(event => event?.details) };
+    });
+    expect(evidence.click).toBeGreaterThanOrEqual(0);
+    expect(evidence.sends).toHaveLength(1);
+    expect(evidence.sends[0].command).toMatchObject({ kind: 'action', actor: 0, action: { type: 'SetAutoPass' } });
+    expect(evidence.answers).toEqual([expect.objectContaining({ type: 'result', mutationKind: 'completed', outcomeStatus: 'applied' })]);
+  }
   } finally {
     if (timer) clearInterval(timer);
     if (diagnostic) {
