@@ -2,7 +2,7 @@ import { buildDeckCatalog } from "../deckCatalog.ts";
 import { commanderDeckEntry, expandParsedDeck } from "../deckParser.ts";
 import { getCachedFeed, listSubscriptions } from "../feedService.ts";
 import { loadPrintingsData, loadScryfallData, resolveOracleIdSync, warmPrintingsShards } from "../scryfall.ts";
-import { loadPreconDeckMap } from "../../hooks/useDecks.ts";
+import { loadPreconDeckMap } from "../preconDeckMap.ts";
 import {
   usePreferencesStore,
   type ArtChainEntry,

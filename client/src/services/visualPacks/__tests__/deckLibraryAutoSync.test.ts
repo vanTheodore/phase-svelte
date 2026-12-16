@@ -14,7 +14,7 @@ import {
 } from "../../../constants/storage.ts";
 import { PROFILE_REPLACED_EVENT } from "../../../stores/cloudSyncStore.ts";
 import { usePreferencesStore } from "../../../stores/preferencesStore.ts";
-import type { DeckMap } from "../../../hooks/useDecks.ts";
+import type { DeckMap } from "../../preconDeckMap.ts";
 import type { DeckCatalogCandidate } from "../../deckCatalog.ts";
 import type { ParsedDeck } from "../../deckParser.ts";
 import {
@@ -62,7 +62,7 @@ vi.mock("../../scryfall.ts", async (importOriginal) => ({
   resolveOracleIdSync: vi.fn((name: string) => planning.oracleIds.get(name) ?? null),
 }));
 vi.mock("../../deckCatalog.ts", () => ({ buildDeckCatalog: vi.fn(async () => planning.catalog) }));
-vi.mock("../../../hooks/useDecks.ts", () => ({ loadPreconDeckMap: vi.fn(async () => planning.precons) }));
+vi.mock("../../preconDeckMap.ts", () => ({ loadPreconDeckMap: vi.fn(async () => planning.precons) }));
 vi.mock("../../feedService.ts", () => ({
   listSubscriptions: vi.fn(() => planning.subscriptions),
   getCachedFeed: vi.fn((feedId: string) => planning.feeds.get(feedId) ?? null),

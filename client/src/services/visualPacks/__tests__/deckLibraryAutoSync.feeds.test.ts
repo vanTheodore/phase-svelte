@@ -29,7 +29,7 @@ vi.mock("../../scryfall.ts", async (importOriginal) => ({
   warmPrintingsShards: vi.fn(async () => "warmed" as const),
   resolveOracleIdSync: vi.fn((name: string) => scryfall.oracleIds.get(name) ?? null),
 }));
-vi.mock("../../../hooks/useDecks.ts", () => ({
+vi.mock("../../preconDeckMap.ts", () => ({
   isCommanderPreconDeck: (deck: { type?: string }) => deck.type === "Commander Deck",
   loadPreconDeckMap: vi.fn(async () => ({})),
 }));

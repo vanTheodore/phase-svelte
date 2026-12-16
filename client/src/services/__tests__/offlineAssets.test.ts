@@ -13,7 +13,7 @@ const dependencies = vi.hoisted(() => ({
   useRealLoaders: false,
   actual: {
     scryfall: null as typeof import("../scryfall.ts") | null,
-    decks: null as typeof import("../../hooks/useDecks.ts") | null,
+    decks: null as typeof import("../preconDeckMap.ts") | null,
     catalog: null as typeof import("../deckCatalog.ts") | null,
   },
 }));
@@ -51,8 +51,8 @@ vi.mock("../scryfall.ts", async (importOriginal) => {
       : dependencies.loadScryfallData(),
   };
 });
-vi.mock("../../hooks/useDecks.ts", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../hooks/useDecks.ts")>();
+vi.mock("../preconDeckMap.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../preconDeckMap.ts")>();
   dependencies.actual.decks = actual;
   return {
     ...actual,

@@ -1,7 +1,7 @@
 import { EngineModuleReloadRequiredError } from "../adapter/types.ts";
 import { getSharedAdapter } from "../adapter/wasm-adapter.ts";
 import { loadScryfallData } from "./scryfall.ts";
-import { loadPreconDeckMap } from "../hooks/useDecks.ts";
+import { loadPreconDeckMap } from "./preconDeckMap.ts";
 import { buildDeckCatalog } from "./deckCatalog.ts";
 import { BUNDLED_CEDH_DECKS } from "../data/cedhDecks.ts";
 import { VisualPackBackendError } from "./visualPacks/backend.ts";
