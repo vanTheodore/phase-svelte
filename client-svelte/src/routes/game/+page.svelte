@@ -4,6 +4,8 @@
   import { game, GameSession } from '../../lib/game/session';
   import { computePTDisplay } from '../../../../client/src/viewmodel/cardProps';
   import PTBox from '../../lib/board/PTBox.svelte';
+  import CardArtFallback from '../../lib/card/CardArtFallback.svelte';
+  import ManaCostSymbols from '../../lib/mana/ManaCostSymbols.svelte';
 
   let session: GameSession | undefined;
   let playerDeck = $state('60 Island');
@@ -117,12 +119,22 @@
       <ul class="flex flex-wrap gap-2">{#each state.battlefield as id (id)}
         {@const object = state.objects[id]}
         {@const pt = object?.display_visible_to_viewer ? computePTDisplay(object) : null}
-        <li class="relative rounded border border-stone-600 p-3 pb-6">{cardName(id)} · Player {(object?.controller ?? 0) + 1}{object?.tapped ? ' · tapped' : ''}{#if pt}<PTBox ptDisplay={pt} />{/if}</li>
+        <li class="relative rounded border border-stone-600 p-2 pb-6">
+          <span>{cardName(id)} · Player {(object?.controller ?? 0) + 1}{object?.tapped ? ' · tapped' : ''}</span>
+          <CardArtFallback name={cardName(id)} oracleText={object?.display_visible_to_viewer ? object.token_rules_text : undefined} className="mt-1 h-28 w-20 rounded-lg" variant="fullCard" />
+          {#if pt}<PTBox ptDisplay={pt} />{/if}
+        </li>
       {/each}</ul>
     </section>
     <section aria-label="Your hand">
       <h2 class="mb-3 text-xl font-semibold">Your hand</h2>
-      <ul class="flex flex-wrap gap-2">{#each state.players[0]?.hand ?? [] as id (id)}<li class="rounded border border-amber-800 bg-stone-900 p-3">{cardName(id)}</li>{/each}</ul>
+      <ul class="flex flex-wrap gap-2">{#each state.players[0]?.hand ?? [] as id (id)}
+        {@const object = state.objects[id]}
+        <li class="relative">
+          <CardArtFallback name={cardName(id)} oracleText={object?.display_visible_to_viewer ? object.token_rules_text : undefined} className="h-36 w-24 rounded-lg border border-slate-600" />
+          {#if object?.display_visible_to_viewer && object.mana_cost.type === 'Cost'}<div class="absolute bottom-1 left-1"><ManaCostSymbols cost={object.mana_cost} size="xs" /></div>{/if}
+        </li>
+      {/each}</ul>
     </section>
     <section aria-label="Available actions">
       <h2 class="mb-3 text-xl font-semibold">Legal actions</h2>
