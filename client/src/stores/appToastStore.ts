@@ -8,7 +8,7 @@ export type { AppNotification, AppNotificationAnchor } from "./appToastStoreCore
 function useNotification(): AppNotificationState;
 function useNotification<T>(selector: (state: AppNotificationState) => T): T;
 function useNotification<T>(selector?: (state: AppNotificationState) => T): AppNotificationState | T {
-  return selector ? useStore(appNotificationStore, selector) : useStore(appNotificationStore);
+  return useStore(appNotificationStore, (state): AppNotificationState | T => selector ? selector(state) : state);
 }
 
 export const useAppNotificationStore = Object.assign(useNotification, appNotificationStore);
