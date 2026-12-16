@@ -24,6 +24,33 @@ export function wasmEnvShim(): Plugin {
 }
 
 
+// wasm-bindgen's web glue defaults to `new URL("engine_wasm_bg.wasm",
+// import.meta.url)`. Vite recognizes that static URL and emits the WASM asset
+// even when every caller supplies an R2 URL explicitly. For external builds,
+// replace only that generated fallback with the build-time URL so Rollup has no
+// local engine WASM asset to emit. Without ENGINE_WASM_URL this plugin leaves
+// the generated glue untouched, preserving local/self-hosted behavior.
+export function externalEngineWasm(enabled = Boolean(process.env.ENGINE_WASM_URL)): Plugin {
+  const engineGlue = path.resolve(__dirname, "src/wasm/engine_wasm.js");
+  const bundledWasmUrl = "new URL('engine_wasm_bg.wasm', import.meta.url)";
+  return {
+    name: "external-engine-wasm",
+    apply: "build",
+    transform(code, id) {
+      if (!enabled || id !== engineGlue) return;
+      if (!code.includes(bundledWasmUrl)) {
+        this.error(
+          "engine_wasm.js no longer contains the expected wasm-bindgen fallback URL",
+        );
+      }
+      return {
+        code: code.replace(bundledWasmUrl, "__ENGINE_WASM_URL__"),
+        map: null,
+      };
+    },
+  };
+}
+
 function workspaceVersion(): string {
   try {
     const toml = readFileSync(path.resolve(__dirname, "../Cargo.toml"), "utf-8");

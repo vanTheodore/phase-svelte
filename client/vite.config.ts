@@ -1,4 +1,4 @@
-import { dataFileDefines, dataFilesManifest, localeArtShards, wasmEnvShim } from "./vite-shared";
+import { dataFileDefines, dataFilesManifest, externalEngineWasm, localeArtShards, wasmEnvShim } from "./vite-shared";
 import { generateProtocolVersions, protocolGenerationPlugin } from "./protocol-generation";
 import { execSync } from "node:child_process";
 import path from "node:path";
@@ -13,33 +13,6 @@ import type { Plugin } from "vite";
 generateProtocolVersions();
 
 
-
-// wasm-bindgen's web glue defaults to `new URL("engine_wasm_bg.wasm",
-// import.meta.url)`. Vite recognizes that static URL and emits the WASM asset
-// even when every caller supplies an R2 URL explicitly. For external builds,
-// replace only that generated fallback with the build-time URL so Rollup has no
-// local engine WASM asset to emit. Without ENGINE_WASM_URL this plugin leaves
-// the generated glue untouched, preserving local/self-hosted behavior.
-function externalEngineWasm(): Plugin {
-  const engineGlue = path.resolve(__dirname, "src/wasm/engine_wasm.js");
-  const bundledWasmUrl = "new URL('engine_wasm_bg.wasm', import.meta.url)";
-  return {
-    name: "external-engine-wasm",
-    apply: "build",
-    transform(code, id) {
-      if (!process.env.ENGINE_WASM_URL || id !== engineGlue) return;
-      if (!code.includes(bundledWasmUrl)) {
-        this.error(
-          "engine_wasm.js no longer contains the expected wasm-bindgen fallback URL",
-        );
-      }
-      return {
-        code: code.replace(bundledWasmUrl, "__ENGINE_WASM_URL__"),
-        map: null,
-      };
-    },
-  };
-}
 
 // mana-font ships a legacy @font-face (eot/woff/ttf/svg) for BOTH the "Mana"
 // glyph family AND an unused "MPlantin" text family. Imported verbatim, Vite

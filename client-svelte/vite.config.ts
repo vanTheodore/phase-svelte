@@ -5,10 +5,14 @@ import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import wasm from 'vite-plugin-wasm';
-import { dataFileDefines, dataFilesManifest, localeArtShards, wasmEnvShim } from '../client/vite-shared';
+import { dataFileDefines, dataFilesManifest, externalEngineWasm, localeArtShards, wasmEnvShim } from '../client/vite-shared';
 import { protocolGenerationPlugin } from '../client/protocol-generation';
+import { engineWasmAsset } from './engine-wasm-asset';
 
 export default defineConfig(({ mode }) => {
+  // Opt-in only: do not inherit the original client's deployment endpoints.
+  const engineUrl = process.env.SVELTE_ENGINE_WASM_URL || undefined;
+  const engineAsset = engineWasmAsset(engineUrl);
   const manifest = dataFilesManifest();
   const families = localeArtShards(manifest);
   const define = dataFileDefines(mode, 'svelte-local', manifest, families);
@@ -21,7 +25,7 @@ export default defineConfig(({ mode }) => {
   Object.assign(define, {
     __BUILD_HASH__: JSON.stringify('svelte-local'),
     __ENGINE_FINGERPRINT__: 'undefined',
-    __ENGINE_WASM_URL__: 'undefined',
+    __ENGINE_WASM_URL__: engineUrl ? JSON.stringify(engineUrl) : 'undefined',
     __AUDIO_BASE_URL__: JSON.stringify(''),
     __GIT_REPO_URL__: JSON.stringify(''),
     __PREVIEW_SITE_URL__: JSON.stringify(''),
@@ -46,9 +50,11 @@ export default defineConfig(({ mode }) => {
       '@wasm/engine': resolve('../client/src/wasm/engine_wasm'),
       '@wasm/draft': resolve('../client/src/wasm/draft_wasm')
     } },
-    plugins: [protocolGenerationPlugin(), wasmEnvShim(), wasm(), tailwindcss(), sveltekit({ adapter: adapter({ fallback: '200.html' }), preprocess: vitePreprocess(), files: { assets: '../client/public' } })],
-    worker: { plugins: () => [wasmEnvShim()] },
-    server: { allowedHosts: ['.e2b.app'] },
+    plugins: [protocolGenerationPlugin(), engineAsset.main, externalEngineWasm(Boolean(engineUrl)), wasmEnvShim(), wasm(), tailwindcss(), sveltekit({ adapter: adapter({ fallback: '200.html' }), preprocess: vitePreprocess(), files: { assets: '../client/public' } })],
+    worker: { plugins: () => [engineAsset.worker(), externalEngineWasm(Boolean(engineUrl)), wasmEnvShim()] },
+    // The original WASM is outside this app's root. Keep the dev allowlist
+    // narrow rather than exposing the whole sibling client directory.
+    server: { allowedHosts: ['.e2b.app'], fs: { allow: [resolve('.'), resolve('../client/src/wasm')] } },
     preview: { allowedHosts: ['.e2b.app'] }
   };
 });
