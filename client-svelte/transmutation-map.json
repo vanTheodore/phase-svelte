@@ -555,7 +555,8 @@
         "client/src/components/menu/deckHelpers.ts"
       ],
       "tests": [
-        "client-svelte/tests/deck-export.spec.ts"
+        "client-svelte/tests/deck-export.spec.ts",
+        "client-svelte/tests/forge.spec.ts"
       ]
     },
     {
@@ -568,7 +569,8 @@
         "client/src/constants/storage.ts"
       ],
       "tests": [
-        "client-svelte/tests/deck-export.spec.ts"
+        "client-svelte/tests/deck-export.spec.ts",
+        "client-svelte/tests/forge.spec.ts"
       ]
     },
     {
@@ -585,6 +587,49 @@
         "client-svelte/tests/deck-export.spec.ts",
         "client-svelte/tests/export-differential.spec.ts",
         "client/src/components/deck-builder/__tests__/ExportDeckControl.test.tsx"
+      ]
+    },
+    {
+      "react": "client/src/pages/DeckBuilderPage.tsx",
+      "svelte": "client-svelte/src/routes/deck-builder/+page.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "stage": "translation",
+      "shared": [
+        "client/src/constants/storage.ts",
+        "client/src/services/deckParser.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/forge.spec.ts"
+      ]
+    },
+    {
+      "react": "client/src/components/deck-builder/DeckBuilder.tsx",
+      "svelte": "client-svelte/src/routes/deck-builder/+page.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "stage": "translation",
+      "shared": [
+        "client/src/services/deckParser.ts",
+        "client/src/services/deckCompatibility.ts",
+        "client/src/services/engineRuntime.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/forge.spec.ts"
+      ]
+    },
+    {
+      "react": "client/src/pages/GameSetupPage.tsx",
+      "svelte": "client-svelte/src/routes/game/+page.svelte",
+      "upstream": "b18faccb29ba9b68b06b830ef9fe377182a1cd34",
+      "status": "partial",
+      "stage": "translation",
+      "shared": [
+        "client/src/constants/storage.ts",
+        "client/src/services/deckParser.ts"
+      ],
+      "tests": [
+        "client-svelte/tests/forge.spec.ts"
       ]
     }
   ]

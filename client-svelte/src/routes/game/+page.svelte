@@ -35,8 +35,18 @@
   $effect(() => { const changed = (value: string) => { language = value; }; i18n.on('languageChanged', changed); return () => { i18n.off('languageChanged', changed); }; });
   function t(key: string) { language; return i18n.t(key, { ns: 'game' }); }
 
+  import { ACTIVE_DECK_KEY, listSavedDeckNames, loadSavedDeck } from '../../../../client/src/constants/storage';
+  import { onMount } from 'svelte';
+  onMount(() => {
+    savedDeckNames = listSavedDeckNames();
+    const active = localStorage.getItem(ACTIVE_DECK_KEY);
+    if (active && savedDeckNames.includes(active)) selectedDeck = active;
+  });
+
   let session: GameSession | undefined;
   let playerDeck = $state('60 Island');
+  let savedDeckNames = $state<string[]>([]);
+  let selectedDeck = $state('');
   let opponentDeck = $state('60 Forest');
   let seed = $state(117);
   let busy = $state(false);
@@ -97,7 +107,9 @@
     try {
       const current = new GameSession(seed);
       session = current;
-      await current.start(playerDeck, opponentDeck);
+      const saved = selectedDeck ? loadSavedDeck(selectedDeck) : null;
+      if (selectedDeck && !saved) throw new Error('The selected saved deck no longer exists.');
+      await current.start(saved ?? playerDeck, opponentDeck);
       if (session === current) started = true;
     } catch (cause) {
       session?.close();
@@ -252,7 +264,8 @@
   {#if !started}
     <p class="text-stone-300">A local game using the original Phase engine and AI. An original card-data.json must be installed in client/public.</p>
     <div class="grid gap-4 sm:grid-cols-2">
-      <label class="grid gap-2">Your deck<textarea class="rounded border border-stone-600 bg-stone-900 p-3" rows="5" bind:value={playerDeck} disabled={busy}></textarea></label>
+      <label class="grid gap-2">Saved deck<select class="rounded border border-stone-600 bg-stone-900 p-3" bind:value={selectedDeck} disabled={busy}><option value="">Pasted list</option>{#each savedDeckNames as savedName}<option value={savedName}>{savedName}</option>{/each}</select></label>
+      {#if selectedDeck}<p class="text-sm text-amber-200">Using the saved list as stored. This experimental setup does not yet apply its saved format or perform the original setup legality gate.</p>{:else}<label class="grid gap-2">Your deck<textarea class="rounded border border-stone-600 bg-stone-900 p-3" rows="5" bind:value={playerDeck} disabled={busy}></textarea></label>{/if}
       <label class="grid gap-2">Opponent deck<textarea class="rounded border border-stone-600 bg-stone-900 p-3" rows="5" bind:value={opponentDeck} disabled={busy}></textarea></label>
     </div>
     <label class="flex items-center gap-3">Mana payment <select aria-label="Mana payment" class="rounded border border-stone-600 bg-stone-900 p-2" value={$preferences.spellPaymentMode} disabled={busy} onchange={(event) => preferencesStore.getState().setSpellPaymentMode(event.currentTarget.value as SpellPaymentMode)}><option value="auto">Automatic</option><option value="autoExceptSacrificialMana">Automatic except sacrificial sources</option><option value="manual">Manual</option></select></label>

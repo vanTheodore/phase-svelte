@@ -3,7 +3,7 @@ import type { GameAction } from '../../../../client/src/adapter/types';
 import { createGameLoopController, type GameLoopController } from '../../../../client/src/game/controllers/gameLoopController';
 import { dispatchActionWithOutcome } from '../../../../client/src/game/dispatch';
 import { clearPromptOverlayState } from '../../../../client/src/game/sessionCleanup';
-import { detectAndParseDeck, expandParsedDeck } from '../../../../client/src/services/deckParser';
+import { detectAndParseDeck, expandParsedDeck, type ParsedDeck } from '../../../../client/src/services/deckParser';
 import { retireLocalInstallation, useGameStore, type LocalGameSetup } from '../../../../client/src/stores/gameStoreCore';
 import { toReadable } from '../zustand-readable';
 
@@ -20,10 +20,10 @@ export class GameSession {
     this.adapter = new WasmAdapter({ seed });
   }
 
-  async start(playerText: string, opponentText: string): Promise<void> {
+  async start(playerText: string | ParsedDeck, opponentText: string | ParsedDeck): Promise<void> {
     if (this.closed) throw new Error('This session is closed.');
-    const player = expandParsedDeck(detectAndParseDeck(playerText));
-    const opponent = expandParsedDeck(detectAndParseDeck(opponentText));
+    const player = expandParsedDeck(typeof playerText === 'string' ? detectAndParseDeck(playerText) : playerText);
+    const opponent = expandParsedDeck(typeof opponentText === 'string' ? detectAndParseDeck(opponentText) : opponentText);
     if (!player.main_deck.length || !opponent.main_deck.length) throw new Error('Both decks must contain cards.');
     useGameStore.getState().setGameMode('ai');
     useGameStore.getState().setEngineMode('wasm');
