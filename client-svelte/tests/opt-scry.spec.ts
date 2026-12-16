@@ -38,6 +38,11 @@ test('genuine Opt resolves scry and draw', async ({ page, context }) => {
   await page.getByLabel('Game seed').fill(process.env.PHASE_OPT_SEED ?? '117');
   await page.getByRole('button', { name: 'Start game' }).click();
   await page.getByRole('button', { name: 'Keep Hand', exact: true }).click({ timeout: 60_000 });
+  // The opponent may still be bottoming cards in the simultaneous mulligan.
+  // Wait for that engine phase and its transient rail to settle before treating
+  // a pending decision as an unported player-facing interaction.
+  await expect.poll(() => page.evaluate(() => (window as any).__opt.snapshots.at(-1)?.state.waiting_for.type), { timeout: 60_000 }).not.toBe('MulliganDecision');
+  await expect(page.locator('[data-pending-decision]')).toHaveCount(0, { timeout: 60_000 });
   console.log('OPENING', await page.evaluate(() => { const s=(window as any).__opt.snapshots.at(-1)?.state; return s?.players[0].hand.map((id: number) => s.objects[id]?.name); }));
   expect(await page.evaluate(() => (window as any).__opt.seeds)).toEqual([Number(process.env.PHASE_OPT_SEED ?? '117')]);
   let cast = false, didScry = false;
