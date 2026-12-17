@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { beforeNavigate } from '$app/navigation';
   import type { GameFormat } from '../../../../client/src/adapter/types';
   import { adoptSavedDeckRewrite, captureSavedDeck, loadSavedDeck, loadSavedDeckBracket, loadSavedDeckComboDeclaration, onSavedDeckRewritten, saveBuilderDeck, type SavedDeckSnapshot } from '../../../../client/src/constants/storage';
   import { DECK_CONSTRUCTION_FORMATS, formatMetadata } from '../../../../client/src/data/formatRegistry';
@@ -14,6 +15,7 @@
   import { fetchCardData, scryfallLegalityKey, type ScryfallCard } from '../../../../client/src/services/scryfall';
   import { hasSearchCriteria } from '../../../../client/src/components/deck-builder/searchFilters';
   import { UNDECLARED_COMBO, type CommanderBracket, type ComboDeclaration } from '../../../../client/src/types/bracket';
+  import { shouldConfirmNavigation } from '../../lib/deck/unsavedNavigation';
   import ExportDeckControl from '../../lib/deck/ExportDeckControl.svelte';
   import CardGrid from '../../lib/deck/CardGrid.svelte';
   import ManaCurve from '../../lib/deck/ManaCurve.svelte';
@@ -71,6 +73,10 @@
     format = DECK_CONSTRUCTION_FORMATS.find(m => m.format.toLowerCase() === persisted.format?.toLowerCase())?.format ?? (value.commander?.length ? 'Commander' : 'Standard');
     bracket = loadSavedDeckBracket(nameToLoad); combo = loadSavedDeckComboDeclaration(nameToLoad);
   }
+  // Client-side navigation does not fire beforeunload.
+  beforeNavigate(({ from, to, willUnload, cancel }) => {
+    if (shouldConfirmNavigation(dirty, willUnload, from?.url, to?.url) && !confirm('Discard unsaved changes?')) cancel();
+  });
   onMount(() => {
     const param = new URLSearchParams(location.search).get('deck'); if (param) load(param);
     const stopRewrites = onSavedDeckRewritten(rewrite => {
@@ -121,11 +127,10 @@
     catch (e) { if (alive && captured === revision) compatibilityStatus = `Engine check unavailable: ${e instanceof Error ? e.message : String(e)}`; }
     finally { if (alive) busy = false; }
   }
-  function leave(event: MouseEvent) { if (dirty && !confirm('Discard unsaved changes?')) event.preventDefault(); }
 </script>
 <svelte:head><title>Deck Builder · Phase</title></svelte:head>
 <div class="relative z-10 mx-auto max-w-6xl px-6 py-9 text-stone-100">
-  <a href="/my-decks" onclick={leave} class="text-amber-200">← My Decks</a><h1 class="mt-3 font-display text-4xl">Deck Builder</h1>
+  <a href="/my-decks" class="text-amber-200">← My Decks</a><h1 class="mt-3 font-display text-4xl">Deck Builder</h1>
   <p class="mt-3 rounded border border-amber-700/50 bg-amber-950/50 p-3 text-sm">Partial builder: list editing, import, search and engine compatibility. Commander customization, printings, complete analysis and full setup are not yet ported. Search and compatibility need the original card catalog.</p>
   <div class="mt-5 flex flex-wrap items-end gap-3"><label class="grid gap-1">Deck name<input class="rounded border border-stone-600 bg-stone-900 p-2" bind:value={name} oninput={changed} disabled={busy} /></label><label class="grid gap-1">Format<select class="rounded border border-stone-600 bg-stone-900 p-2" bind:value={format} onchange={changed}>{#each DECK_CONSTRUCTION_FORMATS as item}<option value={item.format}>{item.label}</option>{/each}</select></label><button class="rounded bg-amber-200 px-4 py-2 font-semibold text-stone-950 disabled:opacity-50" onclick={save} disabled={busy}>Save deck</button><ExportDeckControl deck={deck} language="en" /></div>
   {#if limitStatus}<p role="status" class="mt-2 text-sm text-amber-200">{limitStatus}</p>{/if}
