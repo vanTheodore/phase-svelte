@@ -913,7 +913,7 @@ La ruta WASM directa deserializa `GameAction` y aplica `apply_with_rejection` ([
 
 ### CP1 — selección de permanentes y relaciones durante la resolución
 
-**Alcance del lote original:** se promovieron 16 variantes; el [control posterior](#cp1--control-semántico-del-lote-bcd4c6c) mantiene 15 y baja `CipherEncode` a parcial. Se agrupan solo donde comparten continuación; las decisiones de leyenda, Soulbond, Cipher, Mutate, Rooms y slots tienen autoridades distintas. El inventario más amplio «Elecciones, selección y resolución» **no está completo**: `SelectCards`, `SelectTargets`, `ChooseTarget` y `RetargetSpell`, entre otras, tienen múltiples rutas y siguen pendientes. No se ejecutaron pruebas, no se modificó comportamiento y no se infiere corrección integral a partir de leer código.
+**Alcance del lote original:** se promovieron 16 variantes; el [control posterior](#cp1--control-semántico-del-lote-bcd4c6c) mantiene 15 y baja `CipherEncode` a parcial. Se agrupan solo donde comparten continuación; las decisiones de leyenda, Soulbond, Cipher, Mutate, Rooms y slots tienen autoridades distintas. El inventario más amplio «Elecciones, selección y resolución» **no está completo**: `SelectCards`, `SelectTargets` y `ChooseTarget` tienen múltiples rutas y ahora están [parciales](cp1-selection-audit.md); `RetargetSpell`, entre otras, sigue pendiente. No se ejecutaron pruebas, no se modificó comportamiento y no se infiere corrección integral a partir de leer código.
 
 #### Recorrido compartido y límites de identidad
 
