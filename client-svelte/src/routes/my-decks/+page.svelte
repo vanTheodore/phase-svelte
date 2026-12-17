@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import i18n from '../../../../client/src/i18n/core';
-  import { ACTIVE_DECK_KEY, DECKS_CHANGED_EVENT, PROFILE_REPLACED_EVENT, captureSavedDeck, listSavedDeckNames, loadSavedDeck, listFolders, loadDeckMetaMap, type DeckFolder, type DeckMeta } from '../../../../client/src/constants/storage';
+  import { ACTIVE_DECK_KEY, DECKS_CHANGED_EVENT, PROFILE_REPLACED_EVENT, captureSavedDeck, listSavedDeckNames, loadSavedDeck, listFolders, loadDeckMetaMap, loadDeckOrigins, type DeckFolder, type DeckMeta } from '../../../../client/src/constants/storage';
   import { getDeckCardCount } from '../../../../client/src/components/menu/deckHelpers';
   import { groupSavedDecks } from '../../../../client/src/hooks/deckFoldersCore';
   import { preferencesStore } from '../../../../client/src/stores/preferencesStoreCore';
@@ -9,12 +9,14 @@
   import { assignDeckFolder, createDeckFolder, deleteDeckFolder, duplicateDeck, removeDeck, renameDeckFolder, selectDeck, starDeck } from '../../lib/deck/library';
   import type { ParsedDeck } from '../../../../client/src/services/deckParser';
   import ExportDeckControl from '../../lib/deck/ExportDeckControl.svelte';
+  import FeedManager from '../../lib/feeds/FeedManager.svelte';
+  import { FEED_REGISTRY } from '../../../../client/src/data/feedRegistry';
 
   type DeckItem = { name: string; deck: ParsedDeck; count: number };
   const preferences = toReadable(preferencesStore);
   let language = $state(i18n.language);
   let decks = $state<DeckItem[]>([]), folders = $state<DeckFolder[]>([]), metadata = $state<Record<string, DeckMeta>>({});
-  let active = $state<string | null>(null);
+  let active = $state<string | null>(null), origins = $state<Record<string, string>>({});
   let busy = $state(false), error = $state('');
   let groups = $derived.by(() => {
     const grouped = groupSavedDecks(decks.map(deck => deck.name), name => metadata[name] ?? null, folders);
@@ -28,7 +30,7 @@
   });
   function refresh() {
     active = localStorage.getItem(ACTIVE_DECK_KEY);
-    folders = listFolders(); metadata = loadDeckMetaMap();
+    folders = listFolders(); metadata = loadDeckMetaMap(); origins = loadDeckOrigins();
     decks = listSavedDeckNames().flatMap(name => {
       const deck = loadSavedDeck(name);
       return deck ? [{ name, deck, count: getDeckCardCount(name) }] : [];
@@ -84,6 +86,11 @@
   <ul class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{#each items as item (item.name)}
     <li class="rounded-card border border-hairline surface-card p-5">
       <h3 class="font-display text-xl">{item.name}</h3>
+      {#if origins[item.name]}
+        {@const source = FEED_REGISTRY.find(feed => feed.id === origins[item.name])}
+        <p class="text-xs text-amber-200">{source?.name ?? t('deckTile.feedBadge')} · Feed updates may replace this deck. Duplicate to keep your own copy.</p>
+        {#if source?.attribution}<p class="text-xs text-fg-muted">{t('feedManager.dataProvidedBy')} <a href={source.attribution.url} target="_blank" rel="noopener noreferrer" class="underline">{source.attribution.name}</a></p>{/if}
+      {/if}
       <p class="my-3 text-sm text-fg-muted">{t('home.dashboard.cards', { count: item.count })}{#if active === item.name} · {t('home.dashboard.activeDeck')}{/if}</p>
       <div class="flex flex-wrap gap-2">
         <a href={`/deck-builder?deck=${encodeURIComponent(item.name)}`} class="rounded border border-white/20 bg-slate-800 px-3 py-2 text-sm text-white">Edit</a>
@@ -108,7 +115,8 @@
   <h1 class="mt-2 font-display text-4xl font-semibold">{t('myDecksPage.title')}</h1>
   <p class="mt-3 text-sm text-fg-muted">{t('home.decks.description')}</p>
   <div class="mt-5 flex flex-wrap gap-3"><a href="/deck-builder?create=1" class="rounded border border-amber-400/40 bg-amber-700/40 px-4 py-2 font-semibold text-amber-100">Create deck</a><a href="/game" class="rounded border border-cyan-400/40 bg-cyan-900/50 px-4 py-2 font-semibold text-cyan-100">Game setup</a><button type="button" disabled={busy} onclick={create} class="rounded border border-white/30 px-4 py-2 disabled:opacity-40">{t('folder.newFolder')}</button></div>
-  <p role="status" class="mt-4 rounded border border-amber-700/50 bg-amber-950/50 p-3 text-sm text-amber-100">Partial view: feeds and some deck-builder features are not yet ported. Card search and legality require the original card catalog.</p>
+  <FeedManager {t} />
+  <p role="status" class="mt-4 rounded border border-amber-700/50 bg-amber-950/50 p-3 text-sm text-amber-100">Partial view: some feed and deck-builder features are not yet ported. Card search and legality require the original card catalog.</p>
   {#if error}<p role="alert" class="mt-3 text-red-300">{error}</p>{/if}
   {#if groups.starred.length}<section class="mt-6" aria-label={t('myDecks.sectionStarred')}><h2 class="text-2xl font-semibold">{t('myDecks.sectionStarred')}</h2>{@render deckList(groups.starred)}</section>{/if}
   {#each groups.folders as group (group.folder.id)}

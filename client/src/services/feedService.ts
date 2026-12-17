@@ -375,14 +375,20 @@ export async function subscribe(sourceOrUrl: string): Promise<Feed> {
     throw new Error(FEED_ERROR_KEYS.offline);
   }
 
+  const replacement = profileReplacementGeneration();
   const feed = await fetchFeed(url);
+  if (registrySource && feed.id !== registrySource.id) {
+    throw new Error(`Feed identity mismatch: expected "${registrySource.id}"`);
+  }
 
   const { cachePersistence } = await withSavedDeckLibrary((txn) => {
+    if (profileReplacementGeneration() !== replacement) throw new Error("Profile changed during feed subscription");
+    const subs = loadFeedSubscriptions();
+    const existing = subs.find((s) => s.sourceId === feed.id);
+    if (existing && existing.url !== url) throw new Error(`Feed ID "${feed.id}" is already subscribed from another URL`);
     const cachePersistence = setCachedFeed(feed.id, feed);
     syncFeedDecksToStorage(txn, feed);
 
-    const subs = loadFeedSubscriptions();
-    const existing = subs.find((s) => s.sourceId === feed.id);
     if (existing) {
       existing.lastRefreshedAt = Date.now();
       existing.lastVersion = feed.version;
@@ -406,7 +412,14 @@ export async function subscribe(sourceOrUrl: string): Promise<Feed> {
 }
 
 export async function unsubscribe(feedId: string): Promise<void> {
+  const replacement = profileReplacementGeneration();
+  const original = loadFeedSubscriptions().find((sub) => sub.sourceId === feedId);
   await withSavedDeckLibrary((txn) => {
+    if (profileReplacementGeneration() !== replacement) throw new Error("Profile changed during feed unsubscribe");
+    const current = loadFeedSubscriptions().find((sub) => sub.sourceId === feedId);
+    if (Boolean(original) !== Boolean(current) || (original && current && (current.url !== original.url || current.subscribedAt !== original.subscribedAt))) {
+      throw new Error("Feed subscription changed before unsubscribe");
+    }
     const origins = loadDeckOrigins();
 
     // Remove all decks belonging to this feed
@@ -451,17 +464,20 @@ export async function refreshFeed(feedId: string): Promise<Feed> {
     throw new Error(FEED_ERROR_KEYS.offline);
   }
 
+  const replacement = profileReplacementGeneration();
   try {
     const feed = await fetchFeed(sub.url);
+    if (feed.id !== feedId) throw new Error(`Feed identity mismatch: expected "${feedId}"`);
     const { cachePersistence } = await withSavedDeckLibrary((txn) => {
+      if (profileReplacementGeneration() !== replacement) throw new Error("Profile changed during feed refresh");
       // The fetch above ran unlocked, so a concurrent subscribe()/unsubscribe() may have
       // committed while it was in flight. Re-read the subscription list under the lock and
       // update only this feed's entry — writing back the pre-fetch `subs` snapshot loaded
       // above would silently discard that concurrent change.
       const currentSubs = loadFeedSubscriptions();
       const currentSub = currentSubs.find((s) => s.sourceId === feedId);
-      if (!currentSub) {
-        // Unsubscribed while the fetch was in flight — nothing left to refresh or publish.
+      if (!currentSub || currentSub.url !== sub.url || currentSub.subscribedAt !== sub.subscribedAt) {
+        // Unsubscribed or replaced while the fetch was in flight — do not publish.
         return { cachePersistence: Promise.resolve() };
       }
 
@@ -478,10 +494,10 @@ export async function refreshFeed(feedId: string): Promise<Feed> {
     await cachePersistence;
     return feed;
   } catch (err) {
-    if (!(err instanceof SavedDeckLibraryBusyError)) {
+    if (!(err instanceof SavedDeckLibraryBusyError) && profileReplacementGeneration() === replacement) {
       const currentSubs = loadFeedSubscriptions();
       const currentSub = currentSubs.find((s) => s.sourceId === feedId);
-      if (currentSub) {
+      if (currentSub && currentSub.url === sub.url && currentSub.subscribedAt === sub.subscribedAt) {
         currentSub.error = err instanceof Error ? err.message : String(err);
         saveFeedSubscriptions(currentSubs);
       }
