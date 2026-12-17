@@ -177,3 +177,8 @@ Queda contrastar sistemáticamente todos los brazos de `PayCost`, `EffectZoneCho
 ## Avance posterior a 0f605841: pago, descarte y movimientos
 
 La [matriz de trabajo independiente](cp1-select-cards-work.md) contrasta variantes de `PayCost`, ward/unless, cleanup, discard, reveal, pregame y ramas de `EffectZoneChoice`. `SelectCards` **sigue parcial**: el documento identifica expresamente custodios no establecidos y el trabajo que falta; no se ha obtenido evidencia ejecutada ni se han reabierto las pilas.
+
+
+### Actualización posterior a d50bdef: SelectCards
+
+La [matriz completa y conclusión de reemplazos](cp1-select-cards-work.md) sustituye las descripciones provisionales de `SelectCards` de las secciones históricas: **auditada estáticamente**, con dos recorridos condicionados sin custodia identificada del suffix intra-instrucción y sin confirmación por ejecución. Inventario actual: **87 estáticas, 3 parciales y 55 pendientes**; solo las tres variantes de pilas siguen parciales y congeladas. No se reabren `ChooseTarget` ni `SelectTargets`.
