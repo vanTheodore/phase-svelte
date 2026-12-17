@@ -1,343 +1,264 @@
 <script lang="ts">
   import { game } from "../lib/store/game.svelte";
+
+  /**
+   * Home dashboard — a structural port of
+   * `components/menu/home/HomeDashboard.tsx` + `pages/MenuPage.tsx` onto the
+   * embedded MenuShell layout, with Tailwind class strings lifted verbatim
+   * from the React source. i18n strings are the `en/menu.json` values.
+   */
+
+  type Tone = "arcane" | "jade" | "ember";
+
+  interface TileDef {
+    key: string;
+    tone: Tone;
+    icon: string;
+    title: string;
+    desc: string;
+    gated: boolean;
+  }
+
+  // ACTIONS from HomeDashboard.tsx (titles/descriptions = en/menu.json).
+  const ACTIONS: TileDef[] = [
+    {
+      key: "setup",
+      tone: "arcane",
+      icon: "play",
+      title: "Play vs AI",
+      desc: "Play a solo match against an AI opponent — choose format, deck, archetype, and difficulty.",
+      gated: false, // the Svelte port's playable entry: starts the demo table
+    },
+    {
+      key: "online",
+      tone: "jade",
+      icon: "online",
+      title: "Play Online",
+      desc: "Host a room, join by code, or reconnect to multiplayer.",
+      gated: true,
+    },
+    {
+      key: "draft",
+      tone: "ember",
+      icon: "draft",
+      title: "Draft",
+      desc: "Quick Draft against AI, cube draft, or host a pod draft.",
+      gated: false,
+    },
+  ];
+
+  const TONE: Record<Tone, { text: string; token: string; wash: string }> = {
+    arcane: {
+      text: "text-arcane-text",
+      token: "border-arcane/60 text-arcane-soft",
+      wash: "bg-[radial-gradient(100%_120%_at_100%_0%,rgba(56,189,248,0.14),transparent_62%)]",
+    },
+    jade: {
+      text: "text-jade-text",
+      token: "border-jade/60 text-jade-soft",
+      wash: "bg-[radial-gradient(100%_120%_at_100%_0%,rgba(52,211,153,0.14),transparent_62%)]",
+    },
+    ember: {
+      text: "text-ember-text",
+      token: "border-ember/60 text-ember-soft",
+      wash: "bg-[radial-gradient(100%_120%_at_100%_0%,rgba(245,158,11,0.16),transparent_62%)]",
+    },
+  };
+
+  const INFO_CARD = "rounded-card border border-hairline p-5 surface-card";
+  const SECTION_LABEL =
+    "text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-fg-meta";
+
+  const DISCLAIMER =
+    "phase.rs is a non-commercial fan project and is not affiliated with or endorsed by Wizards of the Coast. Magic: The Gathering is © Wizards of the Coast LLC. Card images are fetched from Scryfall at runtime; card data is sourced from MTGJSON. No copyrighted WotC assets are bundled with this project.";
+
+  function enter(tile: TileDef) {
+    if (tile.key === "setup") {
+      void game.start();
+    }
+    // online / draft destinations are not migrated yet — inert on click,
+    // visually identical to main (title carries the note).
+  }
+
+  interface CoverageRow {
+    label: string;
+    pct: number;
+  }
+
+  let coverage = $state<CoverageRow[]>([]);
+
+  // CoverageCard's fetch (`__COVERAGE_SUMMARY_URL__` → the R2 coverage
+  // summary the React build points at). Silent-empty on failure, as React.
+  $effect(() => {
+    const FORMAT_DISPLAY: [string, string][] = [
+      ["standard", "Standard"],
+      ["commander", "Commander"],
+      ["modern", "Modern"],
+      ["premodern", "Premodern"],
+      ["pioneer", "Pioneer"],
+      ["legacy", "Legacy"],
+      ["vintage", "Vintage"],
+      ["pauper", "Pauper"],
+      ["historic", "Historic"],
+    ];
+    fetch("https://data.phase-rs.dev/coverage-summary.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { coverage_by_format?: Record<string, { total_cards: number; coverage_pct: number }> } | null) => {
+        const by = data?.coverage_by_format;
+        if (!by) return;
+        coverage = FORMAT_DISPLAY.flatMap(([k, label]) => {
+          const s = by[k];
+          return s && s.total_cards > 0 ? [{ label, pct: s.coverage_pct }] : [];
+        });
+      })
+      .catch(() => {});
+  });
+
+  const coverageColor = (p: number) =>
+    p > 70 ? "text-jade" : p > 40 ? "text-ember-soft" : "text-rose";
 </script>
 
-<div class="menu-scene">
-  <!-- The shell's haze + sigils, straight from the React menu scene. -->
-  <div class="sigil sigil-left"></div>
-  <div class="sigil sigil-right"></div>
-  <div class="haze"></div>
-
-  <div class="preview-badge">Svelte port · preview</div>
-
-  <main class="dashboard">
-    <!-- Masthead wordmark -->
-    <img class="wordmark" src="/wordmark.webp" alt="phase.rs" draggable="false" />
-
-    <!-- Resume / primary action card (ember tone, logo watermark) -->
-    <section class="resume-card">
-      <div class="resume-glow"></div>
-      <img class="watermark" src="/logo_only.webp" alt="" aria-hidden="true" draggable="false" />
-      <div class="resume-body">
-        <div class="section-label">Play</div>
-        <div class="resume-title font-display">vs AI · Standard</div>
-        <div class="resume-meta">
-          <span class="chip">Demo engine</span>
-          <span>Full turn · combat · stack loop</span>
-        </div>
-        <button class="cta" disabled={game.busy} onclick={() => game.start()}>
-          {game.busy ? "Starting…" : "Start game"}
-        </button>
+<!-- MenuShell (embedded): centered container, left-aligned stacked layout. -->
+<div
+  class="relative z-10 mx-auto flex w-full flex-col justify-start max-w-[1180px] px-6 py-9 lg:px-9"
+>
+  <div class="flex flex-col items-start gap-8">
+    <!-- Masthead header (HomeDashboard's `header` node). -->
+    <section class="flex w-full flex-col items-start">
+      <div class="flex w-full flex-col items-start">
+        <img
+          src="/wordmark.webp"
+          alt="phase.rs"
+          class="h-10 w-auto drop-shadow-[0_0_16px_rgba(251,146,60,0.25)]"
+          draggable="false"
+        />
+        <p class="mt-3 max-w-xl text-[1.02rem] leading-relaxed text-fg-muted">
+          An open-source Magic: The Gathering rules engine and game client
+        </p>
       </div>
     </section>
 
-    <!-- Gated tiles -->
-    <div class="tiles">
-      <button class="tile arcane" disabled title="Port not yet migrated">
-        <div class="tile-icon">⚔</div>
-        <div class="tile-title font-display">Play vs AI</div>
-        <div class="tile-desc">Engine parity with the React client — coming when the WASM engine lands</div>
-      </button>
-      <button class="tile jade" disabled title="Port not yet migrated">
-        <div class="tile-icon">🌐</div>
-        <div class="tile-title font-display">Online</div>
-        <div class="tile-desc">Multiplayer lobbies · p2p · server matches</div>
-      </button>
-      <button class="tile ember" disabled title="Port not yet migrated">
-        <div class="tile-icon">🎴</div>
-        <div class="tile-title font-display">Draft</div>
-        <div class="tile-desc">Sealed & booster draft pods</div>
-      </button>
-      <button class="tile stone" disabled title="Port not yet migrated">
-        <div class="tile-icon">🔨</div>
-        <div class="tile-title font-display">Deck builder</div>
-        <div class="tile-desc">Collection, legality gates, printings</div>
-      </button>
-    </div>
+    <section class="w-full">
+      <div class="flex w-full flex-col gap-4">
+        <!-- ResumeHero renders nothing on a fresh install (exact React
+             behavior: no saved match → no hero). -->
 
-    <!-- Alpha note in the React client's ember tones -->
-    <div class="alpha">
-      <span class="alpha-label">Svelte port</span>
-      Foundation is in: engine adapter, runes store, table UI. WASM wiring and
-      the remaining pages follow.
-    </div>
+        <!-- Three primary action tiles. -->
+        <div class="grid grid-cols-1 gap-4 min-[680px]:grid-cols-3">
+          {#each ACTIONS as action (action.key)}
+            {@const t = TONE[action.tone]}
+            <button
+              type="button"
+              disabled={action.gated}
+              onclick={() => enter(action)}
+              title={action.gated ? "Route not yet migrated in the Svelte port" : undefined}
+              class={`group relative isolate flex min-h-[178px] overflow-hidden rounded-[12px] border text-left shadow-[0_12px_30px_rgba(0,0,0,0.22)] transition-all duration-200 surface-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060a16] ${
+                action.gated
+                  ? "cursor-not-allowed opacity-50"
+                  : "cursor-pointer border-white/10 hover:-translate-y-0.5 hover:border-hairline-hover hover:shadow-[0_18px_38px_rgba(0,0,0,0.32)]"
+              }`}
+            >
+              <span aria-hidden="true" class="pointer-events-none absolute inset-0 {t.wash}"></span>
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute -right-4 -top-5 h-32 w-32 opacity-[0.10] transition-all duration-300 group-hover:-right-1 group-hover:opacity-[0.16]"
+              >
+                <img
+                  src={`/icons/sections/${action.icon}.png`}
+                  alt=""
+                  aria-hidden="true"
+                  draggable="false"
+                  class="h-32 w-32"
+                />
+              </div>
+              <div class="relative z-10 flex w-full flex-col items-start px-5 py-5">
+                <span
+                  class={`flex h-10 w-10 items-center justify-center rounded-[9px] border bg-black/28 shadow-[inset_0_1px_rgba(255,255,255,0.07)] ${t.token}`}
+                >
+                  <img
+                    src={`/icons/sections/${action.icon}.png`}
+                    alt=""
+                    aria-hidden="true"
+                    draggable="false"
+                    class="h-5 w-5"
+                  />
+                </span>
+                <div class="mt-auto max-w-[15.5rem] pt-5">
+                  <h2 class="font-display text-[1.35rem] font-semibold leading-none tracking-[-0.025em] text-fg">
+                    {action.title}
+                  </h2>
+                  <p class="mt-2 text-[0.84rem] leading-snug text-fg-card-body">{action.desc}</p>
+                  <span
+                    class={`mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] ${t.text}`}
+                  >
+                    Enter
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-current transition-transform duration-150 group-hover:translate-x-0.5"
+                      ><path d="m13.2 5.4 1.4-1.4 8 8-8 8-1.4-1.4 5.6-5.6H2v-2h16.8l-5.6-5.6Z" /></svg
+                    >
+                  </span>
+                </div>
+              </div>
+            </button>
+          {/each}
+        </div>
 
-    <p class="disclaimer">
-      Built on the Phase codebase — the React client in <code>client/</code> stays
-      untouched while this port reaches parity.
-    </p>
+        <!-- Info row: ActiveDeckCard (fresh = empty variant) + CoverageCard. -->
+        <div class="grid grid-cols-1 gap-4 min-[760px]:grid-cols-2">
+          <button
+            type="button"
+            class="{INFO_CARD} flex cursor-pointer flex-col items-start text-left transition-colors hover:border-hairline-hover"
+          >
+            <div class={SECTION_LABEL}>Active Deck</div>
+            <p class="mt-2 text-sm text-fg-muted">Pick a deck to get started</p>
+          </button>
 
-    <p class="signoff">made with ❤️ by matt evans :: 2026</p>
-  </main>
+          {#if coverage.length > 0}
+            <button type="button" class="{INFO_CARD} cursor-pointer text-left transition-colors hover:border-hairline-hover">
+              <div class="{SECTION_LABEL} mb-3 flex items-center gap-2">
+                <img src="/icons/sections/coverage.png" alt="" aria-hidden="true" class="h-3.5 w-3.5 opacity-70" />
+                Card Coverage Dashboard
+              </div>
+              <div class="grid grid-cols-2 gap-x-5 gap-y-1.5">
+                {#each coverage as row (row.label)}
+                  <div class="flex items-center justify-between text-[12.5px] text-fg-muted">
+                    <span class="text-[11px] font-semibold uppercase tracking-wide text-fg-meta">{row.label}</span>
+                    <span class="font-mono tabular-nums {coverageColor(row.pct)}">{row.pct.toFixed(0)}%</span>
+                  </div>
+                {/each}
+              </div>
+            </button>
+          {/if}
+        </div>
+      </div>
+    </section>
+  </div>
 </div>
 
-<style>
-  .menu-scene {
-    position: relative;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: var(--bg-app);
-  }
+<!-- MenuPage footer block (load-state, alpha note, disclaimer, sign-off). -->
+<div class="mx-auto flex w-full max-w-[1180px] flex-col items-center gap-4 px-7 pb-12">
+  <button
+    type="button"
+    title="No saved states in the Svelte port yet"
+    class="flex items-center gap-2 rounded-[8px] border border-hairline-strong bg-slate-950/72 px-4 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-hairline-hover hover:bg-slate-900 hover:text-white"
+  >
+    <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 fill-current">
+      <path
+        d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"
+      />
+    </svg>
+    Load Game State
+  </button>
 
-  .haze {
-    position: absolute;
-    inset: auto 0 0;
-    height: 42vh;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      transparent 0%,
-      rgba(5, 8, 18, 0.4) 55%,
-      rgba(3, 5, 12, 0.82) 100%
-    );
-  }
+  <div
+    class="max-w-md rounded-[10px] border border-ember/20 bg-amber-950/20 px-4 py-2.5 text-center text-sm text-ember-text/70"
+  >
+    <span class="font-semibold text-ember-soft/90">Early Alpha</span> — expect broken cards and
+    missing features.
+  </div>
 
-  .sigil {
-    position: absolute;
-    top: 12%;
-    width: 32rem;
-    height: 32rem;
-    border-radius: 9999px;
-    pointer-events: none;
-    opacity: 0.18;
-    background:
-      radial-gradient(circle, transparent 58%, rgba(255, 255, 255, 0.08) 59%, transparent 61%),
-      radial-gradient(circle, transparent 70%, rgba(255, 255, 255, 0.05) 71%, transparent 73%);
-  }
+  <p class="max-w-2xl text-balance text-center text-[0.68rem] leading-5 text-slate-500/70">
+    {DISCLAIMER}
+  </p>
 
-  .sigil-left {
-    left: -12rem;
-    transform: rotate(18deg);
-  }
-
-  .sigil-right {
-    right: -12rem;
-    transform: rotate(-18deg);
-  }
-
-  .preview-badge {
-    position: absolute;
-    top: 14px;
-    right: 16px;
-    z-index: 5;
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--color-arcane-text);
-    background: rgba(14, 116, 144, 0.25);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 9999px;
-    padding: 5px 12px;
-    backdrop-filter: blur(6px);
-  }
-
-  .dashboard {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 1060px;
-    margin: 0 auto;
-    padding: 46px 28px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .wordmark {
-    width: min(340px, 70%);
-    height: auto;
-    align-self: center;
-    filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.55));
-    margin-bottom: 4px;
-  }
-
-  /* Primary action card */
-  .resume-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-    border: 1px solid rgba(245, 158, 11, 0.25);
-    background: var(--surface-card);
-    padding: 22px 24px;
-    box-shadow: var(--shadow-panel);
-    transition:
-      transform 0.15s ease,
-      border-color 0.15s ease;
-  }
-
-  .resume-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(245, 158, 11, 0.45);
-  }
-
-  .resume-glow {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(
-      130% 120% at 92% 0%,
-      rgba(180, 83, 30, 0.28),
-      transparent 46%
-    );
-  }
-
-  .watermark {
-    position: absolute;
-    right: -40px;
-    top: 50%;
-    width: 176px;
-    transform: translateY(-50%) rotate(-6deg);
-    opacity: 0.06;
-    filter: grayscale(1);
-    pointer-events: none;
-  }
-
-  .resume-body {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    align-items: flex-start;
-  }
-
-  .resume-title {
-    font-size: clamp(1.35rem, 2.4vw, 1.7rem);
-    color: var(--color-fg);
-  }
-
-  .resume-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    font-size: 12px;
-    color: var(--color-fg-muted);
-  }
-
-  .chip {
-    border-radius: var(--radius-badge);
-    border: 1px solid rgba(252, 211, 77, 0.2);
-    background: rgba(245, 158, 11, 0.12);
-    color: var(--color-ember-soft);
-    padding: 2px 8px;
-    font-weight: 500;
-    font-size: 11px;
-  }
-
-  .cta {
-    margin-top: 6px;
-    border-radius: 9999px;
-    border-color: rgba(252, 211, 77, 0.3);
-    background: rgba(245, 158, 11, 0.12);
-    color: var(--color-ember-text);
-    font-weight: 500;
-    padding: 10px 26px;
-    font-size: 15px;
-  }
-
-  .cta:hover:not(:disabled) {
-    border-color: rgba(252, 211, 77, 0.55);
-    background: rgba(245, 158, 11, 0.2);
-  }
-
-  /* Gated tiles */
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
-  }
-
-  .tile {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    text-align: left;
-    padding: 18px;
-    border-radius: var(--radius-card);
-    border: 1px solid var(--color-hairline);
-    background: var(--surface-card);
-    opacity: 0.72;
-    cursor: not-allowed;
-    min-height: 138px;
-  }
-
-  .tile:hover:not(:disabled) {
-    transform: translateY(-3px);
-  }
-
-  .tile:disabled {
-    opacity: 0.62;
-  }
-
-  .tile-icon {
-    font-size: 20px;
-    margin-bottom: 4px;
-  }
-
-  .tile.arcane .tile-title {
-    color: var(--color-arcane-text);
-  }
-
-  .tile.jade .tile-title {
-    color: var(--color-jade-text);
-  }
-
-  .tile.ember .tile-title {
-    color: var(--color-ember-text);
-  }
-
-  .tile.stone .tile-title {
-    color: var(--color-stone);
-  }
-
-  .tile-title {
-    font-size: 1.12rem;
-  }
-
-  .tile-desc {
-    font-size: 12px;
-    color: var(--color-fg-muted);
-    line-height: 1.5;
-  }
-
-  /* Alpha note — the React client's ember banner */
-  .alpha {
-    max-width: 640px;
-    align-self: center;
-    border-radius: var(--radius-card);
-    border: 1px solid rgba(245, 158, 11, 0.2);
-    background: rgba(69, 26, 3, 0.2);
-    color: rgba(253, 230, 138, 0.7);
-    padding: 11px 17px;
-    text-align: center;
-    font-size: 14px;
-  }
-
-  .alpha-label {
-    font-weight: 600;
-    color: rgba(252, 211, 77, 0.9);
-    margin-right: 6px;
-  }
-
-  .disclaimer {
-    max-width: 680px;
-    align-self: center;
-    text-align: center;
-    font-size: 0.68rem;
-    line-height: 1.55;
-    color: rgba(100, 116, 139, 0.7);
-    margin: 0;
-  }
-
-  .signoff {
-    text-align: center;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    color: #475569;
-    margin: 0;
-  }
-</style>
+  <p class="text-[11px] tracking-wide text-slate-600">made with ❤️ by matt evans :: 2026</p>
+</div>

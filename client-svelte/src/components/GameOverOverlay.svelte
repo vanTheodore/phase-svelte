@@ -73,4 +73,36 @@
     gap: 10px;
     justify-content: center;
   }
+
+  .buttons button {
+    min-height: 40px;
+    padding: 8px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--color-hairline);
+    color: var(--color-fg);
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .buttons button:hover {
+    border-color: var(--color-hairline-hover);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .buttons button.primary {
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.22), rgba(245, 158, 11, 0.12));
+    border-color: rgba(245, 158, 11, 0.5);
+    color: var(--color-ember-text);
+    font-weight: 600;
+  }
+
+  .buttons button.primary:hover {
+    border-color: var(--color-ember);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.3), rgba(245, 158, 11, 0.18));
+  }
 </style>

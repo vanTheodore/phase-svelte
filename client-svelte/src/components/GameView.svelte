@@ -7,11 +7,25 @@
   import LogPanel from "./LogPanel.svelte";
   import DecisionPanel from "./DecisionPanel.svelte";
   import GameOverOverlay from "./GameOverOverlay.svelte";
+  import ZoneRail from "./ZoneRail.svelte";
   import type { GameObject } from "../lib/engine/types";
+
+  /**
+   * The table — layout grammar ported from GameBoard.tsx / OpponentSeatPane.tsx
+   * / PlayerArea.tsx: opponent seat pane on top (seat header, hand peek, zone
+   * rail top-right, lane tint in the seat color), stack rail on the right,
+   * your rows below, bottom bar with the zone cluster left, life HUD + hand
+   * center, corner action panel right.
+   */
 
   const snapshot = $derived(game.snapshot);
   const state = $derived(snapshot?.state ?? null);
   const legal = $derived(snapshot?.legalResult ?? null);
+
+  // useSeatColor's palette (hooks/useSeatColor.ts): seat order index.
+  const SEAT_COLORS = ["#22D3EE", "#F43F5E", "#A78BFA", "#F59E0B", "#34D399", "#60A5FA"];
+  const myColor = SEAT_COLORS[0];
+  const oppColor = SEAT_COLORS[1];
 
   const playableIds = $derived.by(() => {
     const set = new Set<number>();
@@ -28,15 +42,13 @@
     state !== null &&
       (state.waiting_for.type === "Priority" ||
         state.waiting_for.type === "DeclareAttackers" ||
-        state.waiting_for.type === "DeclareBlockers") &&
-      legal !== null &&
-      legal.actions.length > 0,
+        state.waiting_for.type === "DeclareBlockers" ||
+        (state.waiting_for.type === "MulliganDecision" && (legal?.actions.length ?? 0) > 0)) &&
+      (legal?.actions.length ?? 0) > 0,
   );
+  const myTurn = $derived(state !== null && state.active_player === 0);
   const oppWindow = $derived(
-    state !== null &&
-      state.waiting_for.type !== "GameOver" &&
-      !humanPriority &&
-      !(state.waiting_for.type === "MulliganDecision" && (legal?.actions.length ?? 0) > 0),
+    state !== null && state.waiting_for.type !== "GameOver" && !humanPriority,
   );
 
   function actionFor(obj: GameObject) {
@@ -57,8 +69,12 @@
 
 {#if state && snapshot}
   <div class="table" class:log-open={game.logOpen}>
-    <!-- Priority wash: jade glow rises for you, rose for the opponent. -->
-    <div class="state-light" class:lit={humanPriority || oppWindow} data-tone={humanPriority ? "emerald" : "rose"}></div>
+    <!-- Priority wash (state-light): emerald rises for you, rose for them. -->
+    <div
+      class="state-light"
+      class:lit={humanPriority || oppWindow}
+      data-tone={humanPriority ? "emerald" : "rose"}
+    ></div>
     <div class="vignette"></div>
 
     <!-- Turn / phase chip -->
@@ -70,9 +86,26 @@
       <span class="status" class:mine={humanPriority}>{status}</span>
     </header>
 
-    <!-- Opponent seat: top-left pill + top-center card-back fan + piles right -->
-    <div class="opp-band">
-      <div class="seat opp-seat" class:active={state.active_player === 1} class:has-prio={state.priority_player === 1 && state.waiting_for.type !== "GameOver"}>
+    <!-- ══ Opponent seat pane (OpponentSeatPane.tsx grammar) ══ -->
+    <section
+      class="opp-pane"
+      class:turn-active={oppWindow}
+      style:--seat={oppColor}
+      style:border-color={oppWindow ? "rgba(253,164,175,0.7)" : `${oppColor}55`}
+      style:background={oppWindow ? "rgba(69,10,25,0.3)" : "rgba(2,6,23,0.42)"}
+      style:box-shadow={oppWindow
+        ? `inset 0 0 34px 6px ${oppColor}40, inset 0 -18px 28px rgba(0,0,0,0.35)`
+        : `inset 0 0 0 1px ${oppColor}22, inset 0 -18px 28px rgba(0,0,0,0.35), 0 0 18px ${oppColor}12`}
+    >
+      <!-- Lane tint + accent strip -->
+      <div
+        class="lane-tint"
+        style:background="linear-gradient(180deg, {oppColor}24 0%, {oppColor}0f 38%, transparent 100%)"
+      ></div>
+      <div class="lane-accent" style:background-color={oppColor}></div>
+
+      <!-- Seat header (OpponentSeatHeader): name + life -->
+      <div class="seat-header">
         <span class="seat-name">Opponent</span>
         <span class="life">{state.players[1]?.life ?? "—"}</span>
         {#if (state.players[1]?.poison_counters ?? 0) > 0}
@@ -80,43 +113,62 @@
         {/if}
       </div>
 
+      <!-- Waiting reason chip (top-left under header) -->
+      {#if oppWindow}
+        <div class="waiting-chip">
+          <span class="dot"></span>
+          <span class="truncate">{game.aiPending ? "Thinking…" : status}</span>
+        </div>
+      {/if}
+
+      <!-- Hand peek, dead-center under the header -->
       <div class="opp-fan" aria-label="Opponent hand">
         {#each state.players[1]?.hand ?? [] as id (id)}
           <div class="fan-back"></div>
         {/each}
       </div>
 
-      <div class="opp-piles">
-        <span class="pile" title="Library">📚 {state.players[1]?.library.length ?? 0}</span>
-        <span class="pile" title="Graveyard">🗑 {state.players[1]?.graveyard.length ?? 0}</span>
+      <!-- Zone rail top-right (Exile / Library / Graveyard minis) -->
+      <div class="opp-rail">
+        <ZoneRail {state} player={1} size="mini" />
       </div>
-    </div>
 
-    <!-- Opponent permanents -->
-    <div class="opp-board">
-      <BattlefieldView {state} side="theirs" {actionFor} {oncard} />
-    </div>
+      <!-- Opponent battlefield -->
+      <div class="opp-board">
+        <BattlefieldView {state} side="theirs" {actionFor} {oncard} />
+      </div>
+    </section>
 
     <!-- Stack rail (right) -->
     <aside class="stack-rail">
       <StackZone {state} />
     </aside>
 
-    <!-- Your permanents -->
+    <!-- Your battlefield -->
     <div class="my-board">
       <BattlefieldView {state} side="mine" {actionFor} {oncard} />
     </div>
 
-    <!-- Bottom: piles · life+hand · corner actions -->
+    <!-- ══ Bottom bar: zone cluster · life HUD + hand · corner actions ══ -->
     <footer class="bottom-bar">
-      <div class="piles">
-        <span class="pile" title="Exile">⌀ {state.exile.length}</span>
-        <span class="pile" title="Library">📚 {state.players[0]?.library.length ?? 0}</span>
-        <span class="pile" title="Graveyard">🗑 {state.players[0]?.graveyard.length ?? 0}</span>
+      <div class="my-rail">
+        <ZoneRail {state} player={0} size="lg" />
       </div>
 
       <div class="center">
-        <div class="life-pill" class:active={state.active_player === 0} class:has-prio={humanPriority}>
+        <!-- Life HUD (PlayerArea's HUD overlay): label + big total, seat tint -->
+        <div
+          class="life-hud"
+          class:turn-active={myTurn}
+          style:--seat={myColor}
+          style:border-color={myTurn ? "rgba(110,231,183,0.7)" : `${myColor}55`}
+          style:background={myTurn ? "rgba(5,46,32,0.55)" : "rgba(11,16,32,0.92)"}
+        >
+          <span class="hud-icons" aria-hidden="true">
+            <span class="hud-icon">⏸</span>
+            <span class="hud-icon">⚙</span>
+            <span class="hud-icon">🔊</span>
+          </span>
           <span class="seat-name">Player 1</span>
           <span class="life">{state.players[0]?.life ?? "—"}</span>
           {#if (state.players[0]?.poison_counters ?? 0) > 0}
@@ -127,6 +179,11 @@
       </div>
 
       <div class="corner">
+        <!-- Full-control affordance from the action dock -->
+        <div class="full-control" title="Full control mode (not yet migrated)">
+          <span class="fc-dot"></span>
+          Full control off
+        </div>
         <DecisionPanel {snapshot} />
       </div>
     </footer>
@@ -176,8 +233,7 @@
     z-index: 1;
   }
 
-  /* State wash — the React client's `.state-light`: a coloured radial that
-     rises from your edge when you have a decision. */
+  /* ── State wash ──────────────────────────────────────────────────── */
   .state-light {
     position: absolute;
     left: -10%;
@@ -233,12 +289,15 @@
     gap: 8px;
     align-items: center;
     background: rgba(11, 16, 32, 0.85);
-    border: 1px solid var(--color-hairline);
+    border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.1));
     border-radius: 9999px;
     padding: 5px 16px;
     backdrop-filter: blur(6px);
-    box-shadow: var(--shadow-panel);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26);
     white-space: nowrap;
+    max-width: min(60vw, 560px);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .turn {
@@ -247,7 +306,7 @@
   }
 
   .phase {
-    color: var(--color-ember-soft);
+    color: var(--color-ember-soft, #fcd34d);
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -255,70 +314,80 @@
   }
 
   .sep {
-    color: var(--color-fg-faint);
+    color: var(--color-fg-faint, #475569);
   }
 
   .status {
-    color: var(--color-fg-muted);
+    color: var(--color-fg-muted, #94a3b8);
     font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .status.mine {
-    color: var(--color-jade-text);
+    color: var(--color-jade-text, #a7f3d0);
     font-weight: 600;
   }
 
-  /* ── Opponent band ───────────────────────────────────────────────── */
-  .opp-band {
+  /* ── Opponent seat pane ──────────────────────────────────────────── */
+  .opp-pane {
     position: relative;
     z-index: 5;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: start;
-    padding: 10px 12px 0;
-    gap: 12px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    border-width: 1px 1px 0;
+    border-style: solid;
+    border-radius: 0;
+    padding: 26px 8px 6px;
+    min-height: 148px;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
 
-  .seat {
+  .lane-tint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.65;
+  }
+
+  .lane-accent {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .seat-header {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    z-index: 40;
     display: inline-flex;
     align-items: center;
     gap: 10px;
     background: rgba(11, 16, 32, 0.88);
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--radius-row);
-    padding: 6px 14px;
-    box-shadow: var(--shadow-panel);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 3px 12px;
     backdrop-filter: blur(6px);
-  }
-
-  .seat.active {
-    border-color: rgba(245, 158, 11, 0.5);
-  }
-
-  .seat.has-prio {
-    border-color: rgba(52, 211, 153, 0.65);
-    box-shadow:
-      0 0 0 1px rgba(52, 211, 153, 0.35),
-      var(--shadow-panel);
-  }
-
-  .opp-seat.has-prio {
-    border-color: rgba(251, 113, 133, 0.65);
-    box-shadow:
-      0 0 0 1px rgba(251, 113, 133, 0.35),
-      var(--shadow-panel);
   }
 
   .seat-name {
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: var(--color-fg-muted);
+    color: var(--color-fg-muted, #94a3b8);
     font-weight: 600;
   }
 
   .life {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 700;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -330,16 +399,60 @@
     font-weight: 600;
   }
 
+  .waiting-chip {
+    position: absolute;
+    top: 34px;
+    left: 8px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 180px;
+    background: rgba(251, 191, 36, 0.16);
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fef3c7;
+    box-shadow: 0 0 0 1px rgba(252, 211, 77, 0.3);
+  }
+
+  .waiting-chip .dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: #fcd34d;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  .waiting-chip .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
   .opp-fan {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
     display: flex;
     justify-content: center;
-    padding-top: 2px;
-    min-height: 54px;
+    pointer-events: none;
+    min-height: 44px;
   }
 
   .fan-back {
-    width: 40px;
-    height: 56px;
+    width: 34px;
+    height: 48px;
     border-radius: 4px;
     border: 1px solid rgba(0, 0, 0, 0.7);
     background:
@@ -350,54 +463,42 @@
   }
 
   .fan-back + .fan-back {
-    margin-left: -18px;
+    margin-left: -16px;
   }
 
-  .opp-piles,
-  .piles {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-  }
-
-  .piles {
-    justify-content: flex-start;
-    align-self: flex-end;
-    padding-bottom: 10px;
-  }
-
-  .pile {
-    background: rgba(11, 16, 32, 0.85);
-    border: 1px solid var(--color-hairline);
-    border-radius: 8px;
-    padding: 4px 9px;
-    font-size: 12px;
-    color: var(--color-fg-muted);
-    backdrop-filter: blur(6px);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  /* ── Board zones ─────────────────────────────────────────────────── */
-  .opp-board,
-  .my-board {
-    position: relative;
-    z-index: 4;
-    padding: 6px 12px;
+  .opp-rail {
+    position: absolute;
+    top: 30px;
+    right: 8px;
+    z-index: 40;
   }
 
   .opp-board {
-    margin-top: 4px;
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 18px;
   }
 
+  /* ── Your board ──────────────────────────────────────────────────── */
   .my-board {
-    margin-top: auto;
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 6px 12px 0;
+    min-height: 0;
   }
 
   .stack-rail {
     position: absolute;
     right: 10px;
-    top: 22%;
+    top: 30%;
     width: 216px;
     z-index: 8;
   }
@@ -407,51 +508,111 @@
     position: relative;
     z-index: 6;
     display: grid;
-    grid-template-columns: minmax(150px, 1fr) auto minmax(240px, 1fr);
+    grid-template-columns: minmax(160px, 1fr) auto minmax(260px, 1fr);
     align-items: end;
     gap: 12px;
     padding: 0 12px 8px;
+  }
+
+  .my-rail {
+    justify-self: start;
+    align-self: end;
+    padding-bottom: 6px;
   }
 
   .center {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
   }
 
-  .life-pill {
+  /* Life HUD — label + total over a seat-tinted glass pill. */
+  .life-hud {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    background: rgba(11, 16, 32, 0.92);
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--radius-row);
-    padding: 6px 20px;
-    box-shadow: var(--shadow-panel);
-    backdrop-filter: blur(6px);
-  }
-
-  .life-pill.active {
-    border-color: rgba(245, 158, 11, 0.5);
-  }
-
-  .life-pill.has-prio {
-    border-color: rgba(52, 211, 153, 0.7);
+    border: 1px solid;
+    border-radius: 12px;
+    padding: 14px 22px 6px;
     box-shadow:
-      0 0 0 1px rgba(52, 211, 153, 0.4),
-      var(--shadow-panel);
+      inset 0 -14px 24px rgba(0, 0, 0, 0.35),
+      0 12px 32px rgba(0, 0, 0, 0.26);
+    backdrop-filter: blur(6px);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
 
-  .life-pill .life {
+  .life-hud.turn-active {
+    box-shadow:
+      inset 0 0 30px 5px rgba(52, 211, 153, 0.28),
+      inset 0 -14px 24px rgba(0, 0, 0, 0.35),
+      0 12px 32px rgba(0, 0, 0, 0.26);
+  }
+
+  .hud-icons {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+  }
+
+  .hud-icon {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+    background: rgba(11, 16, 32, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .life-hud .life {
     font-size: 34px;
   }
 
   .corner {
     justify-self: end;
-    max-width: 300px;
     width: 100%;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .full-control {
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-fg-muted, #94a3b8);
+    background: rgba(11, 16, 32, 0.88);
+    border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.1));
+    border-radius: 9999px;
+    padding: 4px 12px;
+    backdrop-filter: blur(6px);
+    cursor: default;
+  }
+
+  .fc-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #64748b;
+    box-shadow: 0 0 6px rgba(100, 116, 139, 0.8);
   }
 
   /* ── Log dock ────────────────────────────────────────────────────── */
@@ -467,8 +628,6 @@
   }
 
   .log-dock.open {
-    right: 10px;
-    top: 52px;
     bottom: 12px;
     width: 300px;
   }
@@ -480,7 +639,10 @@
     padding: 4px 12px;
     border-radius: 9999px;
     background: rgba(11, 16, 32, 0.85);
+    border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.1));
+    color: var(--color-fg-muted, #94a3b8);
     backdrop-filter: blur(6px);
+    cursor: pointer;
   }
 
   .log-body {
@@ -493,7 +655,6 @@
     flex: 1;
   }
 
-  /* Stack rail dims behind the open log */
   .table.log-open .stack-rail {
     opacity: 0.35;
     transition: opacity 0.2s ease;
@@ -503,7 +664,7 @@
     min-height: 100dvh;
     display: grid;
     place-items: center;
-    color: var(--color-fg-muted);
+    color: var(--color-fg-muted, #94a3b8);
     background: var(--bg-app);
   }
 

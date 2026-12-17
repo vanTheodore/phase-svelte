@@ -18,6 +18,10 @@
   const rows = $derived(battlefieldFor(state, 0));
   const group = $derived(side === "theirs" ? rows.theirs : rows.mine);
 
+  // Seating order: the opponent's lands sit at their back edge (top, above
+  // their creatures); yours sit at yours (bottom, below your creatures).
+  const landFirst = $derived(side === "theirs");
+
   function click(obj: GameObject) {
     const action = actionFor(obj);
     if (action) oncard(action, obj);
@@ -25,19 +29,35 @@
 </script>
 
 <div class="zone {side}">
-  <div class="row creatures">
-    {#each group.creatures as obj (obj.id)}
-      <Card {obj} {state} size="field" onplay={() => click(obj)} />
-    {/each}
-    {#each group.other as obj (obj.id)}
-      <Card {obj} {state} size="field" />
-    {/each}
-  </div>
-  <div class="row lands">
-    {#each group.lands as obj (obj.id)}
-      <Card {obj} {state} size="field" onplay={() => click(obj)} />
-    {/each}
-  </div>
+  {#if landFirst}
+    <div class="row lands">
+      {#each group.lands as obj (obj.id)}
+        <Card {obj} {state} size="field" onplay={() => click(obj)} />
+      {/each}
+    </div>
+    <div class="row creatures">
+      {#each group.creatures as obj (obj.id)}
+        <Card {obj} {state} size="field" onplay={() => click(obj)} />
+      {/each}
+      {#each group.other as obj (obj.id)}
+        <Card {obj} {state} size="field" />
+      {/each}
+    </div>
+  {:else}
+    <div class="row creatures">
+      {#each group.creatures as obj (obj.id)}
+        <Card {obj} {state} size="field" onplay={() => click(obj)} />
+      {/each}
+      {#each group.other as obj (obj.id)}
+        <Card {obj} {state} size="field" />
+      {/each}
+    </div>
+    <div class="row lands">
+      {#each group.lands as obj (obj.id)}
+        <Card {obj} {state} size="field" onplay={() => click(obj)} />
+      {/each}
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -47,10 +67,6 @@
     gap: 6px;
     align-items: center;
     min-height: 40px;
-  }
-
-  .zone.theirs {
-    align-items: center;
   }
 
   .row {

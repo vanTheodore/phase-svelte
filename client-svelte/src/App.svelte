@@ -1,11 +1,45 @@
 <script lang="ts">
   import { game } from "./lib/store/game.svelte";
+  import SceneParticles from "./components/shell/SceneParticles.svelte";
+  import Rail from "./components/shell/Rail.svelte";
+  import SocialBar from "./components/shell/SocialBar.svelte";
+  import ChromeControls from "./components/shell/ChromeControls.svelte";
   import MenuView from "./components/MenuView.svelte";
   import GameView from "./components/GameView.svelte";
 </script>
 
+<!--
+  AppShell port (components/chrome/AppShell.tsx): the scene is the relative
+  root, rendered once; Rail (≥820px) + sticky social top row + content column;
+  ChromeControls float above. The full-screen table (/game/:id in React) lives
+  outside the shell, so it swaps in wholesale while a match runs.
+-->
 {#if game.started}
   <GameView />
 {:else}
-  <MenuView />
+  <div class="menu-scene relative flex flex-col overflow-x-clip min-h-screen">
+    <SceneParticles />
+    <div class="menu-scene__vignette"></div>
+    <div class="menu-scene__sigil menu-scene__sigil--left"></div>
+    <div class="menu-scene__sigil menu-scene__sigil--right"></div>
+    <div class="menu-scene__haze"></div>
+
+    <div class="relative z-10 flex min-h-screen">
+      <Rail />
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+        <!-- Sticky top chrome row (social strip + ChromeControls clearance). -->
+        <div
+          class="pointer-events-none sticky top-0 z-30 flex min-h-[calc(env(safe-area-inset-top)+44px)] items-center px-2 pb-1 pt-[calc(env(safe-area-inset-top)+0.5rem)] min-[820px]:min-h-[calc(env(safe-area-inset-top)+56px)] min-[820px]:px-4 min-[820px]:pt-[calc(env(safe-area-inset-top)+0.75rem)]"
+        >
+          <div class="pointer-events-auto"><SocialBar /></div>
+        </div>
+
+        <main class="shell-content min-h-0 min-w-0 flex-1 max-[820px]:pb-[76px]">
+          <MenuView />
+        </main>
+      </div>
+    </div>
+
+    <ChromeControls />
+  </div>
 {/if}
