@@ -2,7 +2,7 @@
 
 Este índice cubre los **145 nombres distintos** de `GameAction` (146 ramas TypeScript: `TapForConvoke` aparece dos veces). Es un registro de seguimiento, **no una auditoría exhaustiva terminada**. Las familias proceden del inventario, no implican igualdad semántica ni certificación.
 
-**Estado actual: 46/145 auditadas estáticamente; 99 sin cerrar** (0 revisiones parciales y 99 pendientes). No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
+**Estado actual: 63/145 auditadas estáticamente; 82 sin cerrar** (0 revisiones parciales y 82 pendientes). No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
 
 **C completo** = estado final **auditada estáticamente**: recorrido y contrato estáticos examinados, incluidos límites conocidos, no garantía de corrección ni ejecución integral; **C parcial**: estado de trabajo, rutas concretas inspeccionadas en las tablas referenciadas, no toda variante; **P**: faltan revisión individual y contrato; **W**, **K**, **S**: al menos un escenario de esa variante o suboperación con WASM, Worker o simulación, respectivamente, no cobertura completa ni clasificación de ejecución integral. **Servidor**: ninguna fila tiene integración real comprobada; no se marca como aprobada. Las celdas `—` significan sin evidencia registrada aquí, no prueba de ausencia de tests.
 
@@ -33,21 +33,21 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `RespondToShortcut` | Atajos y propuestas | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
 | `DeclineShortcut` | Atajos y propuestas | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
 | `PrecastCopyShortcut` | Atajos y propuestas | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
-| `RollPlanarDie` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `RollPlanarDie` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
 | `PlayLand` | Acciones de prioridad y lanzamiento | C completo | W parcial | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); solo supervivencia tras preferencia; [Auditoría de yield, concesión y maná](transmutation.md#cp1--yield-concesión-y-decisiones-de-maná) |
-| `CastSpell` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `Foretell` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `ActivateAbility` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `Equip` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `CrewVehicle` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `ActivateStation` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `SaddleMount` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `Transform` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `PlayFaceDown` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `TurnFaceUp` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `DeclareCompanion` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `CompanionToHand` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `EndContinuousEffect` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `CastSpell` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `Foretell` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `ActivateAbility` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `Equip` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `CrewVehicle` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `ActivateStation` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `SaddleMount` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `Transform` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `PlayFaceDown` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `TurnFaceUp` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `DeclareCompanion` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `CompanionToHand` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `EndContinuousEffect` | Acciones de prioridad y lanzamiento | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
 | `DeclareAttackers` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
 | `DeclareBlockers` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
 | `AssignCombatDamage` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
@@ -152,6 +152,6 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `ChooseKeptCreatures` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseKeptPermanents` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseX` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `CastPreparedCopy` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `CastParadigmCopy` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `PassParadigmOffer` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CastPreparedCopy` | Elecciones, selección y resolución | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `CastParadigmCopy` | Elecciones, selección y resolución | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
+| `PassParadigmOffer` | Elecciones, selección y resolución | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
