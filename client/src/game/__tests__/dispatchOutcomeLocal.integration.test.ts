@@ -431,6 +431,58 @@ it.each(["ThisObject", "AllCopies", "Concede"] as const)("does not carry a queue
   }
 });
 
+it("retains a real hand reorder when priority changes without changing the hand", async () => {
+  await seed("priority-real-reorder-retained", mainCheckpoint);
+  const hand = useGameStore.getState().gameState!.players[0].hand;
+  expect(hand.length).toBeGreaterThan(1);
+  const reorder: GameAction = { type: "ReorderHand", data: { order: [...hand].reverse() } };
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const queued = dispatchActionWithOutcome(reorder, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(queued).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(state.players[0].hand).toEqual(reorder.data.order);
+  expect(state.waiting_for).toEqual({ type: "Priority", data: { player: 1 } });
+});
+
+it("preserves a later hand reorder after another real reorder of the same cards", async () => {
+  await seed("priority-real-two-reorders", mainCheckpoint);
+  const hand = useGameStore.getState().gameState!.players[0].hand;
+  expect(hand.length).toBeGreaterThan(2);
+  const firstOrder: GameAction = { type: "ReorderHand", data: { order: [...hand].reverse() } };
+  const nextOrder: GameAction = { type: "ReorderHand", data: { order: [...hand.slice(1), hand[0]] } };
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(firstOrder, 0);
+  await reached.promise;
+  const queued = dispatchActionWithOutcome(nextOrder, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(queued).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.players[0].hand).toEqual(nextOrder.data.order);
+});
+
+it("drops a queued hand reorder if a real land play changes the hand", async () => {
+  await seed("priority-real-reorder-stale-hand", mainCheckpoint);
+  const hand = useGameStore.getState().gameState!.players[0].hand;
+  const play = useGameStore.getState().legalActions.find(action => action.type === "PlayLand");
+  if (!play) throw new Error("Expected a legal land play");
+  const reorder: GameAction = { type: "ReorderHand", data: { order: [...hand].reverse() } };
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(play, 0);
+  await reached.promise;
+  const queued = dispatchActionWithOutcome(reorder, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(queued).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+  expect(held).toHaveBeenCalledOnce();
+  expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.players[0].hand).not.toEqual(hand);
+});
+
 it("retains a still-valid land play across a real standing-preference position change", async () => {
   await seed("priority-real-valid-land", mainCheckpoint);
   const chosen = useGameStore.getState().legalActions.find(action => action.type === "PlayLand");

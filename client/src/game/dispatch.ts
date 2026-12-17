@@ -176,6 +176,8 @@ interface PendingLocalAction {
   yieldStackEntry?: number;
   /** Stack IDs are allocated within a game and may be reused in a match. */
   yieldGameNumber?: number;
+  /** Hand object IDs can be reused after a match advances to the next game. */
+  reorderGameNumber?: number;
   /** Set for an outcome caller: published at the decision, before the promise settles. */
   observer?: OutcomeObserver;
   /** The submitting gesture owns its refusal feedback: no generic toast. */
@@ -696,6 +698,19 @@ function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | 
     // Within the same game, the topmost matching live trigger must also match.
     return yieldSourceStackEntry(state, next.action) === next.yieldStackEntry
       ? null : "queue-dropped";
+  }
+  if (next.action.type === "ReorderHand") {
+    const state = useGameStore.getState().gameState;
+    const hand = state?.players.find(player => player.id === next.actor)?.hand;
+    const order = next.action.data.order;
+    if (!state || !hand || next.reorderGameNumber === undefined
+      || (state.game_number ?? 1) !== next.reorderGameNumber || selectedPositionRefused(next)
+      || hand.length !== order.length) return "queue-dropped";
+    // Match the engine's unique-card permutation guard, not the current
+    // priority holder: hand display order does not require priority.
+    const remaining = new Set(hand);
+    if (remaining.size !== hand.length || !order.every(id => remaining.delete(id))) return "queue-dropped";
+    return null;
   }
   if (next.action.type === "UnAction") {
     // CR 400.7: an Un-card touch must target the object's exact live incarnation.
@@ -1540,6 +1555,8 @@ async function admitAction(
         pass,
         yieldStackEntry: yieldSourceStackEntry(currentDecision.gameState, submittedAction),
         yieldGameNumber: submittedAction.type === "SetPriorityYield" && submittedAction.data.op.type === "Add" && currentDecision.gameState
+          ? currentDecision.gameState.game_number ?? 1 : undefined,
+        reorderGameNumber: submittedAction.type === "ReorderHand" && currentDecision.gameState
           ? currentDecision.gameState.game_number ?? 1 : undefined,
         rawPassTurn: submittedAction.type === "SetAutoPass" && currentDecision.gameState && currentWaitingFor
           ? { turn: currentDecision.gameState.turn_number, priorityPlayer: currentDecision.gameState.priority_player,
