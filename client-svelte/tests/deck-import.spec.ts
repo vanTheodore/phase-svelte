@@ -124,6 +124,8 @@ test('leaving the page while an import waits for the lock prevents publication',
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await expect.poll(() => page.evaluate(async () => (await navigator.locks.query()).pending?.some(lock => lock.name === 'phase-saved-deck-library')), { timeout: 60_000 }).toBe(true);
   await page.getByRole('link', { name: 'Home', exact: true }).first().click();
+  // A click can resolve before SvelteKit completes navigation (especially on a cold page).
+  await expect(page).toHaveURL(/\/$/);
   await page.evaluate(() => (window as any).__releaseImportLock());
   await expect.poll(() => page.evaluate(async () => (await navigator.locks.query()).pending?.filter(lock => lock.name === 'phase-saved-deck-library').length)).toBe(0);
   expect(await page.evaluate(() => localStorage.getItem('phase-deck:Abandoned'))).toBeNull();
