@@ -674,3 +674,5 @@ Aplican los límites comunes de envío, duplicado y retry descritos en la tabla 
 | `ChooseDrawStepPlayer` | Ocurrencia del orden de robo de equipo, candidatos y orden acumulado; elegir un candidato lo elimina de los siguientes. Nueva ocurrencia en otro turno no es la misma decisión. | C: `turns::handle_choose_draw_step_player`; el handler exige prompt y candidato, actualiza orden, y luego ejecuta el grupo. No se ha probado una repetición tardía ni una segunda ocurrencia con los mismos candidatos. |
 
 La clasificación de estas ramas no certifica todos los caminos de las variantes ni completa la auditoría de los 145 nombres. Los demás renglones P de la matriz anterior siguen pendientes. El servidor exacto permanece bloqueado; no se repitió su descarga ni se utilizó otro binario.
+
+**Índice por variante:** [registro individual de las 145 acciones](cp1-action-audit.md). El registro señala expresamente P cuando todavía no hay contrato individual y limita C/W/K/S a los caminos citados; agrupar nombres en el índice no supone que sus semánticas sean iguales. No convierte la auditoría en completa ni la ausencia de servidor en una prueba aprobada.

@@ -1,0 +1,155 @@
+# CP1: índice individual de evidencia de acciones
+
+Este índice cubre los **145 nombres distintos** de `GameAction` (146 ramas TypeScript: `TapForConvoke` aparece dos veces). Es un registro de seguimiento, **no una auditoría exhaustiva terminada**. Las familias proceden del inventario, no implican igualdad semántica ni certificación.
+
+**C parcial**: rutas concretas inspeccionadas en las tablas referenciadas, no toda variante; **P**: faltan revisión individual y contrato; **W**, **K**, **S**: al menos un escenario de esa variante o suboperación con WASM, Worker o simulación, respectivamente, no cobertura completa. **Servidor**: ninguna fila tiene integración real comprobada; no se marca como aprobada. Las celdas `—` significan sin evidencia registrada aquí, no prueba de ausencia de tests.
+
+Las reglas comunes de cola, cancelación, replay y autoridad están en [la matriz principal](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual). Su aplicación concreta a las filas P, incluidos turnos, prioridad, identidad y eventos invalidantes, sigue **pendiente**. Las tablas de pago y de inicio indicadas abajo desglosan las rutas C parcial; la tabla principal distingue los subcasos standing, Add, Remove y concesión. El hecho de que una acción se nombre en un inventario no la convierte en auditada.
+
+| Variante | Familia de inventario | Lectura | WASM | Worker | Simulación | Detalle de alcance |
+| --- | --- | --- | --- | --- | --- | --- |
+| `PassPriority` | Prioridad y autopase | C parcial | W parcial | K parcial | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `SetAutoPass` | Prioridad y autopase | C parcial | W parcial | K parcial | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `CancelAutoPass` | Prioridad y autopase | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `ReorderHand` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `SetPhaseStops` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `SetPriorityPassingMode` | Preferencias actor y presentación | C parcial | — | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `SetPriorityYield` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); [Add integrado; ClearAll; Remove pendiente](transmutation.md#cp1--incremento-15-yield-integrado-en-match-y-recuperación) |
+| `SetMayTriggerAutoChoice` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `SetReplacementAutoChoice` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `SetTriggerOrderTemplate` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); solo ClearAll |
+| `BeginResolveAll` | Resolver todo y consentimiento | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `RespondResolveAllConsent` | Resolver todo y consentimiento | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `RevokeResolveAllConsent` | Resolver todo y consentimiento | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `SayPhrase` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
+| `UnAction` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
+| `Concede` | Observaciones, concesión y permisos | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `Debug` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
+| `GrantDebugPermission` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
+| `RevokeDebugPermission` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
+| `DeclareShortcut` | Atajos y propuestas | P | — | — | — | Contrato individual pendiente |
+| `RespondToShortcut` | Atajos y propuestas | P | — | — | — | Contrato individual pendiente |
+| `DeclineShortcut` | Atajos y propuestas | P | — | — | — | Contrato individual pendiente |
+| `PrecastCopyShortcut` | Atajos y propuestas | P | — | — | — | Contrato individual pendiente |
+| `RollPlanarDie` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `PlayLand` | Acciones de prioridad y lanzamiento | C parcial | W parcial | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); solo supervivencia tras preferencia |
+| `CastSpell` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `Foretell` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `ActivateAbility` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `Equip` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `CrewVehicle` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `ActivateStation` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `SaddleMount` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `Transform` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `PlayFaceDown` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `TurnFaceUp` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `DeclareCompanion` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `CompanionToHand` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `EndContinuousEffect` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
+| `DeclareAttackers` | Combate | P | — | — | — | Contrato individual pendiente |
+| `DeclareBlockers` | Combate | P | — | — | — | Contrato individual pendiente |
+| `AssignCombatDamage` | Combate | P | — | — | — | Contrato individual pendiente |
+| `AssignBlockerDamage` | Combate | P | — | — | — | Contrato individual pendiente |
+| `PayCombatTax` | Combate | P | — | — | — | Contrato individual pendiente |
+| `ChooseUntap` | Combate | P | — | — | — | Contrato individual pendiente |
+| `ChooseExert` | Combate | P | — | — | — | Contrato individual pendiente |
+| `ChooseEnlist` | Combate | P | — | — | — | Contrato individual pendiente |
+| `HarmonizeTap` | Combate | P | — | — | — | Contrato individual pendiente |
+| `ChooseActivationCostBranch` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `TapLandForMana` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `ActivateManaSource` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `BackToManaPayment` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `UntapLandForMana` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `SpendPoolMana` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `UnspendPoolMana` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `TapForConvoke` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `CancelCast` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `SubmitPayAmount` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `SubmitPhyrexianChoices` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `ChooseManaColor` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `PayManaAbilityMana` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
+| `MulliganDecision` | Inicio de partida y entre partidas | C parcial | W parcial | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas); solo Keep y descarte de elección encolada |
+| `SubmitSideboard` | Inicio de partida y entre partidas | C parcial | W parcial | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas); transición BO3, no retry |
+| `ChoosePlayDraw` | Inicio de partida y entre partidas | C parcial | W parcial | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas); transición BO3, no retry |
+| `ChooseStartingPlayer` | Inicio de partida y entre partidas | C parcial | — | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas) |
+| `ChooseDrawStepPlayer` | Inicio de partida y entre partidas | C parcial | — | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas) |
+| `ChooseMeldPair` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseEntryAttackTarget` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ArrangeLibraryTop` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SelectCards` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SelectCoinFlips` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SelectDieRolls` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseOutsideGameCards` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SelectTargets` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseTarget` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChoosePair` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseReplacement` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseReplacementAndRemember` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseEntryController` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `OrderTriggers` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `OrderCostReductions` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseOption` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SubmitVoteCandidate` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SubmitSpellbookDraft` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SubmitPilePartition` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChoosePile` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseBranch` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SubmitLifeRedistribution` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseDamageSource` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SelectModes` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `DecideOptionalCost` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `RespondToSpliceOffer` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseAdventureFace` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseModalFace` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseAlternativeCast` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseCastingVariant` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `KeepAllCopyTargets` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChoosePermanentTypeSlot` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CastSpellForFree` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CastSpellAsMiracle` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CastSpellAsMadness` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CastSpellAsSneak` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CastSpellAsWebSlinging` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ActivateNinjutsu` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `DecideOptionalEffect` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseResolutionOptionalPaymentBranch` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `DecideOptionalEffectAndRemember` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `PayUnlessCost` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseUnlessCostBranch` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseRingBearer` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseLegend` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseBattleProtector` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseSecretAgendaNames` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `DiscoverChoice` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `GraveyardPaidCastChoice` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CascadeChoice` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `RippleChoice` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `FreeCastWindowChoice` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseTopOrBottom` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseMutateMergeSide` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CipherEncode` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseClashOpponent` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseZoneOpponentChooser` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChoosePileOpponent` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseAnnouncingOpponent` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseGiftRecipient` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseAssistPlayer` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CommitAssistPayment` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `DistributeAmong` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseRemoveCounterCostDistribution` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseCounterMoveDistribution` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseCountersToRemove` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `RetargetSpell` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `LearnDecision` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseDungeon` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseDungeonRoom` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseSpecializeColor` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `UnlockRoomDoor` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseRoomDoor` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SelectCategoryPermanents` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseKeptCreatures` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseKeptPermanents` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseX` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CastPreparedCopy` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `CastParadigmCopy` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `PassParadigmOffer` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
