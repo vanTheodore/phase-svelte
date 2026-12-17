@@ -12,6 +12,9 @@
   import { focusDialog } from '../../lib/dialog/focusDialog';
   import ZoneViewer from '../../lib/zone/ZoneViewer.svelte';
   import DiscardChoice from '../../lib/choice/DiscardChoice.svelte';
+  import MulliganBottom from '../../lib/choice/MulliganBottom.svelte';
+  import { mulliganBottomOffer, mulliganBottomSubmission } from '../../lib/choice/mulliganBottom';
+  import type { ExactCardSelectionOffer } from '../../../../client/src/viewmodel/discardSelection';
   import AttackChoice from '../../lib/choice/AttackChoice.svelte';
   import BlockChoice from '../../lib/choice/BlockChoice.svelte';
   import TargetChoice from '../../lib/choice/TargetChoice.svelte';
@@ -86,6 +89,11 @@
   let reviewingGame = $state(false);
   let viewingZone = $state<{ zone: 'library' | 'graveyard' | 'exile'; player: number } | null>(null);
 
+  let bottomOffer = $derived.by(() => {
+    const current = $game;
+    return getCanActForWaitingState() ? mulliganBottomOffer(current.waitingFor, current.viewerInteraction, current.gameState, getPlayerId(), current.gameSessionGeneration, current.engineCommitEpoch) : null;
+  });
+
   let discardOffer = $derived(discardSelectionOffer($game.waitingFor, $game.viewerInteraction, $game.gameState, $game.gameSessionGeneration, $game.engineCommitEpoch));
 
   let attackOffer = $derived.by(() => {
@@ -120,7 +128,7 @@
   let displayedActions = $derived.by(() => {
     const seen = new Set<string>();
     return visibleMulliganActions($game.legalActions, $game.waitingFor, $game.viewerInteraction, getPlayerId()).filter(action => {
-      if (action.type === 'SelectCards' && (discardOffer || scry || (targetOffer && $game.waitingFor?.type === 'MultiTargetSelection'))) return false;
+      if (action.type === 'SelectCards' && (bottomOffer || discardOffer || scry || (targetOffer && $game.waitingFor?.type === 'MultiTargetSelection'))) return false;
       if (targetOffer && (action.type === 'ChooseTarget' || action.type === 'CancelCast')) return false;
       if (action.type !== 'MulliganDecision') return true;
       const key = JSON.stringify(action);
@@ -186,6 +194,19 @@
     try {
       const result = await dispatchInteraction(submission, getPlayerId());
       if (result.status !== 'applied') error = 'This decision is no longer available.';
+    } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
+    finally { busy = false; }
+  }
+  async function confirmBottom(offer: ExactCardSelectionOffer, selected: InteractionChoiceId[]) {
+    if (!session || busy) return;
+    const current = useGameStore.getState();
+    const live = mulliganBottomOffer(current.waitingFor, current.viewerInteraction, current.gameState, getPlayerId(), current.gameSessionGeneration, current.engineCommitEpoch);
+    const submission = mulliganBottomSubmission(offer, selected);
+    if (!live || live.key !== offer.key || !submission || !getCanActForWaitingState()) { error = 'This decision is no longer available.'; return; }
+    busy = true; error = '';
+    try {
+      const result = await dispatchInteraction(submission, getPlayerId());
+      if (result.status !== 'applied') error = 'This decision was not accepted.';
     } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
     finally { busy = false; }
   }
@@ -329,7 +350,10 @@
 
 {#if started && $game.gameState}
   {@const state = $game.gameState}
-  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!discardOffer || !!attackOffer || !!blockOffer || !!targetOffer || !!manaOffer || !!scry} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!bottomOffer || !!discardOffer || !!attackOffer || !!blockOffer || !!targetOffer || !!manaOffer || !!scry} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  {#if bottomOffer}
+    {#key bottomOffer.key}<MulliganBottom offer={bottomOffer} {state} {busy} onconfirm={(offer, ids) => void confirmBottom(offer, ids)} />{/key}
+  {/if}
   {#if scry}
     {#key scry.key}<ScryChoice offer={scry} {state} {busy} {language} onconfirm={(offer, kept) => void confirmScry(offer, kept)} />{/key}
   {/if}

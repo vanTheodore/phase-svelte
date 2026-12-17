@@ -86,7 +86,7 @@ export function discardSelectionOffer(
 }
 
 /** Ready only for a unique, exact subset of the still-bound candidate identities. */
-export function discardSelectionSubmission(offer: DiscardSelectionOffer, selected: InteractionChoiceId[]) {
+export function discardSelectionSubmission(offer: ExactCardSelectionOffer, selected: InteractionChoiceId[]) {
   if (selected.length !== offer.count || new Set(selected).size !== selected.length) return null;
   const allowed = new Set(offer.cards.map(card => card.choiceId));
   if (selected.some(id => !allowed.has(id))) return null;
