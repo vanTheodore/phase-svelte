@@ -1,16 +1,69 @@
+/* ==========================================================================
+   Phase design tokens — lifted from client/src/index.css (@theme + :root)
+   so the Svelte port shares the React client's visual DNA.
+   ========================================================================== */
+
 :root {
-  color-scheme: dark;
-  --bg: #0b0f14;
-  --bg-raised: #131a22;
-  --bg-panel: #18212b;
-  --border: #2a3542;
-  --text: #e6edf3;
-  --text-dim: #93a4b5;
-  --accent: #4f8cff;
-  --accent-dim: #2c4a7c;
-  --good: #3fb96f;
-  --bad: #e5534b;
-  --warn: #d4a72c;
+  /* Display + mono fonts (Newsreader self-hosted in React; system serif
+     fallback stack here — same stack the React client degrades to). */
+  --font-display: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype",
+    "Book Antiqua", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, "SF Mono",
+    Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Accent tones */
+  --color-ember: #f59e0b;
+  --color-ember-bright: #fb923c;
+  --color-ember-text: #fde68a;
+  --color-ember-soft: #fcd34d;
+  --color-arcane: #38bdf8;
+  --color-arcane-text: #bae6fd;
+  --color-jade: #34d399;
+  --color-jade-text: #a7f3d0;
+  --color-stone: #cbd5e1;
+
+  /* Foreground ramp */
+  --color-fg: #ffffff;
+  --color-fg-muted: #94a3b8;
+  --color-fg-meta: #64748b;
+  --color-fg-faint: #475569;
+
+  /* Hairlines */
+  --color-hairline: rgba(255, 255, 255, 0.1);
+  --color-hairline-hover: rgba(255, 255, 255, 0.18);
+  --color-hairline-strong: rgba(255, 255, 255, 0.08);
+
+  /* Surfaces */
+  --color-surface-panel: rgba(0, 0, 0, 0.18);
+  --color-surface-modal: rgba(11, 16, 32, 0.96);
+  --surface-card: linear-gradient(
+    180deg,
+    rgba(13, 18, 29, 0.88),
+    rgba(9, 13, 24, 0.92)
+  );
+
+  /* App background (the menu scene paint) */
+  --bg-app: radial-gradient(
+      circle at top,
+      rgba(251, 146, 60, 0.12),
+      transparent 30%
+    ),
+    linear-gradient(180deg, #040816 0%, #050b1d 36%, #02050f 100%);
+
+  /* Radii / shadows */
+  --radius-card: 10px;
+  --radius-panel: 14px;
+  --radius-row: 12px;
+  --radius-badge: 6px;
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.26);
+  --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.48);
+  --shadow-ember-glow: 0 0 0 1px rgba(245, 158, 11, 0.28);
+
+  /* Card geometry — the React client's exact ratios (63:88 MTG frame). */
+  --card-w: clamp(4rem, calc((7vw + 11vh) / 2), 6.75rem);
+  --card-h: calc(var(--card-w) * 1.4);
+  --card-radius: 6px;
+  --hand-card-scale: 1.14;
 }
 
 * {
@@ -25,31 +78,55 @@ body {
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bg-app);
+  background-attachment: fixed;
+  color: var(--color-fg);
   font-family:
-    "Inter",
     system-ui,
     -apple-system,
     "Segoe UI",
     Roboto,
+    "Helvetica Neue",
+    Arial,
     sans-serif;
   font-size: 14px;
   line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Serif display role — matches React's ty-display / ty-title. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Section label role (uppercase ember eyebrow). */
+.section-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-ember-soft);
 }
 
 button {
   font: inherit;
-  color: var(--text);
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 6px 12px;
+  color: var(--color-fg);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: 9px;
+  padding: 7px 14px;
   cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 button:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--color-hairline-hover);
+  background: rgba(0, 0, 0, 0.4);
 }
 
 button:disabled {
@@ -58,12 +135,37 @@ button:disabled {
 }
 
 button.primary {
-  background: var(--accent-dim);
-  border-color: var(--accent);
+  background: linear-gradient(180deg, #101a33, #0a1124);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: var(--color-ember-text);
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  border-color: var(--color-ember);
+  background: linear-gradient(180deg, #16213f, #0d1530);
+  box-shadow: var(--shadow-ember-glow);
+}
+
+button.jade {
+  border-color: rgba(52, 211, 153, 0.5);
+  color: var(--color-jade-text);
+}
+
+button.jade:hover:not(:disabled) {
+  border-color: var(--color-jade);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3);
 }
 
 h1,
 h2,
 h3 {
   margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+code {
+  color: var(--color-arcane-text);
 }

@@ -8,7 +8,6 @@
   const wf = $derived(snapshot.state.waiting_for);
   const legal = $derived(snapshot.legalResult);
   const mine = $derived(legal.actions.length > 0);
-
   const label = $derived(waitingLabel(snapshot.state));
 
   function attackAll(): GameAction | null {
@@ -31,54 +30,67 @@
   const isBlockers = $derived(wf.type === "DeclareBlockers" && mine);
 </script>
 
-<div class="decision" class:waiting={!mine && wf.type !== "GameOver"}>
-  <span class="label">{label}</span>
-
-  <div class="actions">
-    {#if isMulligan}
-      <button class="primary" onclick={() => game.dispatch({ type: "MulliganDecision", data: { choice: { type: "Keep" } } })}>
-        Keep hand
-      </button>
+<div class="corner-panel">
+  {#if wf.type === "GameOver"}
+    <div class="row-secondary">
+      <button onclick={() => game.start()}>New game</button>
+      <button onclick={() => game.reset()}>Menu</button>
+    </div>
+  {:else if isMulligan}
+    <div class="offer">{label}</div>
+    <button class="primary" onclick={() => game.dispatch({ type: "MulliganDecision", data: { choice: { type: "Keep" } } })}>
+      Keep hand
+    </button>
+    <div class="row-secondary">
       <button onclick={() => game.dispatch({ type: "MulliganDecision", data: { choice: { type: "Mulligan" } } })}>
         Mulligan
       </button>
-    {:else if isPriority}
-      <button class="primary" onclick={() => game.dispatch({ type: "PassPriority" })} disabled={game.busy}>
-        Pass priority
-      </button>
-      <span class="hint">Play lands and cast creatures from your hand</span>
-    {:else if isAttackers}
-      {#if attackAll()}
-        <button class="primary" onclick={() => attackAll() && game.dispatch(attackAll()!)} disabled={game.busy}>
-          Attack with all
-        </button>
-      {/if}
-      <button onclick={() => game.dispatch({ type: "DeclareAttackers", data: { attacks: [] } })} disabled={game.busy}>
-        No attacks
-      </button>
-    {:else if isBlockers}
-      {#if blockAll()}
-        <button class="primary" onclick={() => blockAll() && game.dispatch(blockAll()!)} disabled={game.busy}>
-          Block with all
-        </button>
-      {/if}
-      <button onclick={() => game.dispatch({ type: "DeclareBlockers", data: { assignments: [] } })} disabled={game.busy}>
-        No blocks
-      </button>
-    {:else if wf.type === "GameOver"}
-      <button class="primary" onclick={() => game.start()}>New game</button>
-      <button onclick={() => game.reset()}>Back to menu</button>
-    {:else}
-      <span class="spinner" class:active={game.aiPending}></span>
-      <span class="hint">{game.aiPending ? "Opponent is thinking…" : "Waiting…"}</span>
-    {/if}
-
-    {#if wf.type !== "GameOver"}
+      <button class="danger" onclick={() => game.dispatch({ type: "Concede" })}>Concede</button>
+    </div>
+  {:else if isPriority}
+    <button class="primary" onclick={() => game.dispatch({ type: "PassPriority" })} disabled={game.busy}>
+      Pass turn
+    </button>
+    <div class="row-secondary">
+      <span class="note">Play lands & cast creatures from hand</span>
       <button class="danger" onclick={() => game.dispatch({ type: "Concede" })} disabled={game.busy}>
         Concede
       </button>
+    </div>
+  {:else if isAttackers}
+    {#if attackAll()}
+      <button class="primary" onclick={() => { const a = attackAll(); if (a) game.dispatch(a); }} disabled={game.busy}>
+        Attack with all
+      </button>
     {/if}
-  </div>
+    <div class="row-secondary">
+      <button onclick={() => game.dispatch({ type: "DeclareAttackers", data: { attacks: [] } })} disabled={game.busy}>
+        No attacks
+      </button>
+      <button class="danger" onclick={() => game.dispatch({ type: "Concede" })} disabled={game.busy}>
+        Concede
+      </button>
+    </div>
+  {:else if isBlockers}
+    {#if blockAll()}
+      <button class="primary" onclick={() => { const a = blockAll(); if (a) game.dispatch(a); }} disabled={game.busy}>
+        Block with all
+      </button>
+    {/if}
+    <div class="row-secondary">
+      <button onclick={() => game.dispatch({ type: "DeclareBlockers", data: { assignments: [] } })} disabled={game.busy}>
+        No blocks
+      </button>
+      <button class="danger" onclick={() => game.dispatch({ type: "Concede" })} disabled={game.busy}>
+        Concede
+      </button>
+    </div>
+  {:else}
+    <div class="row-secondary waiting">
+      <span class="spinner" class:active={game.aiPending}></span>
+      <span class="note">{game.aiPending ? "Opponent is thinking…" : label}</span>
+    </div>
+  {/if}
 
   {#if game.error}
     <div class="error">{game.error}</div>
@@ -86,49 +98,78 @@
 </div>
 
 <style>
-  .decision {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 14px;
+  .corner-panel {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(11, 16, 32, 0.9);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-panel);
+    padding: 8px;
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(8px);
   }
 
-  .decision.waiting {
-    opacity: 0.9;
+  .offer {
+    font-size: 11px;
+    color: var(--color-ember-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-align: center;
+    padding: 2px 4px 0;
   }
 
-  .label {
+  .primary {
+    min-height: 44px;
+    font-size: 14px;
     font-weight: 600;
-    color: #cfe1ff;
+    border-radius: 10px;
   }
 
-  .actions {
+  .row-secondary {
     display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
+    gap: 6px;
   }
 
-  .hint {
-    color: var(--text-dim);
+  .row-secondary > button {
+    flex: 1;
+    min-height: 36px;
     font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .row-secondary .note {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-size: 11px;
+    color: var(--color-fg-meta);
+    line-height: 1.3;
+    padding: 0 4px;
+  }
+
+  .row-secondary.waiting {
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
   }
 
   .danger {
-    border-color: rgba(229, 83, 75, 0.5);
-    color: #ffb3ae;
-    margin-left: auto;
+    border-color: rgba(251, 113, 133, 0.35);
+    color: #fda4af;
+  }
+
+  .danger:hover:not(:disabled) {
+    border-color: rgba(251, 113, 133, 0.7);
+    background: rgba(190, 18, 60, 0.16);
   }
 
   .spinner {
-    width: 14px;
-    height: 14px;
-    border: 2px solid var(--border);
-    border-top-color: var(--accent);
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--color-hairline-hover);
+    border-top-color: var(--color-ember);
     border-radius: 50%;
   }
 
@@ -143,8 +184,8 @@
   }
 
   .error {
-    color: var(--bad);
-    font-size: 12px;
-    width: 100%;
+    color: #fda4af;
+    font-size: 11px;
+    text-align: center;
   }
 </style>

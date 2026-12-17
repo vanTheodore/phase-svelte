@@ -18,6 +18,8 @@ function createGameStore() {
   let busy = $state(false);
   let aiPending = $state(false);
   let error = $state<string | null>(null);
+  /** UI: the docked game-log drawer. */
+  let logOpen = $state(false);
 
   let aiTimer: ReturnType<typeof setTimeout> | null = null;
   let chain: Promise<void> = Promise.resolve();
@@ -118,6 +120,13 @@ function createGameStore() {
     },
     get error() {
       return error;
+    },
+    get logOpen() {
+      return logOpen;
+    },
+
+    toggleLog() {
+      logOpen = !logOpen;
     },
 
     async start() {

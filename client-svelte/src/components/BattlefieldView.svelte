@@ -5,17 +5,18 @@
 
   let {
     state,
-    viewer = 0,
+    side,
     actionFor,
     oncard,
   }: {
     state: GameState;
-    viewer?: number;
+    side: "theirs" | "mine";
     actionFor: (obj: GameObject) => GameAction | null;
     oncard: (action: GameAction, obj: GameObject) => void;
   } = $props();
 
-  const rows = $derived(battlefieldFor(state, viewer));
+  const rows = $derived(battlefieldFor(state, 0));
+  const group = $derived(side === "theirs" ? rows.theirs : rows.mine);
 
   function click(obj: GameObject) {
     const action = actionFor(obj);
@@ -23,86 +24,56 @@
   }
 </script>
 
-<div class="field">
-  <div class="side theirs">
-    <span class="side-label">Opponent</span>
-    <div class="row">
-      {#each rows.theirs.creatures as obj (obj.id)}
-        <Card {obj} {state} size="small" onplay={rows.theirs.creatures.length > 0 ? () => click(obj) : undefined} />
-      {/each}
-      {#each rows.theirs.other as obj (obj.id)}
-        <Card {obj} {state} size="small" />
-      {/each}
-    </div>
-    <div class="row lands">
-      {#each rows.theirs.lands as obj (obj.id)}
-        <Card {obj} {state} size="small" />
-      {/each}
-    </div>
+<div class="zone {side}">
+  <div class="row creatures">
+    {#each group.creatures as obj (obj.id)}
+      <Card {obj} {state} size="field" onplay={() => click(obj)} />
+    {/each}
+    {#each group.other as obj (obj.id)}
+      <Card {obj} {state} size="field" />
+    {/each}
   </div>
-
-  <div class="divider"></div>
-
-  <div class="side mine">
-    <span class="side-label">You</span>
-    <div class="row lands">
-      {#each rows.mine.lands as obj (obj.id)}
-        <Card {obj} {state} size="small" onplay={() => click(obj)} />
-      {/each}
-    </div>
-    <div class="row">
-      {#each rows.mine.creatures as obj (obj.id)}
-        <Card {obj} {state} size="small" onplay={() => click(obj)} />
-      {/each}
-      {#each rows.mine.other as obj (obj.id)}
-        <Card {obj} {state} size="small" />
-      {/each}
-    </div>
+  <div class="row lands">
+    {#each group.lands as obj (obj.id)}
+      <Card {obj} {state} size="field" onplay={() => click(obj)} />
+    {/each}
   </div>
 </div>
 
 <style>
-  .field {
+  .zone {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    background:
-      radial-gradient(ellipse at center, rgba(79, 140, 255, 0.06), transparent 70%),
-      var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
+    align-items: center;
+    min-height: 40px;
   }
 
-  .side {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .side-label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-dim);
+  .zone.theirs {
+    align-items: center;
   }
 
   .row {
     display: flex;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
-    min-height: 52px;
+    justify-content: center;
     align-items: center;
+    min-height: 36px;
+    perspective: 900px;
   }
 
   .row.lands {
-    min-height: 44px;
-    opacity: 0.95;
+    min-height: 30px;
+    opacity: 0.96;
   }
 
-  .divider {
-    height: 1px;
-    background: var(--border);
-    margin: 4px 0;
+  /* The opponent's row reads slightly tilted, like the real table. */
+  .zone.theirs .row.creatures > :global(*) {
+    transform: rotate(-1.5deg);
+  }
+
+  .zone.theirs .row.creatures > :global(*:nth-child(even)) {
+    transform: rotate(1.2deg);
   }
 </style>

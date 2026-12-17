@@ -1,17 +1,19 @@
 <script lang="ts">
   import type { GameObject, GameState } from "../lib/engine/types";
   import { isSick } from "../lib/viewmodel/board";
+  import { cardFaceUrl, CARD_BACK_URL } from "../lib/cards/cardImages";
 
   let {
     obj,
-    state = null,
-    size = "normal",
+    state: gameState = null,
+    size = "field",
     playable = false,
     onplay,
   }: {
     obj: GameObject;
     state?: GameState | null;
-    size?: "small" | "normal";
+    /** field = battlefield rows, hand = fan cards, small = compact piles. */
+    size?: "field" | "hand" | "small";
     playable?: boolean;
     onplay?: (() => void) | undefined;
   } = $props();
@@ -19,32 +21,51 @@
   const hidden = $derived(
     obj.face_down === true || obj.display_visible_to_viewer === false,
   );
-  const sick = $derived(state ? isSick(obj, state) : false);
-  const costLabel = $derived(
-    obj.mana_cost.type === "Cost"
-      ? `{${[...obj.mana_cost.shards.map(() => ""), `${obj.mana_cost.generic}`].filter(Boolean).join("")}}`.replace(
-          "{}",
-          "",
-        ) || String(obj.mana_cost.generic)
-      : "",
-  );
+  const sick = $derived(gameState ? isSick(obj, gameState) : false);
   const isLand = $derived(obj.card_types.core_types.includes("Land"));
-  const isCreature = $derived(obj.card_types.core_types.includes("Creature"));
-  const counters = $derived(Object.entries(obj.counters).filter(([, v]) => (v ?? 0) !== 0));
+  const faceSrc = $derived(cardFaceUrl(obj.name));
+  let imgFailed = $state(false);
 
   function typeColor(): string {
     if (isLand) return "#3d5a2c";
     if (obj.card_types.core_types.includes("Instant")) return "#2c4a6b";
     if (obj.card_types.core_types.includes("Sorcery")) return "#6b4a2c";
-    if (isCreature) return "#33415a";
+    if (obj.card_types.core_types.includes("Creature")) return "#33415a";
     return "#4a3a5c";
   }
 </script>
 
 {#if hidden}
-  <div class="card back {size}" aria-label="Face-down card">
-    <div class="back-pattern"></div>
-  </div>
+  <img
+    class="card {size}"
+    class:tapped={obj.tapped}
+    src={CARD_BACK_URL}
+    alt="Face-down card"
+    draggable="false"
+  />
+{:else if imgFailed}
+  <!-- Painted placeholder frame while offline / image unavailable. -->
+  <button
+    type="button"
+    class="card {size} painted"
+    class:playable
+    class:tapped={obj.tapped}
+    class:sick
+    style:background={typeColor()}
+    onclick={() => onplay?.()}
+    disabled={!playable}
+    title={obj.name}
+  >
+    <span class="ph-name">{obj.name}</span>
+    <span class="ph-types">
+      {#each obj.card_types.supertypes as st}{st}
+      {/each}{#each obj.card_types.core_types as ct}{ct}
+      {/each}
+    </span>
+    {#if obj.card_types.core_types.includes("Creature") && obj.power !== null}
+      <span class="ph-pt">{obj.power}/{obj.toughness ?? 0}</span>
+    {/if}
+  </button>
 {:else}
   <button
     type="button"
@@ -52,35 +73,23 @@
     class:playable
     class:tapped={obj.tapped}
     class:sick
-    style:background={typeColor()}
     onclick={() => onplay?.()}
-    disabled={!playable && !onplay}
+    disabled={!playable}
     title={obj.name}
   >
-    <span class="name">{obj.name}</span>
-    {#if costLabel && !isLand}
-      <span class="cost">{costLabel}</span>
-    {/if}
-    <span class="types">
-      {#each obj.card_types.supertypes as st}{st}
-      {/each}{#each obj.card_types.core_types as ct}{ct}
-      {/each}
-    </span>
-    {#if obj.abilities.length > 0}
-      <span class="ability-dot" title="Has abilities">✦</span>
-    {/if}
-    {#if isCreature && obj.power !== null}
-      <span class="pt">{obj.power}/{obj.toughness ?? 0}</span>
-    {/if}
+    <img
+      class="face"
+      src={faceSrc}
+      alt={obj.name}
+      draggable="false"
+      loading="lazy"
+      onerror={() => (imgFailed = true)}
+    />
     {#if obj.damage_marked > 0}
       <span class="damage">{obj.damage_marked}</span>
     {/if}
-    {#if counters.length > 0}
-      <span class="counters">
-        {#each counters as [k, v]}
-          <span class="counter">{k}: {v}</span>
-        {/each}
-      </span>
+    {#if playable}
+      <span class="playable-ring" aria-hidden="true"></span>
     {/if}
   </button>
 {/if}
@@ -88,50 +97,42 @@
 <style>
   .card {
     position: relative;
-    width: 92px;
-    height: 128px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 8px;
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    text-align: left;
-    color: #f2f5f8;
-    font-size: 11px;
-    line-height: 1.2;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    transition:
-      transform 0.15s ease,
-      box-shadow 0.15s ease;
+    display: block;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.65);
+    border-radius: var(--card-radius);
+    background: #0a0e18;
     overflow: hidden;
+    line-height: 0;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease;
+    flex: none;
+  }
+
+  .card.field {
+    width: calc(var(--card-w) * 0.82);
+    aspect-ratio: 63 / 88;
+  }
+
+  .card.hand {
+    width: calc(var(--card-w) * var(--hand-card-scale));
+    aspect-ratio: 63 / 88;
   }
 
   .card.small {
-    width: 72px;
-    height: 100px;
-    font-size: 10px;
-    padding: 4px;
+    width: 44px;
+    aspect-ratio: 63 / 88;
   }
 
-  .card.back {
-    background: repeating-linear-gradient(
-      45deg,
-      #1b2a44,
-      #1b2a44 8px,
-      #16233a 8px,
-      #16233a 16px
-    );
-    display: grid;
-    place-items: center;
-    cursor: default;
-  }
-
-  .back-pattern {
-    width: 70%;
-    height: 80%;
-    border: 2px solid rgba(120, 160, 255, 0.35);
-    border-radius: 6px;
+  .face {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
   }
 
   .card.tapped {
@@ -139,25 +140,69 @@
   }
 
   .card.sick {
-    filter: saturate(0.55) brightness(0.8);
+    filter: saturate(0.5) brightness(0.72);
   }
 
   .card.playable {
-    border-color: #3fb96f;
+    border-color: rgba(52, 211, 153, 0.85);
     box-shadow:
-      0 0 0 2px rgba(63, 185, 111, 0.45),
-      0 2px 6px rgba(0, 0, 0, 0.45);
+      0 0 0 2px rgba(52, 211, 153, 0.5),
+      0 4px 14px rgba(0, 0, 0, 0.55);
     cursor: pointer;
   }
 
-  .card.playable:hover {
-    transform: translateY(-6px);
+  .card.playable:hover:not(:disabled) {
+    transform: translateY(-8px);
     box-shadow:
-      0 0 0 2px rgba(63, 185, 111, 0.7),
-      0 8px 16px rgba(0, 0, 0, 0.5);
+      0 0 0 2px rgba(52, 211, 153, 0.8),
+      0 10px 22px rgba(0, 0, 0, 0.6);
   }
 
-  .name {
+  .card.hand.playable:hover:not(:disabled) {
+    transform: translateY(-16px) scale(1.05);
+    z-index: 5;
+  }
+
+  .playable-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 12px rgba(52, 211, 153, 0.35);
+    pointer-events: none;
+  }
+
+  .damage {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: #dc2626;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Offline placeholder frame */
+  .painted {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    color: #f2f5f8;
+    font-size: 11px;
+    line-height: 1.2;
+    padding: 6px;
+    cursor: default;
+  }
+
+  .ph-name {
     font-weight: 600;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
     overflow: hidden;
@@ -167,21 +212,7 @@
     -webkit-box-orient: vertical;
   }
 
-  .cost {
-    position: absolute;
-    top: 4px;
-    right: 5px;
-    background: rgba(0, 0, 0, 0.55);
-    border-radius: 50%;
-    min-width: 18px;
-    height: 18px;
-    display: grid;
-    place-items: center;
-    font-weight: 700;
-    font-size: 10px;
-  }
-
-  .types {
+  .ph-types {
     margin-top: auto;
     font-size: 9px;
     text-transform: uppercase;
@@ -189,7 +220,7 @@
     opacity: 0.85;
   }
 
-  .pt {
+  .ph-pt {
     position: absolute;
     bottom: 4px;
     right: 5px;
@@ -198,42 +229,6 @@
     padding: 1px 5px;
     font-weight: 700;
     font-size: 11px;
-  }
-
-  .damage {
-    position: absolute;
-    top: 24px;
-    right: 5px;
-    background: #e5534b;
-    border-radius: 50%;
-    width: 18px;
-    height: 18px;
-    display: grid;
-    place-items: center;
-    font-weight: 700;
-    font-size: 10px;
-  }
-
-  .counters {
-    position: absolute;
-    bottom: 4px;
-    left: 5px;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .counter {
-    background: rgba(0, 0, 0, 0.65);
-    border-radius: 3px;
-    padding: 0 3px;
-    font-size: 8px;
-  }
-
-  .ability-dot {
-    position: absolute;
-    top: 24px;
-    left: 6px;
-    font-size: 12px;
+    line-height: 1.3;
   }
 </style>

@@ -15,6 +15,7 @@
 {#if winner !== undefined}
   <div class="overlay">
     <div class="dialog">
+      <div class="section-label">Game over</div>
       <h1 class:win={winner === 0} class:lose={winner === 1}>
         {waitingLabel(snapshot.state)}
       </h1>
@@ -33,38 +34,38 @@
   .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(5, 8, 12, 0.78);
+    background: rgba(3, 5, 12, 0.78);
     display: grid;
     place-items: center;
     z-index: 50;
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(4px);
   }
 
   .dialog {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 32px 44px;
+    background: var(--color-surface-modal);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-panel);
+    padding: 34px 48px;
     text-align: center;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--shadow-modal);
   }
 
   h1 {
-    font-size: 34px;
-    margin-bottom: 6px;
+    font-size: 36px;
+    margin: 6px 0 6px;
   }
 
   h1.win {
-    color: var(--good);
+    color: var(--color-jade-text);
   }
 
   h1.lose {
-    color: var(--bad);
+    color: #fda4af;
   }
 
   p {
-    color: var(--text-dim);
-    margin: 0 0 22px;
+    color: var(--color-fg-muted);
+    margin: 0 0 24px;
   }
 
   .buttons {

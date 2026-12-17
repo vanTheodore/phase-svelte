@@ -12,8 +12,11 @@
 </script>
 
 {#if entries.length > 0 || state.has_pending_cast}
-  <div class="stack">
-    <span class="label">Stack</span>
+  <div class="stack-panel">
+    <div class="head">
+      <span class="title">Stack</span>
+      <span class="count">{entries.length}</span>
+    </div>
     <div class="entries">
       {#each entries as { entry, obj } (entry.id)}
         <div class="entry">
@@ -26,47 +29,74 @@
 {/if}
 
 <style>
-  .stack {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(212, 167, 44, 0.08);
-    border: 1px dashed rgba(212, 167, 44, 0.5);
-    border-radius: 8px;
-    padding: 6px 12px;
-    min-height: 38px;
+  .stack-panel {
+    background: rgba(11, 16, 32, 0.92);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-panel);
+    padding: 10px 12px;
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(8px);
   }
 
-  .label {
-    font-size: 10px;
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--color-hairline-faint, rgba(255, 255, 255, 0.06));
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--warn);
+    color: var(--color-stone);
+  }
+
+  .count {
+    background: var(--color-ember);
+    color: #1c1204;
+    font-weight: 700;
+    font-size: 11px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    display: grid;
+    place-items: center;
   }
 
   .entries {
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 40vh;
+    overflow-y: auto;
   }
 
   .entry {
-    background: var(--bg-panel);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 3px 8px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+    padding: 5px 8px;
     font-size: 12px;
     display: flex;
-    gap: 6px;
+    flex-direction: column;
+    gap: 1px;
   }
 
   .kind {
-    color: var(--warn);
-    font-size: 10px;
+    color: var(--color-ember-soft);
+    font-size: 9px;
     text-transform: uppercase;
+    letter-spacing: 0.1em;
   }
 
   .name {
     font-weight: 600;
+    color: var(--color-fg);
   }
 </style>
