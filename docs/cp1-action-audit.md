@@ -11,26 +11,26 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `PassPriority` | Prioridad y autopase | C parcial | W parcial | K parcial | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `SetAutoPass` | Prioridad y autopase | C parcial | W parcial | K parcial | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `CancelAutoPass` | Prioridad y autopase | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
-| `ReorderHand` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `ReorderHand` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Corrección y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
 | `SetPhaseStops` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `SetPriorityPassingMode` | Preferencias actor y presentación | C parcial | — | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `SetPriorityYield` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); [Add integrado; ClearAll; Remove pendiente](transmutation.md#cp1--incremento-15-yield-integrado-en-match-y-recuperación) |
 | `SetMayTriggerAutoChoice` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `SetReplacementAutoChoice` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `SetTriggerOrderTemplate` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); solo ClearAll |
-| `BeginResolveAll` | Resolver todo y consentimiento | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
-| `RespondResolveAllConsent` | Resolver todo y consentimiento | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
-| `RevokeResolveAllConsent` | Resolver todo y consentimiento | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `BeginResolveAll` | Resolver todo y consentimiento | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
+| `RespondResolveAllConsent` | Resolver todo y consentimiento | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
+| `RevokeResolveAllConsent` | Resolver todo y consentimiento | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
 | `SayPhrase` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
 | `UnAction` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
 | `Concede` | Observaciones, concesión y permisos | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `Debug` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
 | `GrantDebugPermission` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
 | `RevokeDebugPermission` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
-| `DeclareShortcut` | Atajos y propuestas | P | — | — | — | Contrato individual pendiente |
-| `RespondToShortcut` | Atajos y propuestas | P | — | — | — | Contrato individual pendiente |
-| `DeclineShortcut` | Atajos y propuestas | P | — | — | — | Contrato individual pendiente |
-| `PrecastCopyShortcut` | Atajos y propuestas | P | — | — | — | Contrato individual pendiente |
+| `DeclareShortcut` | Atajos y propuestas | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
+| `RespondToShortcut` | Atajos y propuestas | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
+| `DeclineShortcut` | Atajos y propuestas | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
+| `PrecastCopyShortcut` | Atajos y propuestas | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
 | `RollPlanarDie` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
 | `PlayLand` | Acciones de prioridad y lanzamiento | C parcial | W parcial | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); solo supervivencia tras preferencia |
 | `CastSpell` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
