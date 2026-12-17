@@ -80,7 +80,7 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `ChooseMeldPair` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChooseEntryAttackTarget` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ArrangeLibraryTop` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `SelectCards` | Elecciones, selección y resolución | C parcial | I | — | — | — | [Recorridos y continuaciones pendientes](cp1-selection-audit.md) |
+| `SelectCards` | Elecciones, selección y resolución | C parcial | I | — | — | — | [Recorridos previos](cp1-selection-audit.md); [matriz de pago, descarte y movimientos](cp1-select-cards-work.md) |
 | `SelectCoinFlips` | Elecciones, selección y resolución | C completo | I | — | — | — | [Azar y dungeon](transmutation.md#cp1--resultados-de-azar-y-decisiones-de-dungeon) |
 | `SelectDieRolls` | Elecciones, selección y resolución | C completo | I | — | — | — | [Azar y dungeon](transmutation.md#cp1--resultados-de-azar-y-decisiones-de-dungeon) |
 | `ChooseOutsideGameCards` | Elecciones, selección y resolución | C completo | I | — | — | — | [Auditoría estática y límite de suspensión](cp1-selection-audit.md#chooseoutsidegamecards-auditoría-estática-cerrada-con-límites-de-suspensión) |
