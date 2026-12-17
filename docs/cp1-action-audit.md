@@ -2,7 +2,7 @@
 
 Este índice cubre los **145 nombres distintos** de `GameAction` (146 ramas TypeScript: `TapForConvoke` aparece dos veces). Es un registro de seguimiento, **no una auditoría exhaustiva terminada**. Las familias proceden del inventario, no implican igualdad semántica ni certificación.
 
-**C parcial**: rutas concretas inspeccionadas en las tablas referenciadas, no toda variante; **P**: faltan revisión individual y contrato; **W**, **K**, **S**: al menos un escenario de esa variante o suboperación con WASM, Worker o simulación, respectivamente, no cobertura completa. **Servidor**: ninguna fila tiene integración real comprobada; no se marca como aprobada. Las celdas `—` significan sin evidencia registrada aquí, no prueba de ausencia de tests.
+**C completo**: recorrido y contrato estáticos examinados, incluidos límites conocidos, no garantía de corrección ni ejecución integral; **C parcial**: rutas concretas inspeccionadas en las tablas referenciadas, no toda variante; **P**: faltan revisión individual y contrato; **W**, **K**, **S**: al menos un escenario de esa variante o suboperación con WASM, Worker o simulación, respectivamente, no cobertura completa. **Servidor**: ninguna fila tiene integración real comprobada; no se marca como aprobada. Las celdas `—` significan sin evidencia registrada aquí, no prueba de ausencia de tests.
 
 Las reglas comunes de cola, cancelación, replay y autoridad están en [la matriz principal](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual). Su aplicación concreta a las filas P, incluidos turnos, prioridad, identidad y eventos invalidantes, sigue **pendiente**. Las tablas de pago y de inicio indicadas abajo desglosan las rutas C parcial; la tabla principal distingue los subcasos standing, Add, Remove y concesión. El hecho de que una acción se nombre en un inventario no la convierte en auditada.
 
@@ -18,19 +18,19 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `SetMayTriggerAutoChoice` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `SetReplacementAutoChoice` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `SetTriggerOrderTemplate` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); solo ClearAll |
-| `BeginResolveAll` | Resolver todo y consentimiento | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
-| `RespondResolveAllConsent` | Resolver todo y consentimiento | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
-| `RevokeResolveAllConsent` | Resolver todo y consentimiento | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
+| `BeginResolveAll` | Resolver todo y consentimiento | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
+| `RespondResolveAllConsent` | Resolver todo y consentimiento | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
+| `RevokeResolveAllConsent` | Resolver todo y consentimiento | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
 | `SayPhrase` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
 | `UnAction` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
 | `Concede` | Observaciones, concesión y permisos | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `Debug` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
 | `GrantDebugPermission` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
 | `RevokeDebugPermission` | Observaciones, concesión y permisos | P | — | — | — | Contrato individual pendiente |
-| `DeclareShortcut` | Atajos y propuestas | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
-| `RespondToShortcut` | Atajos y propuestas | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
-| `DeclineShortcut` | Atajos y propuestas | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
-| `PrecastCopyShortcut` | Atajos y propuestas | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-16-mano-y-atajos) |
+| `DeclareShortcut` | Atajos y propuestas | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
+| `RespondToShortcut` | Atajos y propuestas | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
+| `DeclineShortcut` | Atajos y propuestas | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
+| `PrecastCopyShortcut` | Atajos y propuestas | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
 | `RollPlanarDie` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
 | `PlayLand` | Acciones de prioridad y lanzamiento | C parcial | W parcial | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); solo supervivencia tras preferencia |
 | `CastSpell` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
