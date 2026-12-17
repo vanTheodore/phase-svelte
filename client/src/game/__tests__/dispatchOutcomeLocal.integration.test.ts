@@ -145,6 +145,86 @@ it.each([
     .toEqual({ type: "Priority", data: { player: 1 } });
 });
 
+const standingClears: GameAction[] = [
+  { type: "SetPriorityYield", data: { op: { type: "ClearAll" } } },
+  { type: "SetTriggerOrderTemplate", data: { op: { type: "ClearAll" } } },
+];
+
+it.each(standingClears)("keeps $type clear across an actual turn boundary in the same game", async clear => {
+  await seed(`priority-clear-turn-${clear.type}`, endCheckpoint);
+  const before = useGameStore.getState().gameState!.turn_number;
+  const { held, reached, release } = holdMutation();
+  const passAtEnd = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const queued = dispatchActionWithOutcome(clear, 0);
+  release.resolve();
+  await expect(passAtEnd).resolves.toEqual({ status: "applied" });
+  await expect(queued).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  expect(held.mock.calls[1][0].command).toEqual({ kind: "action", actor: 0, action: clear });
+  expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.turn_number).toBeGreaterThan(before);
+});
+
+it.each(standingClears)("does not send an old $type clear into a replacement session", async clear => {
+  await seed(`priority-clear-old-${clear.type}`, mainCheckpoint);
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const queued = dispatchActionWithOutcome(clear, 0);
+  try {
+    useGameStore.getState().reset();
+    release.resolve();
+    await first;
+    await seed(`priority-clear-new-${clear.type}`, mainCheckpoint);
+    await expect(queued).resolves.toMatchObject({ status: "superseded" });
+    expect(held).toHaveBeenCalledOnce();
+    expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.waiting_for)
+      .toEqual({ type: "Priority", data: { player: 0 } });
+  } finally {
+    release.resolve();
+    await first;
+  }
+});
+
+it.each(["ThisObject", "AllCopies"] as const)("does not extend the clear exemption to a queued yield Add (%s)", async scope => {
+  await seed(`priority-yield-add-${scope}`, mainCheckpoint);
+  // This fixture has no triggered ability from this source. The engine admits
+  // Add as a no-op, but it must not inherit ClearAll's queue exemption.
+  const add: GameAction = { type: "SetPriorityYield", data: { op: { type: "Add", data: { source_id: 999, scope } } } };
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const queued = dispatchActionWithOutcome(add, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(queued).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+  expect(held).toHaveBeenCalledOnce();
+  expect(submit_action(0, add).status).toBe("applied");
+  expect(((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.priority_yields ?? []))
+    .not.toContainEqual(expect.objectContaining({ player: 0 }));
+});
+
+it.each(standingClears)("fences a queued $type clear during a real state-loss recovery", async clear => {
+  await seed(`priority-clear-recovery-${clear.type}`, mainCheckpoint);
+  const mutate = adapter.mutateLocal.bind(adapter);
+  const reached = defer<void>();
+  const release = defer<void>();
+  const calls = vi.spyOn(adapter, "mutateLocal").mockImplementationOnce(async (request, admit) => {
+    reached.resolve();
+    await release.promise;
+    return mutate(request, admit);
+  });
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const queued = dispatchActionWithOutcome(clear, 0);
+  clear_game_state();
+  release.resolve();
+  await expect(queued).resolves.toEqual({ status: "superseded", cause: "recovery" });
+  await first;
+  expect(calls.mock.calls.every(([request]) => request.command.kind !== "action" || request.command.action.type !== clear.type)).toBe(true);
+  expect(getLocalGameBinding()).toBeTruthy();
+});
+
 it("does not treat identical standing preferences as duplicate decision responses", async () => {
   await seed("priority-real-repeat-preference", mainCheckpoint);
   const preference: GameAction = { type: "SetPhaseStops", data: { stops: [{ phase: "End", scope: "AllTurns" }] } };

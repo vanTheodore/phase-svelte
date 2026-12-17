@@ -626,6 +626,10 @@ function selectedPositionRefused(next: PendingLocalAction): boolean {
 
 function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | null {
   if (!isBoundGameSessionCurrent(next.session)) return "queue-dropped";
+  // Standing preferences may cross positions within one game, not the loss or
+  // replacement of the local installation where they were selected. Check the
+  // captured binding before any standing/UnAction early return.
+  if (next.selection && !isLocalGameBindingCurrent(next.selection.binding)) return "queue-dropped";
   if (next.action.type === "PassTurnInteraction") {
     return !selectedPositionRefused(next) && passTurnActorAuthorized(next.actor) && passTurnStillApplies(next.action.submission) ? null : "queue-dropped";
   }
