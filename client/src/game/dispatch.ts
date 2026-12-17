@@ -672,6 +672,17 @@ function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | 
   if (next.action.type === "SetPriorityPassingMode" && next.action.data.mode === "AutoPass"
     && (next.stillWanted?.() === false || autoPassBoundaryCrossed(next.action.data.boundary))) return "queue-dropped";
   if (isStandingLocalAction(next.action)) return null;
+  if (next.action.type === "Concede" && next.selection) {
+    const state = useGameStore.getState();
+    const prompt = state.waitingFor?.type;
+    // CR 104.3a / 723.6: a player may concede only themself, at any
+    // priority, but a delayed concession must not cross a game boundary in a
+    // match. Require the original local installation/game, not just the turn.
+    return !selectedPositionRefused(next) && next.action.data.player_id === next.actor
+      && state.localPosition?.gameNumber === next.selection.position.gameNumber
+      && prompt !== undefined && prompt !== "GameOver" && prompt !== "BetweenGamesSideboard"
+      && prompt !== "BetweenGamesChoosePlayDraw" ? null : "queue-dropped";
+  }
   if (next.action.type === "SetPriorityYield" && next.action.data.op.type === "Add") {
     if (next.yieldStackEntry === undefined || selectedPositionRefused(next)) return "queue-dropped";
     // The engine resolves Add against the topmost matching live trigger. If

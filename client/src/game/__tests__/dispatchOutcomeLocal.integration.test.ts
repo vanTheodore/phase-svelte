@@ -255,6 +255,35 @@ it.each(["ThisObject", "AllCopies"] as const)("does not add yield %s for an actu
   expect(state.priority_yields ?? []).toEqual([]);
 });
 
+it("retains a player's concession when real priority changes before its turn in the queue", async () => {
+  await seed("priority-queued-concession", mainCheckpoint);
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const concession = dispatchActionWithOutcome({ type: "Concede", data: { player_id: 0 } }, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(concession).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.match_score?.p1_wins).toBe(1);
+});
+
+it("does not carry a queued concession into the next game after a real opponent concession", async () => {
+  await seed("priority-concession-game-boundary", mainCheckpoint);
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome({ type: "Concede", data: { player_id: 1 } }, 1);
+  await reached.promise;
+  const queued = dispatchActionWithOutcome({ type: "Concede", data: { player_id: 0 } }, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(queued).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+  expect(held).toHaveBeenCalledOnce();
+  const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(state.waiting_for.type).toBe("BetweenGamesSideboard");
+  expect(state.match_score?.p0_wins).toBe(1);
+  expect(state.match_score?.p1_wins).toBe(0);
+});
+
 it("retains a still-valid land play across a real standing-preference position change", async () => {
   await seed("priority-real-valid-land", mainCheckpoint);
   const chosen = useGameStore.getState().legalActions.find(action => action.type === "PlayLand");
