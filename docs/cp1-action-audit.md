@@ -46,15 +46,15 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `DeclareCompanion` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
 | `CompanionToHand` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
 | `EndContinuousEffect` | Acciones de prioridad y lanzamiento | P | — | — | — | Contrato individual pendiente |
-| `DeclareAttackers` | Combate | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-17-declaraciones-y-decisiones-de-combate) |
-| `DeclareBlockers` | Combate | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-17-declaraciones-y-decisiones-de-combate) |
-| `AssignCombatDamage` | Combate | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-17-declaraciones-y-decisiones-de-combate) |
-| `AssignBlockerDamage` | Combate | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-17-declaraciones-y-decisiones-de-combate) |
-| `PayCombatTax` | Combate | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-17-declaraciones-y-decisiones-de-combate) |
-| `ChooseUntap` | Combate | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-17-declaraciones-y-decisiones-de-combate) |
-| `ChooseExert` | Combate | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-17-declaraciones-y-decisiones-de-combate) |
-| `ChooseEnlist` | Combate | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-17-declaraciones-y-decisiones-de-combate) |
-| `HarmonizeTap` | Combate | C parcial | — | — | — | [Rutas y límites](transmutation.md#cp1--incremento-17-declaraciones-y-decisiones-de-combate) |
+| `DeclareAttackers` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
+| `DeclareBlockers` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
+| `AssignCombatDamage` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
+| `AssignBlockerDamage` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
+| `PayCombatTax` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
+| `ChooseUntap` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
+| `ChooseExert` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
+| `ChooseEnlist` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
+| `HarmonizeTap` | Combate | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-de-declaraciones-y-costes) |
 | `ChooseActivationCostBranch` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
 | `TapLandForMana` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
 | `ActivateManaSource` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
