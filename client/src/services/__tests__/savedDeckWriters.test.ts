@@ -7,6 +7,8 @@ import { adoptFeedDeck, unsubscribe } from "../feedService";
 import { importBackupFromFile, type PhaseBackupV1 } from "../backup";
 import {
   getDeckMeta,
+  createFolder,
+  setDeckFolder,
   listFolders,
   loadDeckOrigins,
   removeDeckMeta,
@@ -17,6 +19,7 @@ import {
   type DeckFolder,
 } from "../../constants/storage";
 import { useDeckFolders } from "../../hooks/useDeckFolders";
+import { duplicateDeck } from "../../../../client-svelte/src/lib/deck/library";
 import { SavedDeckChangedError, setSavedDeckTxnLockWaitForTests, withSavedDeckLibrary } from "../savedDeckTransaction";
 import { useAppNotificationStore } from "../../stores/appToastStore";
 import {
@@ -566,5 +569,27 @@ describe("saveBuilderDeck with a protected destination", () => {
     expect(localStorage.getItem("phase-active-deck")).toBe("Old");
     expect(getDeckMeta("New")?.addedAt).toBe(1234);
     expect(ref.current).toBe(snapshot);
+  });
+});
+
+
+describe("Svelte duplicate metadata", () => {
+  it("reads folder metadata only after acquiring the library lock", async () => {
+    localStorage.setItem(STORAGE_KEY_PREFIX + "Deck", "DATA");
+    const folder = await withSavedDeckLibrary(txn => createFolder(txn, "Control"));
+    expect(folder).not.toBeNull();
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const holder = withSavedDeckLibrary(async txn => {
+      await held;
+      setDeckFolder(txn, "Deck", folder!.id);
+    });
+    await vi.waitFor(async () => expect((await navigator.locks.query()).held).toHaveLength(1));
+    const copy = duplicateDeck({ name: "Deck", raw: "DATA" });
+    await vi.waitFor(async () => expect((await navigator.locks.query()).pending).toHaveLength(1));
+    release();
+    await holder;
+    const name = await copy;
+    expect(getDeckMeta(name)?.folderId).toBe(folder!.id);
   });
 });
