@@ -609,7 +609,12 @@ export function replaysAfterRecovery(action: DispatchCommand): boolean {
 function isStandingLocalAction(action: DispatchCommand): boolean {
   return action.type === "SetPhaseStops" || action.type === "SetPriorityPassingMode"
     || action.type === "CancelAutoPass" || action.type === "SetMayTriggerAutoChoice"
-    || action.type === "SetReplacementAutoChoice";
+    || action.type === "SetReplacementAutoChoice"
+    // These clears are actor-scoped and accepted at any WaitingFor by the
+    // engine. A yield Add, unlike ClearAll, names a live stack source and must
+    // not inherit this exemption merely because it is also a preference.
+    || (action.type === "SetPriorityYield" && action.data.op.type === "ClearAll")
+    || (action.type === "SetTriggerOrderTemplate" && action.data.op.type === "ClearAll");
 }
 
 /** A queued action selected at a position whose publication was refused. */

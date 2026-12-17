@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import init, { clear_game_state, export_game_state_json, initialize_game, submit_action } from "@wasm/engine";
+import init, { clear_game_state, export_game_state_json, initialize_game, submit_action, submit_interaction_js } from "@wasm/engine";
 import { WasmAdapter } from "../../adapter/wasm-adapter";
 import type { GameAction, LocalMutationResult, TrustedGameStateEnvelope } from "../../adapter/types";
 import * as gameStoreModule from "../../stores/gameStoreCore";
@@ -106,6 +106,66 @@ function holdMutation() {
 }
 
 const rawPassTurn: GameAction = { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } };
+
+it("retains a still-valid land play across a real standing-preference position change", async () => {
+  await seed("priority-real-valid-land", mainCheckpoint);
+  const chosen = useGameStore.getState().legalActions.find(action => action.type === "PlayLand");
+  expect(chosen?.type).toBe("PlayLand");
+  const oldPosition = useGameStore.getState().localPosition?.position;
+  const { held, reached, release } = holdMutation();
+  const preference = dispatchActionWithOutcome({ type: "SetPhaseStops", data: { stops: [] } }, 0);
+  await reached.promise;
+  const play = dispatchActionWithOutcome(chosen!, 0);
+  release.resolve();
+  await expect(preference).resolves.toEqual({ status: "applied" });
+  await expect(play).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  expect(held.mock.calls[1][0].command).toEqual({ kind: "action", actor: 0, action: chosen });
+  expect(held.mock.calls[1][0].expectedPosition).not.toBe(oldPosition);
+  const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  if (!chosen || chosen.type !== "PlayLand") throw new Error("Expected the land selection");
+  expect(state.players[0].hand).not.toContain(chosen.data.object_id);
+});
+
+it.each([
+  { type: "SetPriorityYield", data: { op: { type: "ClearAll" } } },
+  { type: "SetTriggerOrderTemplate", data: { op: { type: "ClearAll" } } },
+] as GameAction[])("keeps a queued $type clear after real priority changes", async clear => {
+  await seed(`priority-real-clear-${clear.type}`, mainCheckpoint);
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const second = dispatchActionWithOutcome(clear, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(second).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  expect(held.mock.calls[1][0].command).toEqual({ kind: "action", actor: 0, action: clear });
+  expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.waiting_for)
+    .toEqual({ type: "Priority", data: { player: 1 } });
+});
+
+it("does not treat identical standing preferences as duplicate decision responses", async () => {
+  await seed("priority-real-repeat-preference", mainCheckpoint);
+  const preference: GameAction = { type: "SetPhaseStops", data: { stops: [{ phase: "End", scope: "AllTurns" }] } };
+  expect(submit_action(0, preference).status).toBe("applied");
+  expect(submit_action(0, preference).status).toBe("applied");
+  const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(state.phase_stops?.[0]).toEqual([{ phase: "End", scope: "AllTurns" }]);
+});
+
+it("rejects a duplicate old pass interaction after the real engine changes its decision", async () => {
+  await seed("priority-real-duplicate-interaction", mainCheckpoint);
+  const old = useGameStore.getState().gameState?.derived?.pass_submission;
+  expect(old).toBeTruthy();
+  const first = submit_interaction_js(0, old);
+  expect(first.status).toBe("applied");
+  const afterFirst = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  expect(afterFirst.state.waiting_for).toEqual({ type: "Priority", data: { player: 1 } });
+  const duplicate = submit_interaction_js(0, old);
+  expect(duplicate.status).toBe("rejected");
+  expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state).toEqual(afterFirst.state);
+});
 
 it("rejects a queued raw Pass turn when the real engine crosses the turn boundary", async () => {
   await seed("priority-real-turn-boundary", endCheckpoint);
