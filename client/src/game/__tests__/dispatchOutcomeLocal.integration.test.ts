@@ -290,6 +290,17 @@ it("rebuilds game-two yield storage while preserving the real match and its phas
   expect(next.match_score?.p0_wins).toBe(1);
   expect(next.priority_yields ?? []).toEqual([]);
   expect(next.phase_stops).toEqual(before.phase_stops);
+  for (const actor of [chooser.data.player, 1 - chooser.data.player]) {
+    expect(submit_action(actor, keep).status).toBe("applied");
+  }
+  expect(submit_action(0, { type: "Debug", data: { type: "CreateCard", data: {
+    card_name: "Elvish Visionary", owner: 0, zone: "Battlefield", run_etb: true,
+    nonlegendary: false, creation_kind: "Card", count: 1,
+  } } }).status).toBe("applied");
+  const newTrigger = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.stack
+    .find(item => item.kind.type === "TriggeredAbility");
+  expect(newTrigger).toBeDefined();
+  expect({ source: newTrigger!.source_id, id: newTrigger!.id }).toEqual({ source: entry.source_id, id: entry.id });
 });
 
 it("retains a player's concession when real priority changes before its turn in the queue", async () => {
