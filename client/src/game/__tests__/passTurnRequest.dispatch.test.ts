@@ -383,6 +383,36 @@ describe("queued actor preference session identity", () => {
   });
 });
 
+describe("queued yield Add game identity", () => {
+  it.each(["ThisObject", "AllCopies"] as const)("does not target matching IDs in the next game of the same session (%s)", async scope => {
+    const stack = [buildStackEntry({ id: 41, source_id: 7, kind: {
+      type: "TriggeredAbility", data: { source_id: 7, ability: { targets: [] } },
+    } })];
+    const firstBoard: GameState = { ...clicked, game_number: 1, stack };
+    const nextBoard: GameState = { ...clicked, game_number: 2, stack };
+    let published = firstBoard;
+    const { adapter, actions } = seed(firstBoard, { after: () => published });
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => {
+      actions.push(action);
+      if (action.type === "SetPhaseStops") { entered(); await gate; }
+      return { events: [] };
+    });
+    const first = dispatchActionWithOutcome({ type: "SetPhaseStops", data: { stops: [] } }, 0);
+    await started;
+    const queued = dispatchActionWithOutcome({ type: "SetPriorityYield", data: { op: {
+      type: "Add", data: { source_id: 7, scope },
+    } } }, 0);
+    published = nextBoard;
+    release();
+    await first;
+    await expect(queued).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+    expect(actions.map(action => action.type)).toEqual(["SetPhaseStops"]);
+  });
+});
+
 describe("queued yield Add session identity", () => {
   it("does not send to a successor session even when its source and stack entry IDs coincide", async () => {
     // Simulated legacy adapter: there is no typed local installation binding.

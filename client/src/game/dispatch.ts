@@ -174,6 +174,8 @@ interface PendingLocalAction {
   rawPassTurn?: RawPassTurnBinding;
   /** Topmost triggered entry the engine would resolve for a queued yield Add. */
   yieldStackEntry?: number;
+  /** Stack IDs are allocated within a game and may be reused in a match. */
+  yieldGameNumber?: number;
   /** Set for an outcome caller: published at the decision, before the promise settles. */
   observer?: OutcomeObserver;
   /** The submitting gesture owns its refusal feedback: no generic toast. */
@@ -687,10 +689,12 @@ function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | 
       && prompt !== "BetweenGamesChoosePlayDraw" ? null : "queue-dropped";
   }
   if (next.action.type === "SetPriorityYield" && next.action.data.op.type === "Add") {
-    if (next.yieldStackEntry === undefined || selectedPositionRefused(next)) return "queue-dropped";
-    // The engine resolves Add against the topmost matching live trigger. If
-    // that entry changed, a raw source id could latch a different ability.
-    return yieldSourceStackEntry(useGameStore.getState().gameState, next.action) === next.yieldStackEntry
+    const state = useGameStore.getState().gameState;
+    if (next.yieldStackEntry === undefined || next.yieldGameNumber === undefined || !state
+      || (state.game_number ?? 1) !== next.yieldGameNumber || selectedPositionRefused(next)) return "queue-dropped";
+    // GameState is rebuilt between games and its stack IDs can be reused.
+    // Within the same game, the topmost matching live trigger must also match.
+    return yieldSourceStackEntry(state, next.action) === next.yieldStackEntry
       ? null : "queue-dropped";
   }
   if (next.action.type === "UnAction") {
@@ -1535,6 +1539,8 @@ async function admitAction(
         automated,
         pass,
         yieldStackEntry: yieldSourceStackEntry(currentDecision.gameState, submittedAction),
+        yieldGameNumber: submittedAction.type === "SetPriorityYield" && submittedAction.data.op.type === "Add" && currentDecision.gameState
+          ? currentDecision.gameState.game_number ?? 1 : undefined,
         rawPassTurn: submittedAction.type === "SetAutoPass" && currentDecision.gameState && currentWaitingFor
           ? { turn: currentDecision.gameState.turn_number, priorityPlayer: currentDecision.gameState.priority_player,
               window: currentDecision.gameState.derived?.priority_window_identity, seq: currentDecision.lastCommittedSeq,
