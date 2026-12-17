@@ -913,7 +913,7 @@ La ruta WASM directa deserializa `GameAction` y aplica `apply_with_rejection` ([
 
 ### CP1 — selección de permanentes y relaciones durante la resolución
 
-**Alcance del lote original:** se promovieron 16 variantes; el [control posterior](#cp1--control-semántico-del-lote-bcd4c6c) mantiene 15 y baja `CipherEncode` a parcial. Se agrupan solo donde comparten continuación; las decisiones de leyenda, Soulbond, Cipher, Mutate, Rooms y slots tienen autoridades distintas. El inventario más amplio «Elecciones, selección y resolución» **no está completo**: `SelectCards`, `SelectTargets` y `ChooseTarget` tienen múltiples rutas y ahora están [parciales](cp1-selection-audit.md); `RetargetSpell`, entre otras, sigue pendiente. No se ejecutaron pruebas, no se modificó comportamiento y no se infiere corrección integral a partir de leer código.
+**Alcance del lote original:** se promovieron 16 variantes; el [control posterior](#cp1--control-semántico-del-lote-bcd4c6c) mantuvo 15 y bajó `CipherEncode` a parcial; una investigación aún posterior la cerró estáticamente con un límite explícito. Se agrupan solo donde comparten continuación; las decisiones de leyenda, Soulbond, Cipher, Mutate, Rooms y slots tienen autoridades distintas. El inventario más amplio «Elecciones, selección y resolución» **no está completo**: `SelectCards`, `SelectTargets` y `ChooseTarget` tienen múltiples rutas y ahora están [parciales](cp1-selection-audit.md); `RetargetSpell`, entre otras, sigue pendiente. No se ejecutaron pruebas, no se modificó comportamiento y no se infiere corrección integral a partir de leer código.
 
 #### Recorrido compartido y límites de identidad
 
@@ -963,6 +963,8 @@ Las tres acciones contestan a variantes de `ChooseAndSacrificeRest`, pero **no t
 **Límites aún abiertos:** `SetPriorityYield::Remove` y revocaciones diferidas, y el contraste entre fence local de `Concede` y rutas raw/remotas, conservan su estado anterior ([auditoría previa](#cp1--yield-concesión-y-decisiones-de-maná)). Ninguna referencia de esta sección es una prueba de comportamiento ejecutada.
 
 ### CP1 — control semántico del lote bcd4c6c
+
+**Actualización posterior:** la investigación de la pausa de `CipherEncode` se completó estáticamente; véase la [ruta de reemplazo y su límite condicional](cp1-selection-audit.md#familia-cipher-recorrido-estático-cerrado-no-certificado-por-ejecución). El texto siguiente conserva la decisión histórica del checkpoint `d1bc6ec`.
 
 Revisión posterior del lote de 16: **15 mantienen «auditada estáticamente»; `CipherEncode` pasa a «parcial»**. El cambio no afirma un fallo: falta cerrar el comportamiento de la aceptación si la autoexiliación se suspende y después se entrega. En [finish_encode](../crates/engine/src/game/cipher.rs#L111), el vínculo se crea solo si la llamada vuelve inmediatamente con `Completed(Moved)` y la carta está en exilio; ante `NeedsChoice` se propaga la pausa ([handler](../crates/engine/src/game/cipher.rs#L289)). La búsqueda estática de `add_encode_link` encontró únicamente su definición y esa llamada; no se ha trazado una continuación que añada el vínculo después de esa pausa, ni demostrado que tal pausa sea alcanzable con el corpus actual. No se realizaron pruebas.
 
