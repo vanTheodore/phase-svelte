@@ -2,9 +2,9 @@
 
 Este índice cubre los **145 nombres distintos** de `GameAction` (146 ramas TypeScript: `TapForConvoke` aparece dos veces). Es un registro de seguimiento, **no una auditoría exhaustiva terminada**. Las familias proceden del inventario, no implican igualdad semántica ni certificación.
 
-**Estado actual: 79/145 auditadas estáticamente; 66 sin cerrar** (0 revisiones parciales y 66 pendientes). No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
+**Estado actual: 82/145 auditadas estáticamente; 63 sin cerrar** (1 revisión parcial y 62 pendientes). No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
 
-**C completo** = estado final **auditada estáticamente**: recorrido y contrato estáticos examinados, incluidos límites conocidos, no garantía de corrección ni ejecución integral; **C parcial**: estado de trabajo, rutas concretas inspeccionadas en las tablas referenciadas, no toda variante; **P**: faltan revisión individual y contrato; **W**, **K**, **S**: al menos un escenario de esa variante o suboperación con WASM, Worker o simulación, respectivamente, no cobertura completa ni clasificación de ejecución integral. **Servidor**: ninguna fila tiene integración real comprobada; no se marca como aprobada. Las celdas `—` significan sin evidencia registrada aquí, no prueba de ausencia de tests.
+**C completo** = **auditada estáticamente**: recorrido y contrato estáticos examinados, incluidos límites conocidos, no garantía de corrección ni ejecución integral; **C parcial** = **parcial**: existe información, pero faltan partes relevantes del recorrido; **P** = **pendiente**: sin revisión individual suficiente; **E** = **verificada mediante ejecución** en el alcance explícitamente indicado (ninguna fila tiene esta clasificación); **W**, **K**, **S**: al menos un escenario de esa variante o suboperación con WASM, Worker o simulación, respectivamente, no cobertura completa ni clasificación de ejecución integral. **Servidor**: ninguna fila tiene integración real comprobada; no se marca como aprobada. Las celdas `—` significan sin evidencia registrada aquí, no prueba de ausencia de tests.
 
 Las reglas comunes de cola, cancelación, replay y autoridad están en [la matriz principal](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual). Su aplicación concreta a las filas P, incluidos turnos, prioridad, identidad y eventos invalidantes, sigue **pendiente**. Las tablas de pago y de inicio indicadas abajo desglosan las rutas C parcial; la tabla principal distingue los subcasos standing, Add, Remove y concesión. El hecho de que una acción se nombre en un inventario no la convierte en auditada.
 
@@ -75,16 +75,16 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `ChoosePlayDraw` | Inicio de partida y entre partidas | C completo | W parcial | — | — | [Inicio](transmutation.md#cp1--auditoría-estática-de-inicio-y-transición-de-match); transición BO3, no retry |
 | `ChooseStartingPlayer` | Inicio de partida y entre partidas | C completo | — | — | — | [Inicio](transmutation.md#cp1--auditoría-estática-de-inicio-y-transición-de-match) |
 | `ChooseDrawStepPlayer` | Inicio de partida y entre partidas | C completo | — | — | — | [Inicio](transmutation.md#cp1--auditoría-estática-de-inicio-y-transición-de-match) |
-| `ChooseMeldPair` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
-| `ChooseEntryAttackTarget` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
+| `ChooseMeldPair` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
+| `ChooseEntryAttackTarget` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ArrangeLibraryTop` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `SelectCards` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `SelectCoinFlips` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `SelectDieRolls` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `SelectCoinFlips` | Elecciones, selección y resolución | C completo | — | — | — | [Azar y dungeon](transmutation.md#cp1--resultados-de-azar-y-decisiones-de-dungeon) |
+| `SelectDieRolls` | Elecciones, selección y resolución | C completo | — | — | — | [Azar y dungeon](transmutation.md#cp1--resultados-de-azar-y-decisiones-de-dungeon) |
 | `ChooseOutsideGameCards` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `SelectTargets` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseTarget` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `ChoosePair` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
+| `ChoosePair` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChooseReplacement` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseReplacementAndRemember` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseEntryController` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
@@ -97,7 +97,7 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `ChoosePile` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseBranch` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `SubmitLifeRedistribution` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `ChooseDamageSource` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
+| `ChooseDamageSource` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `SelectModes` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `DecideOptionalCost` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `RespondToSpliceOffer` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
@@ -105,8 +105,8 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `ChooseModalFace` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseAlternativeCast` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseCastingVariant` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `KeepAllCopyTargets` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
-| `ChoosePermanentTypeSlot` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
+| `KeepAllCopyTargets` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
+| `ChoosePermanentTypeSlot` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `CastSpellForFree` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `CastSpellAsMiracle` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `CastSpellAsMadness` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
@@ -118,9 +118,9 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `DecideOptionalEffectAndRemember` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `PayUnlessCost` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseUnlessCostBranch` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `ChooseRingBearer` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
-| `ChooseLegend` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
-| `ChooseBattleProtector` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
+| `ChooseRingBearer` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
+| `ChooseLegend` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
+| `ChooseBattleProtector` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChooseSecretAgendaNames` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `DiscoverChoice` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `GraveyardPaidCastChoice` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
@@ -128,8 +128,8 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `RippleChoice` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `FreeCastWindowChoice` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseTopOrBottom` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `ChooseMutateMergeSide` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
-| `CipherEncode` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
+| `ChooseMutateMergeSide` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
+| `CipherEncode` | Elecciones, selección y resolución | C parcial | — | — | — | [Control semántico: falta cierre tras pausa](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChooseClashOpponent` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseZoneOpponentChooser` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChoosePileOpponent` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
@@ -143,14 +143,14 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `ChooseCountersToRemove` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `RetargetSpell` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `LearnDecision` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `ChooseDungeon` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `ChooseDungeonRoom` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
+| `ChooseDungeon` | Elecciones, selección y resolución | C completo | — | — | — | [Azar y dungeon](transmutation.md#cp1--resultados-de-azar-y-decisiones-de-dungeon) |
+| `ChooseDungeonRoom` | Elecciones, selección y resolución | C completo | — | — | — | [Azar y dungeon](transmutation.md#cp1--resultados-de-azar-y-decisiones-de-dungeon) |
 | `ChooseSpecializeColor` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
-| `UnlockRoomDoor` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
-| `ChooseRoomDoor` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
-| `SelectCategoryPermanents` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
-| `ChooseKeptCreatures` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
-| `ChooseKeptPermanents` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución) |
+| `UnlockRoomDoor` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
+| `ChooseRoomDoor` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
+| `SelectCategoryPermanents` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
+| `ChooseKeptCreatures` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
+| `ChooseKeptPermanents` | Elecciones, selección y resolución | C completo | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChooseX` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `CastPreparedCopy` | Elecciones, selección y resolución | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
 | `CastParadigmCopy` | Elecciones, selección y resolución | C completo | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
