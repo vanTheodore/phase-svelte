@@ -13,6 +13,8 @@
   import ZoneViewer from '../../lib/zone/ZoneViewer.svelte';
   import DiscardChoice from '../../lib/choice/DiscardChoice.svelte';
   import MulliganBottom from '../../lib/choice/MulliganBottom.svelte';
+  import ChooseX from '../../lib/choice/ChooseX.svelte';
+  import { chooseXOffer, chooseXSubmission, type ChooseXOffer } from '../../lib/choice/chooseX';
   import { mulliganBottomOffer, mulliganBottomSubmission } from '../../lib/choice/mulliganBottom';
   import type { ExactCardSelectionOffer } from '../../../../client/src/viewmodel/discardSelection';
   import AttackChoice from '../../lib/choice/AttackChoice.svelte';
@@ -88,6 +90,12 @@
   let inspectedId = $state<ObjectId | null>(null);
   let reviewingGame = $state(false);
   let viewingZone = $state<{ zone: 'library' | 'graveyard' | 'exile'; player: number } | null>(null);
+
+  function liveChooseX() {
+    const current = useGameStore.getState();
+    return chooseXOffer(current.waitingFor, current.viewerInteraction, current.gameState, getPlayerId(), current.gameSessionGeneration, current.engineCommitEpoch, current.legalActions.some(action => action.type === 'CancelCast'));
+  }
+  let xOffer = $derived.by(() => { $game; return getCanActForWaitingState() ? liveChooseX() : null; });
 
   let bottomOffer = $derived.by(() => {
     const current = $game;
@@ -196,6 +204,24 @@
       if (result.status !== 'applied') error = 'This decision is no longer available.';
     } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
     finally { busy = false; }
+  }
+  async function confirmX(offer: ChooseXOffer, value: number) {
+    if (!session || busy) return;
+    const live = liveChooseX();
+    const submission = chooseXSubmission(offer, value);
+    if (!live || live.key !== offer.key || !submission || !getCanActForWaitingState()) { error = 'This decision is no longer available.'; return; }
+    busy = true; error = '';
+    try {
+      const result = await dispatchInteraction(submission, getPlayerId());
+      if (result.status !== 'applied') error = 'This decision was not accepted.';
+    } catch (cause) { error = cause instanceof Error ? cause.message : String(cause); }
+    finally { busy = false; }
+  }
+  async function cancelX(offer: ChooseXOffer) {
+    if (!session || busy) return;
+    const live = liveChooseX();
+    if (!live || live.key !== offer.key || !live.canCancel || !getCanActForWaitingState()) { error = 'This decision is no longer available.'; return; }
+    await act({ type: 'CancelCast' });
   }
   async function confirmBottom(offer: ExactCardSelectionOffer, selected: InteractionChoiceId[]) {
     if (!session || busy) return;
@@ -350,7 +376,10 @@
 
 {#if started && $game.gameState}
   {@const state = $game.gameState}
-  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!bottomOffer || !!discardOffer || !!attackOffer || !!blockOffer || !!targetOffer || !!manaOffer || !!scry} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  <GameBoard {state} seq={$game.lastCommittedSeq} actions={displayedActions} objectActions={$game.legalActionsByObject} history={$game.logHistory} {busy} {language} implementedSelection={!!xOffer || !!bottomOffer || !!discardOffer || !!attackOffer || !!blockOffer || !!targetOffer || !!manaOffer || !!scry} oninspect={(card) => inspectedId = card.id} onview={(zone, seat) => viewingZone = { zone, player: seat }} onact={(action) => void act(action)} onclose={close} label={actionLabel} />
+  {#if xOffer}
+    {#key xOffer.key}<ChooseX offer={xOffer} {busy} {language} onconfirm={(offer, value) => void confirmX(offer, value)} oncancel={(offer) => void cancelX(offer)} />{/key}
+  {/if}
   {#if bottomOffer}
     {#key bottomOffer.key}<MulliganBottom offer={bottomOffer} {state} {busy} onconfirm={(offer, ids) => void confirmBottom(offer, ids)} />{/key}
   {/if}

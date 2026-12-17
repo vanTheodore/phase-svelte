@@ -1107,3 +1107,9 @@ Verificación en este entorno: `svelte-check` **0 errores/0 avisos** y unitarios
 Se añadió una vista Svelte para la obligación exacta de poner cartas al fondo en `MulliganDecision` y `OpeningHandBottomCards`. La oferta se liga al esquema select del motor y a las identidades opacas emitidas, comprueba asiento autorizado, visibilidad, candidatos y cantidad, excluye el Serum Powder comprometido y vuelve a comprobar la oferta viva antes de enviar. El orden de selección se conserva en la respuesta. La vista reinicia su estado al cambiar la clave de interacción. Los textos nuevos aún no están localizados.
 
 Verificación: `svelte-check` **0 errores/0 avisos** y unitarios **50/50**, incluidos casos sintéticos de selección, asiento, visibilidad, Serum Powder y cambio de epoch. No se ejecutaron pruebas de navegador ni de motor real para este incremento; no se declara integración del flujo ni paridad. El atlas conserva sus estados anteriores hasta contar con evidencia de ejecución. Siguen pendientes las demás decisiones, catálogo, servidor y distribución.
+
+### Continuación — selección de X
+
+Se añadió una vista de `ChooseXValue` para el esquema numérico explícito emitido al jugador autorizado. El valor se valida como entero seguro dentro del rango sin redondear ni ajustar silenciosamente; la respuesta conserva el `interactionId` y se revalida la oferta viva antes de enviar o cancelar. No se expone el nombre de una carta oculta. La cancelación solo se ofrece si la acción correspondiente está disponible. No se ha portado la previsualización del coste variable.
+
+Verificación: `svelte-check` **0 errores/0 avisos**, unitarios **52/52** incluyendo rangos, autoridad, schema y epoch sintéticos. Sin prueba de navegador ni motor real en esta iteración: el atlas sigue marcando la familia como no verificada. La migración y los gates de paridad siguen abiertos.
