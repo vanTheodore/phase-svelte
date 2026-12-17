@@ -2,7 +2,7 @@
 
 Este índice cubre los **145 nombres distintos** de `GameAction` (146 ramas TypeScript: `TapForConvoke` aparece dos veces). Es un registro de seguimiento, **no una auditoría exhaustiva terminada**. Las familias proceden del inventario, no implican igualdad semántica ni certificación.
 
-**Estado actual: 98/145 auditadas estáticamente; 47 sin cerrar** (3 revisiones parciales y 44 pendientes). `ChooseTarget` y `SelectTargets` se cierran estáticamente en sus matrices [individual](cp1-targets-audit.md#matriz-de-cierre-de-choosetarget-posterior-a-b88f111) y [bulk](cp1-select-targets-audit.md); `SelectCards` se cierra estáticamente en su [matriz](cp1-select-cards-work.md), con límites explícitos de suspensión. Las [ofertas de resolución y elecciones de participantes](cp1-offers-player-election-audit.md) añaden 11 variantes estáticas. El [seguimiento de outside-game y selecciones](cp1-selection-audit.md#seguimiento-independiente-posterior-a-61d0bff) cierra estáticamente `ChooseOutsideGameCards` con límites; los candidatos de pilas siguen sin compilar ni ejecutar. No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
+**Estado actual: 112/145 auditadas estáticamente; 33 sin cerrar** (3 revisiones parciales y 30 pendientes). `ChooseTarget` y `SelectTargets` se cierran estáticamente en sus matrices [individual](cp1-targets-audit.md#matriz-de-cierre-de-choosetarget-posterior-a-b88f111) y [bulk](cp1-select-targets-audit.md); `SelectCards` se cierra estáticamente en su [matriz](cp1-select-cards-work.md), con límites explícitos de suspensión. La [matriz de anuncio y variantes](cp1-casting-announcement-audit.md) añade 14 variantes estáticas. Las [ofertas de resolución y elecciones de participantes](cp1-offers-player-election-audit.md) añaden 11 variantes estáticas. El [seguimiento de outside-game y selecciones](cp1-selection-audit.md#seguimiento-independiente-posterior-a-61d0bff) cierra estáticamente `ChooseOutsideGameCards` con límites; los candidatos de pilas siguen sin compilar ni ejecutar. No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
 
 **C completo** = **auditada estáticamente**: recorrido y contrato estáticos examinados, incluidos límites conocidos, no garantía de corrección ni ejecución integral; **C parcial** = **parcial**: existe información, pero faltan partes relevantes del recorrido; **P** = **pendiente**: sin revisión individual suficiente; **E** = **verificada mediante ejecución** en el alcance explícitamente indicado (ninguna fila tiene esta clasificación); **W**, **K**, **S**: al menos un escenario de esa variante o suboperación con WASM, Worker o simulación, respectivamente, no cobertura completa ni clasificación de ejecución integral. **Servidor**: ninguna fila tiene integración real comprobada; no se marca como aprobada. Las celdas `—` significan sin evidencia registrada aquí, no prueba de ausencia de tests.
 
@@ -100,21 +100,21 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `ChooseBranch` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
 | `SubmitLifeRedistribution` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
 | `ChooseDamageSource` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
-| `SelectModes` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `DecideOptionalCost` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `RespondToSpliceOffer` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `ChooseAdventureFace` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `ChooseModalFace` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `ChooseAlternativeCast` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `ChooseCastingVariant` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
+| `SelectModes` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `DecideOptionalCost` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `RespondToSpliceOffer` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `ChooseAdventureFace` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `ChooseModalFace` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `ChooseAlternativeCast` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `ChooseCastingVariant` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
 | `KeepAllCopyTargets` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChoosePermanentTypeSlot` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
-| `CastSpellForFree` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `CastSpellAsMiracle` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `CastSpellAsMadness` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `CastSpellAsSneak` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `CastSpellAsWebSlinging` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `ActivateNinjutsu` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
+| `CastSpellForFree` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `CastSpellAsMiracle` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `CastSpellAsMadness` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `CastSpellAsSneak` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `CastSpellAsWebSlinging` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
+| `ActivateNinjutsu` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
 | `DecideOptionalEffect` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
 | `ChooseResolutionOptionalPaymentBranch` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
 | `DecideOptionalEffectAndRemember` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
@@ -153,7 +153,7 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `SelectCategoryPermanents` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChooseKeptCreatures` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChooseKeptPermanents` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
-| `ChooseX` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
+| `ChooseX` | Elecciones, selección y resolución | C completo | I | — | — | — | [Anuncios, variantes y activación](cp1-casting-announcement-audit.md) |
 | `CastPreparedCopy` | Elecciones, selección y resolución | C completo | I | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
 | `CastParadigmCopy` | Elecciones, selección y resolución | C completo | I | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
 | `PassParadigmOffer` | Elecciones, selección y resolución | C completo | I | — | — | — | [Auditoría de anuncios y copias](transmutation.md#cp1--anuncios-de-prioridad-y-copias) |
