@@ -2,7 +2,7 @@
 
 Este índice cubre los **145 nombres distintos** de `GameAction` (146 ramas TypeScript: `TapForConvoke` aparece dos veces). Es un registro de seguimiento, **no una auditoría exhaustiva terminada**. Las familias proceden del inventario, no implican igualdad semántica ni certificación.
 
-**Estado actual: 87/145 auditadas estáticamente; 58 sin cerrar** (3 revisiones parciales y 55 pendientes). `ChooseTarget` y `SelectTargets` se cierran estáticamente en sus matrices [individual](cp1-targets-audit.md#matriz-de-cierre-de-choosetarget-posterior-a-b88f111) y [bulk](cp1-select-targets-audit.md); `SelectCards` se cierra estáticamente en su [matriz](cp1-select-cards-work.md), con límites explícitos de suspensión. El [seguimiento de outside-game y selecciones](cp1-selection-audit.md#seguimiento-independiente-posterior-a-61d0bff) cierra estáticamente `ChooseOutsideGameCards` con límites; los candidatos de pilas siguen sin compilar ni ejecutar. No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
+**Estado actual: 98/145 auditadas estáticamente; 47 sin cerrar** (3 revisiones parciales y 44 pendientes). `ChooseTarget` y `SelectTargets` se cierran estáticamente en sus matrices [individual](cp1-targets-audit.md#matriz-de-cierre-de-choosetarget-posterior-a-b88f111) y [bulk](cp1-select-targets-audit.md); `SelectCards` se cierra estáticamente en su [matriz](cp1-select-cards-work.md), con límites explícitos de suspensión. Las [ofertas de resolución y elecciones de participantes](cp1-offers-player-election-audit.md) añaden 11 variantes estáticas. El [seguimiento de outside-game y selecciones](cp1-selection-audit.md#seguimiento-independiente-posterior-a-61d0bff) cierra estáticamente `ChooseOutsideGameCards` con límites; los candidatos de pilas siguen sin compilar ni ejecutar. No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
 
 **C completo** = **auditada estáticamente**: recorrido y contrato estáticos examinados, incluidos límites conocidos, no garantía de corrección ni ejecución integral; **C parcial** = **parcial**: existe información, pero faltan partes relevantes del recorrido; **P** = **pendiente**: sin revisión individual suficiente; **E** = **verificada mediante ejecución** en el alcance explícitamente indicado (ninguna fila tiene esta clasificación); **W**, **K**, **S**: al menos un escenario de esa variante o suboperación con WASM, Worker o simulación, respectivamente, no cobertura completa ni clasificación de ejecución integral. **Servidor**: ninguna fila tiene integración real comprobada; no se marca como aprobada. Las celdas `—` significan sin evidencia registrada aquí, no prueba de ausencia de tests.
 
@@ -124,21 +124,21 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `ChooseLegend` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChooseBattleProtector` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `ChooseSecretAgendaNames` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `DiscoverChoice` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `GraveyardPaidCastChoice` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `CascadeChoice` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `RippleChoice` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `FreeCastWindowChoice` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
+| `DiscoverChoice` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
+| `GraveyardPaidCastChoice` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
+| `CascadeChoice` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
+| `RippleChoice` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
+| `FreeCastWindowChoice` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
 | `ChooseTopOrBottom` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
 | `ChooseMutateMergeSide` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Selecciones y relaciones](transmutation.md#cp1--selección-de-permanentes-y-relaciones-durante-la-resolución); [Control semántico](transmutation.md#cp1--control-semántico-del-lote-bcd4c6c) |
 | `CipherEncode` | Elecciones, selección y resolución | C completo | R2 | — | — | — | [Ruta de reemplazo y límite condicional](cp1-selection-audit.md#familia-cipher-recorrido-estático-cerrado-no-certificado-por-ejecución) |
-| `ChooseClashOpponent` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `ChooseZoneOpponentChooser` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
+| `ChooseClashOpponent` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
+| `ChooseZoneOpponentChooser` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
 | `ChoosePileOpponent` | Elecciones, selección y resolución | C parcial | I | — | — | — | [Recorridos y continuaciones pendientes](cp1-selection-audit.md) |
-| `ChooseAnnouncingOpponent` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `ChooseGiftRecipient` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `ChooseAssistPlayer` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
-| `CommitAssistPayment` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
+| `ChooseAnnouncingOpponent` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
+| `ChooseGiftRecipient` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
+| `ChooseAssistPlayer` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
+| `CommitAssistPayment` | Elecciones, selección y resolución | C completo | I | — | — | — | [Ofertas y elección de participantes](cp1-offers-player-election-audit.md) |
 | `DistributeAmong` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
 | `ChooseRemoveCounterCostDistribution` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
 | `ChooseCounterMoveDistribution` | Elecciones, selección y resolución | P | — | — | — | — | Contrato individual pendiente |
