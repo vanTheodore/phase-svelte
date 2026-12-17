@@ -10,6 +10,7 @@
   import type { ParsedDeck } from '../../../../client/src/services/deckParser';
   import ExportDeckControl from '../../lib/deck/ExportDeckControl.svelte';
   import FeedManager from '../../lib/feeds/FeedManager.svelte';
+  import ImportDeck from '../../lib/deck/ImportDeck.svelte';
   import { FEED_REGISTRY } from '../../../../client/src/data/feedRegistry';
 
   type DeckItem = { name: string; deck: ParsedDeck; count: number };
@@ -115,6 +116,7 @@
   <h1 class="mt-2 font-display text-4xl font-semibold">{t('myDecksPage.title')}</h1>
   <p class="mt-3 text-sm text-fg-muted">{t('home.decks.description')}</p>
   <div class="mt-5 flex flex-wrap gap-3"><a href="/deck-builder?create=1" class="rounded border border-amber-400/40 bg-amber-700/40 px-4 py-2 font-semibold text-amber-100">Create deck</a><a href="/game" class="rounded border border-cyan-400/40 bg-cyan-900/50 px-4 py-2 font-semibold text-cyan-100">Game setup</a><button type="button" disabled={busy} onclick={create} class="rounded border border-white/30 px-4 py-2 disabled:opacity-40">{t('folder.newFolder')}</button></div>
+  <ImportDeck {t} />
   <FeedManager {t} />
   <p role="status" class="mt-4 rounded border border-amber-700/50 bg-amber-950/50 p-3 text-sm text-amber-100">Partial view: some feed and deck-builder features are not yet ported. Card search and legality require the original card catalog.</p>
   {#if error}<p role="alert" class="mt-3 text-red-300">{error}</p>{/if}
