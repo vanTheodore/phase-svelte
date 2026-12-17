@@ -68,11 +68,11 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `SubmitPhyrexianChoices` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
 | `ChooseManaColor` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
 | `PayManaAbilityMana` | Pago y cancelación de lanzamiento | C parcial | — | — | — | [Pago](transmutation.md#pago-clasificación-desglosada-por-implementación-no-por-similitud-de-nombre) |
-| `MulliganDecision` | Inicio de partida y entre partidas | C parcial | W parcial | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas); solo Keep y descarte de elección encolada |
-| `SubmitSideboard` | Inicio de partida y entre partidas | C parcial | W parcial | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas); transición BO3, no retry |
-| `ChoosePlayDraw` | Inicio de partida y entre partidas | C parcial | W parcial | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas); transición BO3, no retry |
-| `ChooseStartingPlayer` | Inicio de partida y entre partidas | C parcial | — | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas) |
-| `ChooseDrawStepPlayer` | Inicio de partida y entre partidas | C parcial | — | — | — | [Inicio](transmutation.md#revisión-adicional-de-inicio-y-entre-partidas) |
+| `MulliganDecision` | Inicio de partida y entre partidas | C completo | W parcial | — | — | [Inicio](transmutation.md#cp1--auditoría-estática-de-inicio-y-transición-de-match); solo Keep y descarte de elección encolada |
+| `SubmitSideboard` | Inicio de partida y entre partidas | C completo | W parcial | — | — | [Inicio](transmutation.md#cp1--auditoría-estática-de-inicio-y-transición-de-match); transición BO3, no retry |
+| `ChoosePlayDraw` | Inicio de partida y entre partidas | C completo | W parcial | — | — | [Inicio](transmutation.md#cp1--auditoría-estática-de-inicio-y-transición-de-match); transición BO3, no retry |
+| `ChooseStartingPlayer` | Inicio de partida y entre partidas | C completo | — | — | — | [Inicio](transmutation.md#cp1--auditoría-estática-de-inicio-y-transición-de-match) |
+| `ChooseDrawStepPlayer` | Inicio de partida y entre partidas | C completo | — | — | — | [Inicio](transmutation.md#cp1--auditoría-estática-de-inicio-y-transición-de-match) |
 | `ChooseMeldPair` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ChooseEntryAttackTarget` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
 | `ArrangeLibraryTop` | Elecciones, selección y resolución | P | — | — | — | Contrato individual pendiente |
