@@ -2,7 +2,7 @@
 
 Este índice cubre los **145 nombres distintos** de `GameAction` (146 ramas TypeScript: `TapForConvoke` aparece dos veces). Es un registro de seguimiento, **no una auditoría exhaustiva terminada**. Las familias proceden del inventario, no implican igualdad semántica ni certificación.
 
-**Estado actual: 21/145 auditadas estáticamente; 124 sin cerrar** (25 revisiones parciales y 99 pendientes). No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
+**Estado actual: 23/145 auditadas estáticamente; 122 sin cerrar** (23 revisiones parciales y 99 pendientes). No hay variantes clasificadas todavía como auditadas y verificadas mediante ejecución, bloqueadas por dependencia concreta o no aplicables. La integración con servidor real es una limitación independiente de la auditoría local.
 
 **C completo** = estado final **auditada estáticamente**: recorrido y contrato estáticos examinados, incluidos límites conocidos, no garantía de corrección ni ejecución integral; **C parcial**: estado de trabajo, rutas concretas inspeccionadas en las tablas referenciadas, no toda variante; **P**: faltan revisión individual y contrato; **W**, **K**, **S**: al menos un escenario de esa variante o suboperación con WASM, Worker o simulación, respectivamente, no cobertura completa ni clasificación de ejecución integral. **Servidor**: ninguna fila tiene integración real comprobada; no se marca como aprobada. Las celdas `—` significan sin evidencia registrada aquí, no prueba de ausencia de tests.
 
@@ -17,8 +17,8 @@ Las reglas comunes de cola, cancelación, replay y autoridad están en [la matri
 | `SetPhaseStops` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `SetPriorityPassingMode` | Preferencias actor y presentación | C parcial | — | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
 | `SetPriorityYield` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); [Add integrado; ClearAll; Remove pendiente](transmutation.md#cp1--incremento-15-yield-integrado-en-match-y-recuperación) |
-| `SetMayTriggerAutoChoice` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
-| `SetReplacementAutoChoice` | Preferencias actor y presentación | C parcial | — | — | — | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual) |
+| `SetMayTriggerAutoChoice` | Preferencias actor y presentación | C completo | — | — | — | [Revocación de elecciones guardadas](transmutation.md#cp1--revocación-de-elecciones-automáticas-guardadas) |
+| `SetReplacementAutoChoice` | Preferencias actor y presentación | C completo | — | — | — | [Revocación de elecciones guardadas](transmutation.md#cp1--revocación-de-elecciones-automáticas-guardadas) |
 | `SetTriggerOrderTemplate` | Preferencias actor y presentación | C parcial | W parcial | — | S parcial | [Contratos](transmutation.md#cp1--matriz-de-contratos-auditados-y-estado-actual); solo ClearAll |
 | `BeginResolveAll` | Resolver todo y consentimiento | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
 | `RespondResolveAllConsent` | Resolver todo y consentimiento | C completo | — | — | — | [Rutas y límites](transmutation.md#cp1--auditoría-estática-completa-de-atajos-y-consentimiento) |
