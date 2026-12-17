@@ -676,3 +676,5 @@ Aplican los límites comunes de envío, duplicado y retry descritos en la tabla 
 La clasificación de estas ramas no certifica todos los caminos de las variantes ni completa la auditoría de los 145 nombres. Los demás renglones P de la matriz anterior siguen pendientes. El servidor exacto permanece bloqueado; no se repitió su descarga ni se utilizó otro binario.
 
 **Índice por variante:** [registro individual de las 145 acciones](cp1-action-audit.md). El registro señala expresamente P cuando todavía no hay contrato individual y limita C/W/K/S a los caminos citados; agrupar nombres en el índice no supone que sus semánticas sean iguales. No convierte la auditoría en completa ni la ausencia de servidor en una prueba aprobada.
+
+En este corte el índice registra **33 variantes con revisión estática parcial y 112 pendientes de revisión individual**; C parcial no significa que las 33 estén auditadas exhaustivamente. TypeScript pasó (`/tmp/cp1-integrated-types.log`). CP1 permanece abierto por esos contratos, límites de instalación/concesión y el servidor real bloqueado.
