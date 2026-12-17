@@ -303,6 +303,71 @@ it("rebuilds game-two yield storage while preserving the real match and its phas
   expect({ source: newTrigger!.source_id, id: newTrigger!.id }).toEqual({ source: entry.source_id, id: entry.id });
 });
 
+it.each(["ThisObject", "AllCopies"] as const)("rejects an old queued yield across a real match restart with reused IDs, then accepts the new one (%s)", async scope => {
+  const deck = { main_deck: Array<string>(60).fill("Forest"), sideboard: ["Island"] };
+  const config = { ...formatMetadata("Freeform")!.default_config, allow_debug_actions: true };
+  initialize_game({ player: deck, opponent: deck }, 42, config, { match_type: "Bo3" }, 2, 0);
+  for (const actor of [0, 1]) expect(submit_action(actor, keep).status).toBe("applied");
+  const create: GameAction = { type: "Debug", data: { type: "CreateCard", data: {
+    card_name: "Elvish Visionary", owner: 0, zone: "Battlefield", run_etb: true,
+    nonlegendary: false, creation_kind: "Card", count: 1,
+  } } };
+  expect(submit_action(0, create).status).toBe("applied");
+  const oldCheckpoint = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  const oldEntry = oldCheckpoint.state.stack.find(item => item.kind.type === "TriggeredAbility");
+  if (!oldEntry) throw new Error("Expected the first game's real trigger");
+  await seed(`yield-queued-match-restart-${scope}`, oldCheckpoint);
+  const binding = getLocalGameBinding()!;
+  const generation = useGameStore.getState().gameSessionGeneration;
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome({ type: "SetPhaseStops", data: { stops: [] } }, 0);
+  await reached.promise;
+  const add: GameAction = { type: "SetPriorityYield", data: { op: { type: "Add", data: { source_id: oldEntry.source_id, scope } } } };
+  const queued = dispatchActionWithOutcome(add, 0);
+  // These are real typed adapter mutations, deliberately interleaved behind the
+  // held dispatch receipt as an external producer. They bypass dispatch's mutex,
+  // not the engine, binding, delivery ledger, or snapshot publication.
+  async function advance(actor: number, action: GameAction) {
+    const result = await submitLocalMutation(binding, { kind: "action", actor, action });
+    expect(result).toMatchObject({ kind: "completed", outcome: { status: "applied" } });
+  }
+  try {
+    await advance(1, { type: "Concede", data: { player_id: 1 } });
+    const sideboard: GameAction = { type: "SubmitSideboard", data: {
+      main: [{ name: "Forest", count: 60 }], sideboard: [{ name: "Island", count: 1 }],
+    } };
+    await advance(0, sideboard);
+    await advance(1, sideboard);
+    const chooser = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.waiting_for;
+    if (chooser.type !== "BetweenGamesChoosePlayDraw") throw new Error(`Expected play/draw: ${chooser.type}`);
+    await advance(chooser.data.player, { type: "ChoosePlayDraw", data: { play_first: true } });
+    for (const actor of [chooser.data.player, 1 - chooser.data.player]) await advance(actor, keep);
+    await advance(0, create);
+    const newState = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+    const newEntry = newState.stack.find(item => item.kind.type === "TriggeredAbility");
+    expect(newState.game_number).toBe(2);
+    expect(newEntry).toBeDefined();
+    expect({ id: newEntry!.id, source: newEntry!.source_id }).toEqual({ id: oldEntry.id, source: oldEntry.source_id });
+    // Publish the real receipt chain through the existing recovery readback.
+    await expect(attemptStateRehydrate(binding)).resolves.toMatchObject({ kind: "current" });
+    expect(useGameStore.getState().gameState?.game_number).toBe(2);
+    expect(useGameStore.getState().gameSessionGeneration).toBe(generation);
+    expect(getLocalGameBinding()).toBe(binding);
+    const beforeRelease = held.mock.calls.length;
+    release.resolve();
+    await first;
+    await expect(queued).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+    expect(held).toHaveBeenCalledTimes(beforeRelease);
+    expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.priority_yields ?? []).toEqual([]);
+    await expect(dispatchActionWithOutcome(add, 0)).resolves.toEqual({ status: "applied" });
+    expect(held).toHaveBeenCalledTimes(beforeRelease + 1);
+    expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.priority_yields?.some(y => y.player === 0)).toBe(true);
+  } finally {
+    release.resolve();
+    await first;
+  }
+}, 30_000);
+
 it("retains a player's concession when real priority changes before its turn in the queue", async () => {
   await seed("priority-queued-concession", mainCheckpoint);
   const { held, reached, release } = holdMutation();
@@ -354,6 +419,12 @@ it.each(["ThisObject", "AllCopies", "Concede"] as const)("does not carry a queue
     expect(replacement.stack.some(entry => entry.kind.type === "TriggeredAbility" && entry.source_id === source)).toBe(true);
     expect(replacement.priority_yields ?? []).toEqual([]);
     expect(replacement.match_score?.p1_wins ?? 0).toBe(0);
+    if (kind !== "Concede") {
+      // A fresh request in the replacement session may legitimately reuse both IDs.
+      await expect(dispatchActionWithOutcome(action, 0)).resolves.toEqual({ status: "applied" });
+      expect(held).toHaveBeenCalledTimes(2);
+      expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.priority_yields?.some(item => item.player === 0)).toBe(true);
+    }
   } finally {
     release.resolve();
     await first;
@@ -477,6 +548,45 @@ it.each(standingClears)("fences a queued $type clear during a real state-loss re
   expect(calls.mock.calls.every(([request]) => request.command.kind !== "action" || request.command.action.type !== clear.type)).toBe(true);
   expect(getLocalGameBinding()).toBeTruthy();
 });
+
+it.each(["ThisObject", "AllCopies"] as const)("fences queued yield across real recovery, while a new request can use the restored trigger (%s)", async scope => {
+  const { checkpoint: triggered, source } = triggerCheckpoint();
+  const entry = triggered.state.stack.find(item => item.kind.type === "TriggeredAbility")!;
+  await seed(`yield-recovery-${scope}`, triggered);
+  const originalBinding = getLocalGameBinding()!;
+  const generation = useGameStore.getState().gameSessionGeneration;
+  const mutate = adapter.mutateLocal.bind(adapter);
+  const reached = defer<void>();
+  const release = defer<void>();
+  const calls = vi.spyOn(adapter, "mutateLocal").mockImplementationOnce(async (request, admit) => {
+    reached.resolve();
+    await release.promise;
+    return mutate(request, admit);
+  });
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const add: GameAction = { type: "SetPriorityYield", data: { op: { type: "Add", data: { source_id: source, scope } } } };
+  const queued = dispatchActionWithOutcome(add, 0);
+  try {
+    clear_game_state();
+    release.resolve();
+    await expect(queued).resolves.toEqual({ status: "superseded", cause: "recovery" });
+    await first;
+    await vi.waitFor(() => expect(isDispatchIdle()).toBe(true));
+    expect(calls.mock.calls.every(([request]) => request.command.kind !== "action" || request.command.action.type !== "SetPriorityYield")).toBe(true);
+    expect(getLocalGameBinding()).toBeTruthy();
+    expect(getLocalGameBinding()).not.toBe(originalBinding);
+    expect(useGameStore.getState().gameSessionGeneration).not.toBe(generation);
+    const restored = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+    expect(restored.game_number ?? 1).toBe(triggered.state.game_number ?? 1);
+    expect(restored.stack.some(item => item.kind.type === "TriggeredAbility" && item.id === entry.id && item.source_id === source)).toBe(true);
+    await expect(dispatchActionWithOutcome(add, 0)).resolves.toEqual({ status: "applied" });
+    expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.priority_yields?.some(item => item.player === 0)).toBe(true);
+  } finally {
+    release.resolve();
+    await first;
+  }
+}, 30_000);
 
 it("does not treat identical standing preferences as duplicate decision responses", async () => {
   await seed("priority-real-repeat-preference", mainCheckpoint);
