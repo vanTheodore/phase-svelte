@@ -255,6 +255,43 @@ it.each(["ThisObject", "AllCopies"] as const)("does not add yield %s for an actu
   expect(state.priority_yields ?? []).toEqual([]);
 });
 
+it("rebuilds game-two yield storage while preserving the real match and its phase stops", () => {
+  const deck = { main_deck: Array<string>(60).fill("Forest"), sideboard: ["Island"] };
+  const config = { ...formatMetadata("Freeform")!.default_config, allow_debug_actions: true };
+  initialize_game({ player: deck, opponent: deck }, 42, config, { match_type: "Bo3" }, 2, 0);
+  for (const actor of [0, 1]) expect(submit_action(actor, keep).status).toBe("applied");
+  expect(submit_action(0, { type: "Debug", data: { type: "CreateCard", data: {
+    card_name: "Elvish Visionary", owner: 0, zone: "Battlefield", run_etb: true,
+    nonlegendary: false, creation_kind: "Card", count: 1,
+  } } }).status).toBe("applied");
+  const first = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  const entry = first.stack.find(item => item.kind.type === "TriggeredAbility");
+  if (!entry) throw new Error("Expected a real trigger");
+  expect(submit_action(0, { type: "SetPriorityYield", data: { op: { type: "Add", data: {
+    source_id: entry.source_id, scope: "ThisObject",
+  } } } }).status).toBe("applied");
+  const stops = [{ phase: "End", scope: "AllTurns" }] as const;
+  expect(submit_action(0, { type: "SetPhaseStops", data: { stops: [...stops] } }).status).toBe("applied");
+  const before = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(before.priority_yields?.some(item => item.player === 0)).toBe(true);
+  expect(before.phase_stops?.[0]).toEqual(stops);
+  expect(submit_action(1, { type: "Concede", data: { player_id: 1 } }).status).toBe("applied");
+  const between = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(between.waiting_for.type).toBe("BetweenGamesSideboard");
+  const sideboard: GameAction = { type: "SubmitSideboard", data: {
+    main: [{ name: "Forest", count: 60 }], sideboard: [{ name: "Island", count: 1 }],
+  } };
+  for (const actor of [0, 1]) expect(submit_action(actor, sideboard).status).toBe("applied");
+  const chooser = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.waiting_for;
+  if (chooser.type !== "BetweenGamesChoosePlayDraw") throw new Error(`Expected play/draw: ${chooser.type}`);
+  expect(submit_action(chooser.data.player, { type: "ChoosePlayDraw", data: { play_first: true } }).status).toBe("applied");
+  const next = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(next.game_number).toBe(2);
+  expect(next.match_score?.p0_wins).toBe(1);
+  expect(next.priority_yields ?? []).toEqual([]);
+  expect(next.phase_stops).toEqual(before.phase_stops);
+});
+
 it("retains a player's concession when real priority changes before its turn in the queue", async () => {
   await seed("priority-queued-concession", mainCheckpoint);
   const { held, reached, release } = holdMutation();
@@ -282,6 +319,34 @@ it("does not carry a queued concession into the next game after a real opponent 
   expect(state.waiting_for.type).toBe("BetweenGamesSideboard");
   expect(state.match_score?.p0_wins).toBe(1);
   expect(state.match_score?.p1_wins).toBe(0);
+});
+
+it.each(["ThisObject", "AllCopies", "Concede"] as const)("does not carry a queued %s across a reset and real replacement game", async kind => {
+  const { checkpoint: triggered, source } = triggerCheckpoint();
+  await seed(`lifecycle-old-${kind}`, triggered);
+  const action: GameAction = kind === "Concede"
+    ? { type: "Concede", data: { player_id: 0 } }
+    : { type: "SetPriorityYield", data: { op: { type: "Add", data: { source_id: source, scope: kind } } } };
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const queued = dispatchActionWithOutcome(action, 0);
+  try {
+    useGameStore.getState().reset();
+    release.resolve();
+    await first;
+    await seed(`lifecycle-new-${kind}`, triggered);
+    await expect(queued).resolves.toMatchObject({ status: "superseded" });
+    expect(held).toHaveBeenCalledOnce();
+    const replacement = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+    expect(replacement.waiting_for).toEqual({ type: "Priority", data: { player: 0 } });
+    expect(replacement.stack.some(entry => entry.kind.type === "TriggeredAbility" && entry.source_id === source)).toBe(true);
+    expect(replacement.priority_yields ?? []).toEqual([]);
+    expect(replacement.match_score?.p1_wins ?? 0).toBe(0);
+  } finally {
+    release.resolve();
+    await first;
+  }
 });
 
 it("retains a still-valid land play across a real standing-preference position change", async () => {
