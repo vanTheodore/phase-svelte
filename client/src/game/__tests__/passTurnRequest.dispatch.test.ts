@@ -357,6 +357,32 @@ describe("Pass turn at declaration prompts", () => {
   });
 });
 
+describe("queued actor preference session identity", () => {
+  it.each([
+    { type: "SetPriorityYield", data: { op: { type: "ClearAll" } } },
+    { type: "SetTriggerOrderTemplate", data: { op: { type: "ClearAll" } } },
+  ] as GameAction[])("does not send an old $type clear into a replacement legacy session", async clear => {
+    const { adapter, actions } = seed(clicked);
+    let release!: () => void, entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    vi.mocked(adapter.submitAction).mockImplementation(async action => {
+      actions.push(action);
+      if (action.type === "SetPhaseStops") { entered(); await gate; }
+      return { events: [] };
+    });
+    const first = dispatchActionWithOutcome({ type: "SetPhaseStops", data: { stops: [] } }, 0);
+    await started;
+    const queued = dispatchActionWithOutcome(clear, 0);
+    const oldGeneration = useGameStore.getState().gameSessionGeneration;
+    useGameStore.setState({ gameSessionGeneration: oldGeneration + 1, gameState: clicked, waitingFor: clicked.waiting_for });
+    release();
+    await first;
+    await expect(queued).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+    expect(actions.map(action => action.type)).toEqual(["SetPhaseStops"]);
+  });
+});
+
 describe("queued yield Add session identity", () => {
   it("does not send to a successor session even when its source and stack entry IDs coincide", async () => {
     // Simulated legacy adapter: there is no typed local installation binding.
