@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { GameFormat } from '../../../../client/src/adapter/types';
-  import { captureSavedDeck, loadSavedDeck, loadSavedDeckBracket, loadSavedDeckComboDeclaration, saveBuilderDeck, type SavedDeckSnapshot } from '../../../../client/src/constants/storage';
+  import { adoptSavedDeckRewrite, captureSavedDeck, loadSavedDeck, loadSavedDeckBracket, loadSavedDeckComboDeclaration, onSavedDeckRewritten, saveBuilderDeck, type SavedDeckSnapshot } from '../../../../client/src/constants/storage';
   import { DECK_CONSTRUCTION_FORMATS, formatMetadata } from '../../../../client/src/data/formatRegistry';
   import { detectAndParseDeck, addOneCopy, removeOneCopy, takeOneCopy, repairParsedDeck, deckEntryKey, commanderNames, type ParsedDeck, type DeckEntry } from '../../../../client/src/services/deckParser';
   import { serializeSavedDeck } from '../../../../client/src/services/savedDeckProjection';
@@ -73,9 +73,12 @@
   }
   onMount(() => {
     const param = new URLSearchParams(location.search).get('deck'); if (param) load(param);
+    const stopRewrites = onSavedDeckRewritten(rewrite => {
+      if (baseline.current) baseline.current = adoptSavedDeckRewrite(baseline.current, rewrite);
+    });
     const before = (event: BeforeUnloadEvent) => { if (dirty) event.preventDefault(); };
     window.addEventListener('beforeunload', before);
-    return () => { alive = false; revision++; window.removeEventListener('beforeunload', before); };
+    return () => { alive = false; revision++; stopRewrites(); window.removeEventListener('beforeunload', before); };
   });
   async function save() {
     const nextName = name.trim(); if (busy || !nextName) { error = 'Enter a deck name.'; return; }
@@ -88,7 +91,7 @@
       if (formatMetadata(requestedFormat)?.default_config.command_zone) resolved = await resolveCommander(resolved, requestedFormat);
       resolved = await canonicalizeDeckNames(resolved);
       const data = serializeSavedDeck(resolved, requestedFormat, bracket, combo);
-      await saveBuilderDeck(previous, baseline, () => alive, nextName, data);
+      await saveBuilderDeck(previous, baseline, () => alive, nextName, data, undefined, { destinationPolicy: 'require-empty', sourcePolicy: 'require-unchanged' });
       if (alive) { if (revision === captured) { deck = resolved; dirty = false; } message = revision === captured ? 'Saved.' : 'Saved an earlier version; you have unsaved changes.'; }
     } catch (e) { if (alive) error = e instanceof Error ? e.message : String(e); }
     finally { if (alive) busy = false; }
@@ -123,8 +126,8 @@
 <svelte:head><title>Deck Builder · Phase</title></svelte:head>
 <div class="relative z-10 mx-auto max-w-6xl px-6 py-9 text-stone-100">
   <a href="/my-decks" onclick={leave} class="text-amber-200">← My Decks</a><h1 class="mt-3 font-display text-4xl">Deck Builder</h1>
-  <p class="mt-3 rounded border border-amber-700/50 bg-amber-950/50 p-3 text-sm">Partial builder: list editing, import, search and engine compatibility. Commander customization, printings, complete analysis and full setup are not yet ported. Search and compatibility need the original card catalog. Saved decks cannot yet be renamed here.</p>
-  <div class="mt-5 flex flex-wrap items-end gap-3"><label class="grid gap-1">Deck name<input class="rounded border border-stone-600 bg-stone-900 p-2" bind:value={name} oninput={changed} disabled={busy || baseline.current !== null} /></label><label class="grid gap-1">Format<select class="rounded border border-stone-600 bg-stone-900 p-2" bind:value={format} onchange={changed}>{#each DECK_CONSTRUCTION_FORMATS as item}<option value={item.format}>{item.label}</option>{/each}</select></label><button class="rounded bg-amber-200 px-4 py-2 font-semibold text-stone-950 disabled:opacity-50" onclick={save} disabled={busy}>Save deck</button><ExportDeckControl deck={deck} language="en" /></div>
+  <p class="mt-3 rounded border border-amber-700/50 bg-amber-950/50 p-3 text-sm">Partial builder: list editing, import, search and engine compatibility. Commander customization, printings, complete analysis and full setup are not yet ported. Search and compatibility need the original card catalog.</p>
+  <div class="mt-5 flex flex-wrap items-end gap-3"><label class="grid gap-1">Deck name<input class="rounded border border-stone-600 bg-stone-900 p-2" bind:value={name} oninput={changed} disabled={busy} /></label><label class="grid gap-1">Format<select class="rounded border border-stone-600 bg-stone-900 p-2" bind:value={format} onchange={changed}>{#each DECK_CONSTRUCTION_FORMATS as item}<option value={item.format}>{item.label}</option>{/each}</select></label><button class="rounded bg-amber-200 px-4 py-2 font-semibold text-stone-950 disabled:opacity-50" onclick={save} disabled={busy}>Save deck</button><ExportDeckControl deck={deck} language="en" /></div>
   {#if limitStatus}<p role="status" class="mt-2 text-sm text-amber-200">{limitStatus}</p>{/if}
   {#if dirty}<p class="mt-2 text-sm text-amber-200">Unsaved changes</p>{/if}{#if message}<p role="status" class="mt-2 text-emerald-200">{message}</p>{/if}{#if error}<p role="alert" class="mt-2 text-red-300">{error}</p>{/if}
   <div class="mt-6 grid gap-5 lg:grid-cols-2"><section class="rounded border border-white/15 bg-stone-900/70 p-4"><h2 class="text-xl font-semibold">Import list</h2><p class="text-sm text-stone-400">Paste a deck in a format supported by the original parser. Import replaces the current editor contents.</p><textarea aria-label="Deck list to import" rows="7" bind:value={text} class="mt-3 w-full rounded border border-stone-600 bg-stone-950 p-2"></textarea><button onclick={importText} class="mt-2 rounded border border-white/30 px-3 py-2">Import into editor</button></section>

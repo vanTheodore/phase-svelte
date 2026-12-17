@@ -505,6 +505,11 @@ export function writeDraftAutosaveDeck(
  * what `previous` should be compared against, not the value captured back at this click. A refusal
  * leaves `savedDeckRef` as it was.
  *
+ * `destinationPolicy: "require-empty"` rejects a different occupied destination inside the
+ * transaction, before moving or writing anything. `sourcePolicy: "require-unchanged"` rejects
+ * a stale source rather than saving a separate copy. Defaults preserve the original builder's
+ * behavior. Same-name saves always use the snapshot check above.
+ *
  * On success, `savedDeckRef` is updated to this write's snapshot only if `claimsEditor` (checked
  * again after the write) still says so — a Load that switched the editor to a different deck
  * while this save waited owns the ref, not this save's now-stale claim to it.
@@ -516,10 +521,17 @@ export function saveBuilderDeck(
   nextName: string,
   data: string,
   sleeveEdit?: DeckSleeveRecord | (() => DeckSleeveRecord | undefined),
+  options?: { destinationPolicy: "require-empty"; sourcePolicy?: "require-unchanged" },
 ): Promise<SavedDeckSnapshot> {
   return withSavedDeckLibrary(async (txn) => {
     const live = savedDeckRef.current;
     const effective = claimsEditor() && previous && live && live.name === previous.name ? live : previous;
+    if (options?.destinationPolicy === "require-empty" && effective?.name !== nextName && captureSavedDeck(nextName).raw !== null) {
+      throw new Error("A deck with that name already exists. Choose another name.");
+    }
+    if (options?.sourcePolicy === "require-unchanged" && effective && effective.name !== nextName && !savedDeckUnchanged(txn, effective)) {
+      throw new SavedDeckChangedError(effective.name);
+    }
     if (effective && effective.name === nextName) {
       // Captured under this transaction's own lock, not a fresh read by the caller after this
       // throws: that is what lets a caller (the conflict dialog's "keep mine") act on exactly the

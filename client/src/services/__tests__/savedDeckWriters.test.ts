@@ -500,3 +500,71 @@ describe("saveBuilderDeck under the deck's own name", () => {
     expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Gone")).toBe("OTHER");
   });
 });
+
+describe("saveBuilderDeck with a protected destination", () => {
+  it("moves a current deck and its metadata and active selection to a free name", async () => {
+    localStorage.setItem(STORAGE_KEY_PREFIX + "Old", "OLD-DATA");
+    localStorage.setItem("phase-active-deck", "Old");
+    await withSavedDeckLibrary(txn => stampDeckMeta(txn, "Old", 1234));
+    const snapshot = { name: "Old", raw: "OLD-DATA" };
+    const ref = { current: snapshot };
+    const result = await saveBuilderDeck(snapshot, ref, () => true, "New", "EDITOR-DATA", undefined, { destinationPolicy: "require-empty" });
+    expect(result).toEqual({ name: "New", raw: "EDITOR-DATA" });
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Old")).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "New")).toBe("EDITOR-DATA");
+    expect(localStorage.getItem("phase-active-deck")).toBe("New");
+    expect(getDeckMeta("New")?.addedAt).toBe(1234);
+    expect(getDeckMeta("Old")).toBeNull();
+  });
+
+  it("leaves a changed source in place when saving under a free name", async () => {
+    const snapshot = { name: "Old", raw: "OLD-DATA" };
+    localStorage.setItem(STORAGE_KEY_PREFIX + "Old", "OTHER-DATA");
+    localStorage.setItem("phase-active-deck", "Old");
+    const ref = { current: snapshot };
+    await saveBuilderDeck(snapshot, ref, () => true, "New", "EDITOR-DATA", undefined, { destinationPolicy: "require-empty" });
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Old")).toBe("OTHER-DATA");
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "New")).toBe("EDITOR-DATA");
+    expect(localStorage.getItem("phase-active-deck")).toBe("Old");
+  });
+
+  it("can instead refuse a stale source before moving or writing anything", async () => {
+    const snapshot = { name: "Old", raw: "OLD-DATA" };
+    localStorage.setItem(STORAGE_KEY_PREFIX + "Old", "OTHER-DATA");
+    localStorage.setItem("phase-active-deck", "Old");
+    const ref = { current: snapshot };
+    await expect(saveBuilderDeck(snapshot, ref, () => true, "New", "EDITOR-DATA", undefined, {
+      destinationPolicy: "require-empty", sourcePolicy: "require-unchanged",
+    })).rejects.toBeInstanceOf(SavedDeckChangedError);
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Old")).toBe("OTHER-DATA");
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "New")).toBeNull();
+    expect(localStorage.getItem("phase-active-deck")).toBe("Old");
+    expect(ref.current).toBe(snapshot);
+  });
+
+  it("refuses if another writer takes the destination while the save waits", async () => {
+    localStorage.setItem(STORAGE_KEY_PREFIX + "Old", "OLD-DATA");
+    localStorage.setItem("phase-active-deck", "Old");
+    const snapshot = { name: "Old", raw: "OLD-DATA" };
+    const ref = { current: snapshot };
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const holder = withSavedDeckLibrary(async txn => {
+      await held;
+      writeSavedDeckData(txn, "New", "OTHER-DATA");
+      stampDeckMeta(txn, "New", 1234);
+    });
+    await vi.waitFor(async () => expect((await navigator.locks.query()).held).toHaveLength(1));
+    const call = saveBuilderDeck(snapshot, ref, () => true, "New", "EDITOR-DATA", undefined, { destinationPolicy: "require-empty" });
+    call.catch(() => {});
+    await vi.waitFor(async () => expect((await navigator.locks.query()).pending).toHaveLength(1));
+    release();
+    await holder;
+    await expect(call).rejects.toThrow("A deck with that name already exists");
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Old")).toBe("OLD-DATA");
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "New")).toBe("OTHER-DATA");
+    expect(localStorage.getItem("phase-active-deck")).toBe("Old");
+    expect(getDeckMeta("New")?.addedAt).toBe(1234);
+    expect(ref.current).toBe(snapshot);
+  });
+});
