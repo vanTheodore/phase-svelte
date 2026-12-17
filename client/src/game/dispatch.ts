@@ -170,8 +170,9 @@ interface PendingLocalAction {
   automated: boolean;
   pass?: PassBinding;
   rawPassTurn?: RawPassTurnBinding;
-  /** Topmost triggered entry the engine would resolve for a queued yield Add. */
+  /** The session and topmost triggered entry a queued yield Add refers to. */
   yieldStackEntry?: number;
+  yieldStackSession?: BoundGameSession;
   /** Set for an outcome caller: published at the decision, before the promise settles. */
   observer?: OutcomeObserver;
   /** The submitting gesture owns its refusal feedback: no generic toast. */
@@ -684,7 +685,8 @@ function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | 
       && prompt !== "BetweenGamesChoosePlayDraw" ? null : "queue-dropped";
   }
   if (next.action.type === "SetPriorityYield" && next.action.data.op.type === "Add") {
-    if (next.yieldStackEntry === undefined || selectedPositionRefused(next)) return "queue-dropped";
+    if (next.yieldStackEntry === undefined || !next.yieldStackSession
+      || !isBoundGameSessionCurrent(next.yieldStackSession) || selectedPositionRefused(next)) return "queue-dropped";
     // The engine resolves Add against the topmost matching live trigger. If
     // that entry changed, a raw source id could latch a different ability.
     return yieldSourceStackEntry(useGameStore.getState().gameState, next.action) === next.yieldStackEntry
@@ -1530,6 +1532,8 @@ async function admitAction(
         automated,
         pass,
         yieldStackEntry: yieldSourceStackEntry(currentDecision.gameState, submittedAction),
+        yieldStackSession: submittedAction.type === "SetPriorityYield" && submittedAction.data.op.type === "Add" && currentDecision.adapter
+          ? { adapter: currentDecision.adapter, generation: currentDecision.gameSessionGeneration } : undefined,
         rawPassTurn: submittedAction.type === "SetAutoPass" && currentDecision.gameState && currentWaitingFor
           ? { turn: currentDecision.gameState.turn_number, priorityPlayer: currentDecision.gameState.priority_player,
               window: currentDecision.gameState.derived?.priority_window_identity, seq: currentDecision.lastCommittedSeq,
