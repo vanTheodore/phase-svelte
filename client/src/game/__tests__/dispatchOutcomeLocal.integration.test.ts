@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import init, { clear_game_state, export_game_state_json, initialize_game, submit_action, submit_interaction_js } from "@wasm/engine";
 import { WasmAdapter } from "../../adapter/wasm-adapter";
+import { formatMetadata } from "../../data/formatRegistry";
 import type { GameAction, LocalMutationResult, TrustedGameStateEnvelope } from "../../adapter/types";
 import * as gameStoreModule from "../../stores/gameStoreCore";
 import { getLocalGameBinding, submitLocalMutation, useGameStore } from "../../stores/gameStore";
@@ -32,7 +33,7 @@ beforeAll(async () => {
   const bytes = await readFile(resolve(__dirname, "../../wasm/engine_wasm_bg.wasm"));
   await init({ module_or_path: await WebAssembly.compile(bytes) });
   const faces = await readIntegrationCards();
-  const cards = JSON.stringify({ forest: faces["forest"], island: faces["island"] });
+  const cards = JSON.stringify({ forest: faces["forest"], island: faces["island"], "elvish visionary": faces["elvish visionary"], "soul warden": faces["soul warden"], "midnight guard": faces["midnight guard"], memnite: faces["memnite"] });
   vi.stubGlobal("Worker", undefined);
   vi.stubGlobal("fetch", async () => new Response(cards));
   adapter = new WasmAdapter();
@@ -106,6 +107,153 @@ function holdMutation() {
 }
 
 const rawPassTurn: GameAction = { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } };
+
+/** Materialize the printed creature through the existing debug API; the ETB
+ * trigger and its stack entry are created by the real reducer. */
+function triggerCheckpoint(firstPlayer = 0): { checkpoint: TrustedGameStateEnvelope; source: number } {
+  const deck = { main_deck: Array<string>(60).fill("Forest") };
+  const config = { ...formatMetadata("Freeform")!.default_config, allow_debug_actions: true };
+  initialize_game({ player: deck, opponent: deck }, 42, config, null, 2, firstPlayer);
+  for (const actor of [firstPlayer, 1 - firstPlayer]) expect(submit_action(actor, keep).status).toBe("applied");
+  const create: GameAction = { type: "Debug", data: { type: "CreateCard", data: {
+    card_name: "Elvish Visionary", owner: firstPlayer, zone: "Battlefield", run_etb: true,
+    nonlegendary: false, creation_kind: "Card", count: 1,
+  } } };
+  expect(submit_action(firstPlayer, create).status).toBe("applied");
+  const checkpoint = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  const trigger = checkpoint.state.stack.find(entry => entry.kind.type === "TriggeredAbility");
+  if (!trigger) throw new Error(`Expected ETB trigger on the real stack: ${JSON.stringify(checkpoint.state.waiting_for)}`);
+  expect(checkpoint.state.waiting_for).toEqual({ type: "Priority", data: { player: firstPlayer } });
+  return { checkpoint, source: trigger.source_id };
+}
+
+it("clears a real existing yield after priority changes, without touching the other actor's yield", async () => {
+  const { source } = triggerCheckpoint();
+  const add: GameAction = { type: "SetPriorityYield", data: { op: { type: "Add", data: { source_id: source, scope: "ThisObject" } } } };
+  expect(submit_action(0, add).status).toBe("applied");
+  expect(submit_action(1, add).status).toBe("applied");
+  const withYields = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  expect(withYields.state.priority_yields?.map(y => y.player).sort()).toEqual([0, 1]);
+  await seed("priority-clear-real-existing-yields", withYields);
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const afterPass = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(afterPass.waiting_for).not.toEqual(withYields.state.waiting_for);
+  const clear = dispatchActionWithOutcome({ type: "SetPriorityYield", data: { op: { type: "ClearAll" } } }, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(clear).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  const after = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(after.priority_yields?.map(y => y.player)).toEqual([1]);
+});
+
+it("clears a real saved trigger-order template after priority changes", async () => {
+  const deck = { main_deck: Array<string>(60).fill("Forest") };
+  const config = { ...formatMetadata("Freeform")!.default_config, allow_debug_actions: true };
+  initialize_game({ player: deck, opponent: deck }, 42, config, null, 2, 0);
+  for (const actor of [0, 1]) expect(submit_action(actor, keep).status).toBe("applied");
+  for (const card_name of ["Soul Warden", "Midnight Guard", "Elvish Visionary"]) {
+    const create: GameAction = { type: "Debug", data: { type: "CreateCard", data: {
+      card_name, owner: 0, zone: "Battlefield", run_etb: card_name === "Elvish Visionary",
+      nonlegendary: false, creation_kind: "Card", count: 1,
+    } } };
+    expect(submit_action(0, create).status).toBe("applied");
+  }
+  const ordered = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  if (ordered.state.waiting_for.type !== "OrderTriggers") throw new Error(`Expected real ordering: ${JSON.stringify(ordered.state.waiting_for)}`);
+  const length = ordered.state.waiting_for.data.triggers.length;
+  expect(length).toBeGreaterThan(1);
+  expect(submit_action(0, { type: "OrderTriggers", data: { order: Array.from({ length }, (_, i) => length - i - 1) } }).status).toBe("applied");
+  const saved = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  const templates = (state: TrustedGameStateEnvelope["state"]) => (state as unknown as { decision_templates?: { owner: number }[] }).decision_templates ?? [];
+  expect(templates(saved.state).some(template => template.owner === 0)).toBe(true);
+  await seed("priority-clear-real-template", saved);
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const afterPass = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(afterPass.waiting_for).not.toEqual(saved.state.waiting_for);
+  expect(templates(afterPass).some(template => template.owner === 0)).toBe(true);
+  const clear = dispatchActionWithOutcome({ type: "SetTriggerOrderTemplate", data: { op: { type: "ClearAll" } } }, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(clear).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  expect(templates((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state).some(template => template.owner === 0)).toBe(false);
+});
+
+it.each(["ThisObject", "AllCopies"] as const)("retains yield Add %s when the exact triggered stack entry survives a priority change", async scope => {
+  const { checkpoint, source } = triggerCheckpoint();
+  await seed("priority-yield-same-trigger", checkpoint);
+  const priorEntry = checkpoint.state.stack.find(entry => entry.source_id === source && entry.kind.type === "TriggeredAbility")!;
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const add: GameAction = { type: "SetPriorityYield", data: { op: { type: "Add", data: { source_id: source, scope } } } };
+  const queued = dispatchActionWithOutcome(add, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(queued).resolves.toEqual({ status: "applied" });
+  expect(held).toHaveBeenCalledTimes(2);
+  const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(state.waiting_for).toEqual({ type: "Priority", data: { player: 1 } });
+  expect(state.stack.some(entry => entry.id === priorEntry.id && entry.kind.type === "TriggeredAbility")).toBe(true);
+  expect(state.priority_yields?.some(y => y.player === 0)).toBe(true);
+});
+
+it.each(["ThisObject", "AllCopies"] as const)("does not retarget queued yield Add %s to a newer trigger from the same real source", async scope => {
+  const deck = { main_deck: Array<string>(60).fill("Forest") };
+  const config = { ...formatMetadata("Freeform")!.default_config, allow_debug_actions: true };
+  initialize_game({ player: deck, opponent: deck }, 42, config, null, 2, 0);
+  for (const actor of [0, 1]) expect(submit_action(actor, keep).status).toBe("applied");
+  const create = (card_name: string, run_etb: boolean): GameAction => ({ type: "Debug", data: { type: "CreateCard", data: {
+    card_name, owner: 0, zone: "Battlefield", run_etb, nonlegendary: false, creation_kind: "Card", count: 1,
+  } } });
+  expect(submit_action(0, create("Soul Warden", false)).status).toBe("applied");
+  expect(submit_action(0, create("Memnite", true)).status).toBe("applied");
+  const prior = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  const old = prior.state.stack.find(entry => entry.kind.type === "TriggeredAbility");
+  if (!old) throw new Error("Expected the first Soul Warden trigger");
+  await seed("priority-yield-newer-same-source", prior);
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(create("Memnite", true), 0);
+  await reached.promise;
+  const afterFirst = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  const matches = afterFirst.stack.filter(entry => entry.kind.type === "TriggeredAbility" && entry.source_id === old.source_id);
+  expect(matches).toHaveLength(2);
+  expect(matches[0].id).toBe(old.id);
+  expect(matches[1].id).not.toBe(old.id);
+  const add: GameAction = { type: "SetPriorityYield", data: { op: { type: "Add", data: { source_id: old.source_id, scope } } } };
+  const queued = dispatchActionWithOutcome(add, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(queued).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+  expect(held).toHaveBeenCalledOnce();
+  expect((JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state.priority_yields ?? []).toEqual([]);
+});
+
+it.each(["ThisObject", "AllCopies"] as const)("does not add yield %s for an actual trigger after it resolves", async scope => {
+  const { source } = triggerCheckpoint(1);
+  expect(submit_action(1, pass).status).toBe("applied");
+  const checkpoint = JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope;
+  expect(checkpoint.state.waiting_for).toEqual({ type: "Priority", data: { player: 0 } });
+  expect(checkpoint.state.stack.some(entry => entry.source_id === source && entry.kind.type === "TriggeredAbility")).toBe(true);
+  await seed("priority-yield-trigger-resolved", checkpoint);
+  const { held, reached, release } = holdMutation();
+  const first = dispatchActionWithOutcome(pass, 0);
+  await reached.promise;
+  const add: GameAction = { type: "SetPriorityYield", data: { op: { type: "Add", data: { source_id: source, scope } } } };
+  const queued = dispatchActionWithOutcome(add, 0);
+  release.resolve();
+  await expect(first).resolves.toEqual({ status: "applied" });
+  await expect(queued).resolves.toEqual({ status: "superseded", cause: "queue-dropped" });
+  expect(held).toHaveBeenCalledOnce();
+  const state = (JSON.parse(export_game_state_json()) as TrustedGameStateEnvelope).state;
+  expect(state.stack.some(entry => entry.source_id === source && entry.kind.type === "TriggeredAbility")).toBe(false);
+  expect(state.priority_yields ?? []).toEqual([]);
+});
 
 it("retains a still-valid land play across a real standing-preference position change", async () => {
   await seed("priority-real-valid-land", mainCheckpoint);

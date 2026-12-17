@@ -170,6 +170,8 @@ interface PendingLocalAction {
   automated: boolean;
   pass?: PassBinding;
   rawPassTurn?: RawPassTurnBinding;
+  /** Topmost triggered entry the engine would resolve for a queued yield Add. */
+  yieldStackEntry?: number;
   /** Set for an outcome caller: published at the decision, before the promise settles. */
   observer?: OutcomeObserver;
   /** The submitting gesture owns its refusal feedback: no generic toast. */
@@ -617,6 +619,18 @@ function isStandingLocalAction(action: DispatchCommand): boolean {
     || (action.type === "SetTriggerOrderTemplate" && action.data.op.type === "ClearAll");
 }
 
+/** Mirror `resolve_yield_target_from_stack`: the topmost triggered ability
+ * for this source is the one an Add would latch, not merely any matching card. */
+function yieldSourceStackEntry(state: GameState | null, action: DispatchCommand): number | undefined {
+  if (action.type !== "SetPriorityYield" || action.data.op.type !== "Add") return;
+  const source = action.data.op.data.source_id;
+  const stack = state?.stack ?? [];
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const entry = stack[i];
+    if (entry.kind.type === "TriggeredAbility" && entry.kind.data.source_id === source) return entry.id;
+  }
+}
+
 /** A queued action selected at a position whose publication was refused. */
 function selectedPositionRefused(next: PendingLocalAction): boolean {
   const selected = next.selection?.position;
@@ -658,6 +672,13 @@ function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | 
   if (next.action.type === "SetPriorityPassingMode" && next.action.data.mode === "AutoPass"
     && (next.stillWanted?.() === false || autoPassBoundaryCrossed(next.action.data.boundary))) return "queue-dropped";
   if (isStandingLocalAction(next.action)) return null;
+  if (next.action.type === "SetPriorityYield" && next.action.data.op.type === "Add") {
+    if (next.yieldStackEntry === undefined || selectedPositionRefused(next)) return "queue-dropped";
+    // The engine resolves Add against the topmost matching live trigger. If
+    // that entry changed, a raw source id could latch a different ability.
+    return yieldSourceStackEntry(useGameStore.getState().gameState, next.action) === next.yieldStackEntry
+      ? null : "queue-dropped";
+  }
   if (next.action.type === "UnAction") {
     // CR 400.7: an Un-card touch must target the object's exact live incarnation.
     // A delayed touch queued across a prompt change (such as during Cloudshift)
@@ -1497,6 +1518,7 @@ async function admitAction(
         proposalOutcome,
         automated,
         pass,
+        yieldStackEntry: yieldSourceStackEntry(currentDecision.gameState, submittedAction),
         rawPassTurn: submittedAction.type === "SetAutoPass" && currentDecision.gameState && currentWaitingFor
           ? { turn: currentDecision.gameState.turn_number, priorityPlayer: currentDecision.gameState.priority_player,
               window: currentDecision.gameState.derived?.priority_window_identity, seq: currentDecision.lastCommittedSeq,
