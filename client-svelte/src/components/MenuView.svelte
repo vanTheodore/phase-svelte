@@ -1,5 +1,6 @@
 <script lang="ts">
   import { game } from "../lib/store/game.svelte";
+  import { router } from "../lib/router.svelte";
   import LoadGameStateModal from "./menu/LoadGameStateModal.svelte";
   import type { PersistedGameState } from "../lib/engine/types";
   import * as m from "../lib/paraglide/messages.js";
@@ -81,9 +82,11 @@
   function enter(tile: TileDef) {
     if (tile.key === "setup") {
       void game.start();
+    } else if (tile.key === "draft") {
+      router.navigate("/draft");
     }
-    // online / draft destinations are not migrated yet — inert on click,
-    // visually identical to main (title carries the note).
+    // online destination is not migrated yet — inert on click, visually
+    // identical to main (title carries the note).
   }
 
   interface CoverageRow {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { game } from "../../lib/store/game.svelte";
+  import { router } from "../../lib/router.svelte";
 
   /** Desktop navigation rail (≥820px) — port of chrome/Rail.tsx: logo → the
    *  five primary destinations, footer with What's New, Settings and the
@@ -21,13 +22,30 @@
     { key: "decks", path: "/my-decks", label: "Decks", icon: "decks" },
   ];
 
-  // Single-view port: "Home" is always current; "Play" enters the demo table.
-  const active = "home";
+  // Match fn from navItems.tsx: exact "/" for home, prefix for the rest.
+  const active = $derived.by(() => {
+    if (router.path === "/") return "home";
+    const item = NAV_ITEMS.find((i) => i.key !== "home" && router.path.startsWith(i.path));
+    return item?.key ?? "home";
+  });
 
   function go(item: NavItem) {
-    if (item.key === "play") void game.start();
-    // Other destinations are not migrated yet — they stay visually present
-    // (1:1 chrome) but inert.
+    if (item.key === "home") {
+      router.navigate("/");
+      return;
+    }
+    if (item.key === "play") {
+      // /setup (GameSetupPage) is not migrated yet — keep the demo-table entry
+      // the port has always used; the rail still reads 1:1 chrome.
+      void game.start();
+      return;
+    }
+    if (item.key === "draft") {
+      router.navigate("/draft");
+      return;
+    }
+    // online / decks destinations are not migrated yet — they stay visually
+    // present (1:1 chrome) but inert.
   }
 
   function openWhatsNew() {
@@ -43,7 +61,10 @@
 >
   <button
     type="button"
-    onclick={() => game.reset()}
+    onclick={() => {
+      router.navigate("/");
+      game.reset();
+    }}
     class="mb-2.5 flex h-14 w-full cursor-pointer items-center justify-center rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0 transition-colors hover:border-white/[0.14] hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 [@media(max-height:540px)]:mb-1 [@media(max-height:540px)]:h-10"
     aria-label="Home"
   >

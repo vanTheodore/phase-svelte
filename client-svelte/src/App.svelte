@@ -5,7 +5,9 @@
   import Rail from "./components/shell/Rail.svelte";
   import SocialBar from "./components/shell/SocialBar.svelte";
   import ChromeControls from "./components/shell/ChromeControls.svelte";
+  import { router } from "./lib/router.svelte";
   import MenuView from "./components/MenuView.svelte";
+  import DraftLandingPage from "./components/DraftLandingPage.svelte";
   import GameView from "./components/GameView.svelte";
   import CardPreviewDock from "./components/CardPreviewDock.svelte";
   import WhatsNewModal from "./components/WhatsNewModal.svelte";
@@ -41,8 +43,15 @@
           <div class="pointer-events-auto"><SocialBar /></div>
         </div>
 
+        <!-- Route switch (react-router's <Routes> under AppShell): pages not
+             yet migrated render nothing, exactly like an unmatched React
+             route — the shell chrome stays put while destinations land. -->
         <main class="shell-content min-h-0 min-w-0 flex-1 max-[820px]:pb-[76px]">
-          <MenuView />
+          {#if router.path === "/"}
+            <MenuView />
+          {:else if router.path === "/draft"}
+            <DraftLandingPage />
+          {/if}
         </main>
       </div>
     </div>
