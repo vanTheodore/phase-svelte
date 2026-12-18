@@ -8,6 +8,7 @@ import type {
   GameState,
   GameObject,
   LegalActionsResult,
+  ManaType,
   MatchConfig,
   ObjectId,
   Phase,
@@ -17,6 +18,16 @@ import type {
 } from "./types";
 import { PHASES } from "./types";
 import { DEMO_CARDS, demoDeck, manaCostFor, type DemoCardDef } from "../cards/demoDeck";
+
+/** The mana a basic land contributes when the demo auto-taps it for a cost. */
+function demoLandColor(name: string): ManaType {
+  if (name.includes("Plains")) return "White";
+  if (name.includes("Island")) return "Blue";
+  if (name.includes("Swamp")) return "Black";
+  if (name.includes("Mountain")) return "Red";
+  if (name.includes("Forest")) return "Green";
+  return "Colorless";
+}
 
 /**
  * DemoEngine — a self-contained playable engine behind the `EngineAdapter`
@@ -59,6 +70,8 @@ interface InternalState {
   log: GameLogEntry[];
   seq: number;
   stackId: number;
+  /** Monotonic CR 118.3a pip ids stamped onto mana-pool units. */
+  pipId: number;
   gameOver: boolean;
 }
 
@@ -95,6 +108,7 @@ export class DemoEngine implements EngineAdapter {
       log: [],
       seq: 1,
       stackId: 1,
+      pipId: 1,
       gameOver: false,
     };
     // Opening hands exist before mulligan decisions are offered.
@@ -181,6 +195,7 @@ export class DemoEngine implements EngineAdapter {
     for (const o of allObjects) objects[String(o.id)] = o;
 
     return {
+      steps_started_this_turn: {},
       turn_number: 0,
       active_player: firstPlayer,
       phase: "Untap",
@@ -516,7 +531,20 @@ export class DemoEngine implements EngineAdapter {
         const cost = obj.mana_cost.type === "Cost" ? obj.mana_cost.generic : 0;
         const untapped = this.untappedLandObjects(state, actor);
         if (untapped.length < cost) return;
-        for (let i = 0; i < cost; i++) untapped[i].tapped = true;
+        const landsTapped = untapped.slice(0, cost);
+        for (const land of landsTapped) land.tapped = true;
+        // Surface the payment in the mana pool so the HUD's ManaPoolSummary
+        // has something to read: the units float for the rest of the step and
+        // the pool empties when the step ends (advancePhase above).
+        for (const land of landsTapped) {
+          me.mana_pool.mana.push({
+            color: demoLandColor(land.name),
+            source_id: land.id,
+            pip_id: internal.pipId++,
+            snow: false,
+            restrictions: [],
+          });
+        }
         me.hand = me.hand.filter((id) => id !== obj.id);
         obj.controller = actor;
         obj.zone = "Stack";
@@ -634,6 +662,7 @@ export class DemoEngine implements EngineAdapter {
       state.players[state.active_player].turns_taken += 1;
       state.lands_played_this_turn = 0;
       state.priority_pass_count = 0;
+      state.steps_started_this_turn = {};
       for (const p of state.players) p.has_drawn_this_turn = false;
       this.pushLog(state.turn_number, "Untap", "TurnStarted", [
         {
@@ -642,11 +671,20 @@ export class DemoEngine implements EngineAdapter {
         },
       ]);
     }
+    // CR 505.3: the mana pool empties as the step ends.
+    for (const p of state.players) p.mana_pool.mana = [];
     this.enterPhase(state, next);
   }
 
   private enterPhase(state: GameState, phase: Phase): void {
     state.phase = phase;
+    // The engine's own tally of steps begun this turn — the phase bar's
+    // "done" underline reads exactly this (CR 500.11: skipped steps don't
+    // count, but this machine runs every step it enters).
+    state.steps_started_this_turn = {
+      ...state.steps_started_this_turn,
+      [phase]: (state.steps_started_this_turn?.[phase] ?? 0) + 1,
+    };
     switch (phase) {
       case "Untap": {
         for (const oid of state.battlefield) {

@@ -4,6 +4,9 @@ import type {
   EngineSnapshot,
   GameAction,
   GameLogEntry,
+  Phase,
+  PhaseStop,
+  PhaseStopScope,
 } from "../engine/types";
 
 /** Humanizing delay before the demo AI answers its window (React parity:
@@ -112,6 +115,63 @@ function createGameStore() {
 
   let aiTimer: ReturnType<typeof setTimeout> | null = null;
   let chain: Promise<void> = Promise.resolve();
+
+  // ---- Phase stops (auto-pass preferences; React preferencesStore) ----
+  const PHASE_STOPS_KEY = "phase-phase-stops";
+
+  function readPhaseStops(): PhaseStop[] {
+    try {
+      const raw = localStorage.getItem(PHASE_STOPS_KEY);
+      if (raw == null) return [];
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(
+        (s): s is PhaseStop =>
+          typeof s === "object" &&
+          s !== null &&
+          typeof (s as PhaseStop).phase === "string" &&
+          ["AllTurns", "OwnTurn", "OpponentsTurns"].includes((s as PhaseStop).scope),
+      );
+    } catch {
+      return [];
+    }
+  }
+
+  let phaseStops = $state<PhaseStop[]>(readPhaseStops());
+
+  function persistPhaseStops(stops: PhaseStop[]) {
+    phaseStops = stops;
+    try {
+      localStorage.setItem(PHASE_STOPS_KEY, JSON.stringify(stops));
+    } catch {
+      /* private mode — stops live for the session only */
+    }
+    // Sync to the engine (React: useGameplayPreferencesSync → SetPhaseStops).
+    // The demo engine accepts and ignores it; the real engine arms auto-pass.
+    void adapter
+      ?.submitAction({ type: "SetPhaseStops", data: { stops } }, 0)
+      .catch(() => {});
+  }
+
+  /** off → AllTurns → OwnTurn → OpponentsTurns → off (usePhaseStopCycle). */
+  function cyclePhaseStop(phase: Phase) {
+    const stop = phaseStops.find((s) => s.phase === phase);
+    if (stop === undefined) {
+      persistPhaseStops([...phaseStops, { phase, scope: "AllTurns" }]);
+      return;
+    }
+    const next: PhaseStopScope | null =
+      stop.scope === "AllTurns"
+        ? "OwnTurn"
+        : stop.scope === "OwnTurn"
+          ? "OpponentsTurns"
+          : null; // OpponentsTurns → off
+    persistPhaseStops(
+      next === null
+        ? phaseStops.filter((s) => s.phase !== phase)
+        : phaseStops.map((s) => (s.phase === phase ? { phase, scope: next } : s)),
+    );
+  }
 
   function cancelAi() {
     if (aiTimer !== null) {
@@ -231,6 +291,10 @@ function createGameStore() {
     get changelogFailed() {
       return changelogFailed;
     },
+    get phaseStops() {
+      return phaseStops;
+    },
+    cyclePhaseStop,
 
     toggleLog() {
       logOpen = !logOpen;
@@ -275,6 +339,8 @@ function createGameStore() {
       log = [];
       started = true;
       await refresh();
+      // Seed the engine with this session's standing phase stops.
+      if (phaseStops.length > 0) persistPhaseStops(phaseStops);
       scheduleAi();
     },
 

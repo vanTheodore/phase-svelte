@@ -61,12 +61,124 @@ export type Zone =
 export type ManaColor = "White" | "Blue" | "Black" | "Red" | "Green";
 export type ManaType = "White" | "Blue" | "Black" | "Red" | "Green" | "Colorless";
 
+// Mirrors `crate::types::mana::ManaRestriction` (externally-tagged serde:
+// unit variants serialize as bare strings, data variants as
+// `{ VariantName: payload }`). `KeywordKind` is the engine's large unit-only
+// keyword enum — serialized as a bare keyword string (e.g. "Flashback").
+export type KeywordKind = string;
+
+export type Comparator = "GT" | "LT" | "GE" | "LE" | "EQ" | "NE";
+
+export type AbilityActivationScope = "OfSpellType" | "Any" | "AnyNonSpellPayment";
+
+export type AbilityTag = {
+  type:
+    | "Boast"
+    | "Evolve"
+    | "Exhaust"
+    | "Outlast"
+    | "Cycling"
+    | "Backup"
+    | "PowerUp"
+    | "Equip"
+    | "Augment";
+};
+
+export type ZoneSpendPolarity = "From" | "NotFrom";
+
+export type ZoneSpend = Zone | { zone: Zone; polarity?: ZoneSpendPolarity };
+
+export type SpellCostCriterion =
+  | { ManaValue: { comparator: Comparator; value: number } }
+  | "HasXInCost";
+
+export type SpecialAction =
+  | "CompanionToHand"
+  | "UnlockDoor"
+  | "Plot"
+  | "TurnFaceUp"
+  | "RollPlanarDie"
+  | "EndContinuousEffect"
+  | "Foretell"
+  | "Suspend";
+
+// CR 106.6: a static property of the spell a restricted mana may be spent on.
+export type SpellProperty =
+  | "Commander"
+  | "NotOwnedByCaster"
+  | "NoAbilities"
+  | "WithoutXInManaCost";
+
+export type ManaRestriction =
+  | "OnlyForSpell"
+  | { OnlyForSpellType: string }
+  | { OnlyForCreatureType: string }
+  | {
+      OnlyForTypeSpellsOrAbilities: {
+        spell_type: string;
+        ability: AbilityActivationScope;
+      };
+    }
+  | { OnlyForTaggedActivation: AbilityTag }
+  | { OnlyForSpellWithKeywordKind: KeywordKind }
+  | { OnlyForSpellWithKeywordKindFromZone: [KeywordKind, Zone] }
+  | { OnlyForSpellWithManaValue: { comparator: Comparator; value: number } }
+  | {
+      OnlyForSpellMatchingCostCriteria: {
+        spell_type?: string;
+        criteria: SpellCostCriterion[];
+      };
+    }
+  | { OnlyForSpellWithColorCount: { comparator: Comparator; count: number } }
+  | { OnlyForSpellColor: ManaColor }
+  | { OnlyForSpellFromZone: ZoneSpend }
+  | { CannotCastSpellFromZone: Zone }
+  | "OnlyForFaceDownSpell"
+  | { OnlyForSpellProperty: SpellProperty }
+  | "OnlyForActivation"
+  | "OnlyForXCosts"
+  | { OnlyForAny: ManaRestriction[] }
+  | { OnlyForSpecialAction: SpecialAction }
+  | "Impossible"
+  // Internal convoke-tap marker — never surfaced to the player.
+  | "ConvokePayment";
+
+// CR 106.6: properties this mana grants to the spell it is spent on.
+// `keyword` is the engine's bare serialized keyword string.
+export type ManaSpellGrant =
+  | "CantBeCountered"
+  | {
+      AddKeywordUntilEndOfTurn: {
+        keyword: string;
+        restriction?: ManaRestriction | null;
+      };
+    };
+
 export interface ManaUnit {
-  [k: string]: unknown;
+  color: ManaType;
+  source_id: ObjectId;
+  // CR 118.3a: stable per-unit id used to pin which pool unit pays a cost.
+  // `0` is the unstamped sentinel (convoke markers / detached preview pools).
+  pip_id: number;
+  snow: boolean;
+  restrictions: ManaRestriction[];
+  // Absent when empty (serde default).
+  grants?: ManaSpellGrant[];
 }
 
 export interface ManaPool {
   mana: ManaUnit[];
+}
+
+// ── Phase stops (auto-pass preferences) ────────────────────────────────
+
+/** Turn-direction scope for a phase stop (mirrors engine `PhaseStopScope`). */
+export type PhaseStopScope = "AllTurns" | "OwnTurn" | "OpponentsTurns";
+
+/** A standing auto-pass preference for one step (mirrors engine `PhaseStop`). */
+export interface PhaseStop {
+  phase: Phase;
+  scope: PhaseStopScope;
 }
 
 export type ManaCostShard = string;
@@ -231,6 +343,12 @@ export interface GameLogEntry {
 // ── Game state ───────────────────────────────────────────────────────────
 
 export interface GameState {
+  /**
+   * Engine tally of how many times each step began this turn — the one
+   * progress authority the phase bar's "done" underline reads; omitted from
+   * the wire while empty.
+   */
+  steps_started_this_turn?: Partial<Record<Phase, number>>;
   turn_number: number;
   active_player: PlayerId;
   phase: Phase;
@@ -262,6 +380,7 @@ export type GameAction =
   | { type: "DeclareAttackers"; data: { attacks: [ObjectId, AttackTarget][] } }
   | { type: "DeclareBlockers"; data: { assignments: [ObjectId, ObjectId][] } }
   | { type: "MulliganDecision"; data: { choice: { type: "Keep" } | { type: "Mulligan"; data?: { bottom_count?: number } } } }
+  | { type: "SetPhaseStops"; data: { stops: PhaseStop[] } }
   | { type: string; data?: Record<string, any> };
 
 export interface LegalActionsResult {

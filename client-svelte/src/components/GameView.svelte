@@ -8,6 +8,8 @@
   import DecisionPanel from "./DecisionPanel.svelte";
   import GameOverOverlay from "./GameOverOverlay.svelte";
   import ZoneRail from "./ZoneRail.svelte";
+  import PhaseStopBar from "./controls/PhaseStopBar.svelte";
+  import ManaPoolSummary from "./hud/ManaPoolSummary.svelte";
   import type { GameObject } from "../lib/engine/types";
 
   /**
@@ -122,6 +124,11 @@
         {#if (state.players[1]?.poison_counters ?? 0) > 0}
           <span class="poison">☠ {state.players[1].poison_counters}</span>
         {/if}
+        {#if (state.players[1]?.mana_pool.mana.length ?? 0) > 0}
+          <div class="mana-line">
+            <ManaPoolSummary playerId={1} size="sm" />
+          </div>
+        {/if}
       </div>
 
       <!-- Waiting reason chip (top-left under header) -->
@@ -167,32 +174,49 @@
       </div>
 
       <div class="center">
-        <!-- Life HUD (PlayerArea's HUD overlay): label + big total, seat tint -->
-        <!-- Turn plate (hud/turnPlate.ts): seat-tinted fill + inset seat ring
-             while this seat owns the turn. -->
-        <div
-          class="life-hud"
-          class:turn-active={myTurn}
-          style:--seat={myColor}
-          style:border-color={myTurn ? "rgba(110,231,183,0.7)" : `${myColor}55`}
-          style:background={myTurn
-            ? `color-mix(in srgb, ${myColor} 22%, #06101c)`
-            : "rgba(11,16,32,0.92)"}
-          style:box-shadow={myTurn
-            ? `inset 0 0 0 1px ${myColor}99, inset 0 0 10px ${myColor}33, 0 12px 32px rgba(0,0,0,0.26)`
-            : `inset 0 -14px 24px rgba(0,0,0,0.35), 0 12px 32px rgba(0,0,0,0.26)`}
-          style:color={myTurn ? "#f8fafc" : undefined}
-        >
-          <span class="hud-icons" aria-hidden="true">
-            <span class="hud-icon">⏸</span>
-            <span class="hud-icon">⚙</span>
-            <span class="hud-icon">🔊</span>
-          </span>
-          <span class="seat-name">Player 1</span>
-          <span class="life">{state.players[0]?.life ?? "—"}</span>
-          {#if (state.players[0]?.poison_counters ?? 0) > 0}
-            <span class="poison">☠ {state.players[0].poison_counters}</span>
-          {/if}
+        <!-- Player HUD root (PlayerHud.tsx): the phase-stop row floats above
+             the plate, mirroring the React hud-phase-row overlay. -->
+        <div class="hud-root">
+          <div class="phase-row" data-testid="hud-phase-row">
+            <div class="phase-groups" data-testid="hud-phase-groups">
+              <PhaseStopBar group="left" />
+              <PhaseStopBar group="combat" />
+              <PhaseStopBar group="right" />
+            </div>
+          </div>
+
+          <!-- Life HUD (PlayerArea's HUD overlay): label + big total, seat tint.
+               Turn plate (hud/turnPlate.ts): seat-tinted fill + inset seat ring
+               while this seat owns the turn. -->
+          <div
+            class="life-hud"
+            class:turn-active={myTurn}
+            style:--seat={myColor}
+            style:border-color={myTurn ? "rgba(110,231,183,0.7)" : `${myColor}55`}
+            style:background={myTurn
+              ? `color-mix(in srgb, ${myColor} 22%, #06101c)`
+              : "rgba(11,16,32,0.92)"}
+            style:box-shadow={myTurn
+              ? `inset 0 0 0 1px ${myColor}99, inset 0 0 10px ${myColor}33, 0 12px 32px rgba(0,0,0,0.26)`
+              : `inset 0 -14px 24px rgba(0,0,0,0.35), 0 12px 32px rgba(0,0,0,0.26)`}
+            style:color={myTurn ? "#f8fafc" : undefined}
+          >
+            <span class="hud-icons" aria-hidden="true">
+              <span class="hud-icon">⏸</span>
+              <span class="hud-icon">⚙</span>
+              <span class="hud-icon">🔊</span>
+            </span>
+            <span class="seat-name">Player 1</span>
+            <span class="life">{state.players[0]?.life ?? "—"}</span>
+            {#if (state.players[0]?.poison_counters ?? 0) > 0}
+              <span class="poison">☠ {state.players[0].poison_counters}</span>
+            {/if}
+            {#if (state.players[0]?.mana_pool.mana.length ?? 0) > 0}
+              <div class="mana-line">
+                <ManaPoolSummary playerId={0} />
+              </div>
+            {/if}
+          </div>
         </div>
         <Hand {state} player={0} {playableIds} oncard={onHandCard} />
       </div>
@@ -555,11 +579,50 @@
     min-width: 0;
   }
 
+  /* PlayerHud root: relative so the phase row can float above the plate. */
+  .hud-root {
+    position: relative;
+    z-index: 20;
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* hud-phase-row: the three phase-stop groups above the plate (≥lg). */
+  .phase-row {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    margin-bottom: 4px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  @media (min-width: 1024px) {
+    .phase-row {
+      display: flex;
+    }
+  }
+
+  .phase-groups {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   /* Life HUD — label + total over a seat-tinted glass pill. */
   .life-hud {
     position: relative;
     display: inline-flex;
     align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 12px;
     border: 1px solid;
     border-radius: 12px;
@@ -604,6 +667,23 @@
 
   .life-hud .life {
     font-size: 34px;
+  }
+
+  /* Mana pills take their own line under the life row (HudPlate children). */
+  .mana-line {
+    flex-basis: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: -4px;
+  }
+
+  .seat-header {
+    flex-wrap: wrap;
+    max-width: 240px;
+  }
+
+  .seat-header .mana-line {
+    margin-top: -2px;
   }
 
   .corner {
