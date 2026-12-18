@@ -236,10 +236,15 @@ function createGameStore() {
     if (!adapter || busy) return;
     busy = true;
     cancelAi();
+    // The legal-action catalog lives in $state, so dispatched actions can be
+    // Svelte proxies — and the engine state must stay structuredClone-able
+    // (getSnapshot clones it; proxies throw DataCloneError). JSON round-trip
+    // strips the proxy layer; GameActions are JSON-safe by construction.
+    const plain = JSON.parse(JSON.stringify(action)) as GameAction;
     chain = chain
       .then(async () => {
         if (!adapter) return;
-        await adapter.submitAction(action, 0);
+        await adapter.submitAction(plain, 0);
         await refresh();
       })
       .catch((e: unknown) => {

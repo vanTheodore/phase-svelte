@@ -172,9 +172,10 @@
       <StackZone {state} />
     </aside>
 
-    <!-- Your battlefield -->
+    <!-- Your battlefield (creatures row; lands/support flank the HUD below,
+         PlayerArea's middle-row grammar) -->
     <div class="my-board">
-      <BattlefieldView {state} side="mine" {actionFor} {oncard} />
+      <BattlefieldView {state} side="mine" {actionFor} {oncard} show="creatures" />
     </div>
 
     <!-- ══ Bottom bar: zone cluster · life HUD + hand · corner actions ══ -->
@@ -184,6 +185,12 @@
       </div>
 
       <div class="center">
+        <!-- PlayerArea middle row: lands cell (left) — HUD — support cell
+             (right); the hand fans below the whole row. -->
+        <div class="mid-row">
+        <div class="mid-cell lands-cell">
+          <BattlefieldView {state} side="mine" {actionFor} {oncard} show="lands" />
+        </div>
         <!-- Player HUD root (PlayerHud.tsx): the phase-stop row floats above
              the plate, mirroring the React hud-phase-row overlay. -->
         <div class="hud-root">
@@ -227,6 +234,10 @@
               </div>
             {/if}
           </div>
+        </div>
+        <div class="mid-cell support-cell">
+          <BattlefieldView {state} side="mine" {actionFor} {oncard} show="support" />
+        </div>
         </div>
         <Hand {state} player={0} {playableIds} oncard={onHandCard} />
       </div>
@@ -599,6 +610,32 @@
     align-items: center;
     gap: 4px;
     min-width: 0;
+  }
+
+  /* PlayerArea middle row: lands hug the left edge of the cell, support the
+     right; the HUD plate sits centered between them. */
+  .mid-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .mid-cell {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .lands-cell {
+    justify-content: flex-start;
+  }
+
+  .support-cell {
+    justify-content: flex-end;
   }
 
   /* PlayerHud root: relative so the phase row can float above the plate. */

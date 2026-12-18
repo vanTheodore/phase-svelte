@@ -15,19 +15,22 @@
     side,
     actionFor,
     oncard,
+    show = "all",
   }: {
     state: GameState;
     side: "theirs" | "mine";
     actionFor: (obj: GameObject) => GameAction | null;
     oncard: (action: GameAction, obj: GameObject) => void;
+    /**
+     * all = full seat (opponent pane): middle row [lands | support] above the
+     * creatures row. creatures/lands/support = single-bucket cells; the local
+     * seat splits them across PlayerArea's middle row (lands — HUD — support).
+     */
+    show?: "all" | "creatures" | "lands" | "support";
   } = $props();
 
   const rows = $derived(battlefieldFor(state, 0));
   const group = $derived(side === "theirs" ? rows.theirs : rows.mine);
-
-  // Seating order: the opponent's lands sit at their back edge (top, above
-  // their creatures); yours sit at yours (bottom, below your creatures).
-  const landFirst = $derived(side === "theirs");
 
   const COLLAPSE_THRESHOLD = 5;
 
@@ -49,6 +52,8 @@
 
   const creatureGroups = $derived(groupObjects(group.creatures));
   const landGroups = $derived(groupObjects(group.lands));
+  // React's `support` cell carries every non-creature non-land permanent.
+  const supportGroups = $derived(groupObjects(group.other));
 
   function click(obj: GameObject) {
     const action = actionFor(obj);
@@ -62,7 +67,26 @@
 </script>
 
 <div class="zone {side}">
-  {#if landFirst}
+  {#if show === "creatures"}
+    <div class="row creatures">
+      {#each creatureGroups as g (g.key)}
+        {#if g.objs.length === 1}
+          <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+        {:else if g.objs.length < COLLAPSE_THRESHOLD}
+          <div class="stagger" style:--stagger="{staggerFor('creatures')}px">
+            {#each g.objs as obj (obj.id)}
+              <Card {obj} {state} size="field" onplay={() => click(obj)} />
+            {/each}
+          </div>
+        {:else}
+          <div class="collapsed-group">
+            <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+            <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
+          </div>
+        {/if}
+      {/each}
+    </div>
+  {:else if show === "lands"}
     <div class="row lands">
       {#each landGroups as g (g.key)}
         {#if g.objs.length === 1}
@@ -81,28 +105,56 @@
         {/if}
       {/each}
     </div>
-    <div class="row creatures">
-      {#each creatureGroups as g (g.key)}
+  {:else if show === "support"}
+    <div class="row support">
+      {#each supportGroups as g (g.key)}
         {#if g.objs.length === 1}
           <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
-        {:else if g.objs.length < COLLAPSE_THRESHOLD}
-          <div class="stagger" style:--stagger="{staggerFor('creatures')}px">
+        {:else}
+          <div class="stagger" style:--stagger="14px">
             {#each g.objs as obj (obj.id)}
               <Card {obj} {state} size="field" onplay={() => click(obj)} />
             {/each}
           </div>
-        {:else}
-          <div class="collapsed-group">
-            <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
-            <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
-          </div>
         {/if}
-      {/each}
-      {#each group.other as obj (obj.id)}
-        <Card {obj} {state} size="field" />
       {/each}
     </div>
   {:else}
+    <!-- Seat view (opponent): PlayerArea's middle row (lands — support) sits
+         at the seat's back edge, creatures row in front of it. -->
+    <div class="row middle">
+      <div class="cell lands-cell">
+        {#each landGroups as g (g.key)}
+          {#if g.objs.length === 1}
+            <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+          {:else if g.objs.length < COLLAPSE_THRESHOLD}
+            <div class="stagger" style:--stagger="{staggerFor('lands')}px">
+              {#each g.objs as obj (obj.id)}
+                <Card {obj} {state} size="field" onplay={() => click(obj)} />
+              {/each}
+            </div>
+          {:else}
+            <div class="collapsed-group">
+              <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+              <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
+            </div>
+          {/if}
+        {/each}
+      </div>
+      <div class="cell support-cell">
+        {#each supportGroups as g (g.key)}
+          {#if g.objs.length === 1}
+            <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+          {:else}
+            <div class="stagger" style:--stagger="14px">
+              {#each g.objs as obj (obj.id)}
+                <Card {obj} {state} size="field" onplay={() => click(obj)} />
+              {/each}
+            </div>
+          {/if}
+        {/each}
+      </div>
+    </div>
     <div class="row creatures">
       {#each creatureGroups as g (g.key)}
         {#if g.objs.length === 1}
@@ -122,24 +174,6 @@
       {/each}
       {#each group.other as obj (obj.id)}
         <Card {obj} {state} size="field" />
-      {/each}
-    </div>
-    <div class="row lands">
-      {#each landGroups as g (g.key)}
-        {#if g.objs.length === 1}
-          <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
-        {:else if g.objs.length < COLLAPSE_THRESHOLD}
-          <div class="stagger" style:--stagger="{staggerFor('lands')}px">
-            {#each g.objs as obj (obj.id)}
-              <Card {obj} {state} size="field" onplay={() => click(obj)} />
-            {/each}
-          </div>
-        {:else}
-          <div class="collapsed-group">
-            <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
-            <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
-          </div>
-        {/if}
       {/each}
     </div>
   {/if}
@@ -167,6 +201,33 @@
   .row.lands {
     min-height: 30px;
     opacity: 0.96;
+  }
+
+  /* PlayerArea middle row: lands cell hugs the left edge, support the right
+     (the local seat's HUD sits between them in GameView's bottom bar). */
+  .row.middle {
+    display: flex;
+    width: 100%;
+    gap: 7px;
+    align-items: center;
+    min-height: 30px;
+  }
+
+  .cell {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .lands-cell {
+    justify-content: flex-start;
+  }
+
+  .support-cell {
+    justify-content: flex-end;
   }
 
   /* Staggered overlap: each next card peeks out by the row's stagger px. */
