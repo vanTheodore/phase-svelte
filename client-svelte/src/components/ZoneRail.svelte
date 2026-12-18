@@ -22,10 +22,17 @@
 
   const p = $derived(gameState.players.find((pl) => pl.id === player));
 
+  // Desktop pile box from GamePage's playerZoneRailStyle (verbatim):
+  //   --card-w: max(clamp(45px, 4.5vw, 70px), min(6.48vh, 3.65vw))
+  //   --card-h: max(clamp(63px, 6.3vw, 98px), min(9.07vh, 5.11vw))
+  // mini = OpponentSeatPane's zoneRailStyle clamp pair (screen-scale = 1).
   const dims = $derived(
     size === "mini"
       ? { w: "clamp(26px, 2.2vw, 38px)", h: "clamp(36px, 3.1vw, 53px)" }
-      : { w: "clamp(44px, 4.4vw, 62px)", h: "clamp(62px, 6.2vw, 87px)" },
+      : {
+          w: "max(clamp(45px, 4.5vw, 70px), min(6.48vh, 3.65vw))",
+          h: "max(clamp(63px, 6.3vw, 98px), min(9.07vh, 5.11vw))",
+        },
   );
 
   const libraryCount = $derived(p?.library.length ?? 0);
@@ -48,7 +55,7 @@
   let backFailed = $state(false);
 </script>
 
-<div class="rail" style:--pw={dims.w} style:--ph={dims.h}>
+{#snippet exilePile()}
   <!-- Exile: indigo radial panel + wordmark + indigo count.
        ExilePile.tsx renders nothing at zero (count === 0 → null). -->
   {#if exileCount > 0}
@@ -59,7 +66,9 @@
       <span class="count exile-count">{exileCount}</span>
     </button>
   {/if}
+{/snippet}
 
+{#snippet libraryPile()}
   <!-- Library: card back over stack layers + gray count. -->
   <button type="button" class="pile library" title={`Library · ${libraryCount}`}>
     {#each stackLayers(libraryCount, 4) as _, i (i)}
@@ -79,7 +88,9 @@
     </span>
     <span class="count">{libraryCount}</span>
   </button>
+{/snippet}
 
+{#snippet graveyardPile()}
   <!-- Graveyard: top card face over stack layers (hidden while empty). -->
   {#if graveyardCount > 0}
     <button type="button" class="pile graveyard" title={`Graveyard · ${graveyardCount}`}>
@@ -95,6 +106,20 @@
       <span class="count">{graveyardCount}</span>
     </button>
   {/if}
+{/snippet}
+
+<!-- Pile order mirrors React: the local player's cluster is
+     Exile → Graveyard → Library (GamePage playerPiles), the split-seat
+     opponent rail is Exile → Library → Graveyard (OpponentSeatPane). -->
+<div class="rail" class:rail-lg={size === "lg"} style:--pw={dims.w} style:--ph={dims.h}>
+  {@render exilePile()}
+  {#if player === 0}
+    {@render graveyardPile()}
+    {@render libraryPile()}
+  {:else}
+    {@render libraryPile()}
+    {@render graveyardPile()}
+  {/if}
 </div>
 
 <style>
@@ -103,6 +128,12 @@
     align-items: flex-start;
     justify-content: flex-end;
     gap: calc(0.25rem * var(--screen-scale, 1));
+  }
+
+  /* GamePage playerPiles row: `flex items-end gap-2` (8px) + p-3 padding. */
+  .rail.rail-lg {
+    align-items: flex-end;
+    gap: 0.5rem;
   }
 
   .pile {

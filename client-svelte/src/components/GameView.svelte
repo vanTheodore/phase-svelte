@@ -22,7 +22,7 @@
    */
 
   const snapshot = $derived(game.snapshot);
-  const state = $derived(snapshot?.state ?? null);
+  const gameState = $derived(snapshot?.state ?? null);
   const legal = $derived(snapshot?.legalResult ?? null);
 
   // useSeatColor's palette (hooks/useSeatColor.ts): seat order index.
@@ -42,17 +42,49 @@
   });
 
   const humanPriority = $derived(
-    state !== null &&
-      (state.waiting_for.type === "Priority" ||
-        state.waiting_for.type === "DeclareAttackers" ||
-        state.waiting_for.type === "DeclareBlockers" ||
-        (state.waiting_for.type === "MulliganDecision" && (legal?.actions.length ?? 0) > 0)) &&
+    gameState !== null &&
+      (gameState.waiting_for.type === "Priority" ||
+        gameState.waiting_for.type === "DeclareAttackers" ||
+        gameState.waiting_for.type === "DeclareBlockers" ||
+        (gameState.waiting_for.type === "MulliganDecision" && (legal?.actions.length ?? 0) > 0)) &&
       (legal?.actions.length ?? 0) > 0,
   );
-  const myTurn = $derived(state !== null && state.active_player === 0);
+  const myTurn = $derived(gameState !== null && gameState.active_player === 0);
   const oppWindow = $derived(
-    state !== null && state.waiting_for.type !== "GameOver" && !humanPriority,
+    gameState !== null && gameState.waiting_for.type !== "GameOver" && !humanPriority,
   );
+
+  // Overlay reserves — React measures the action rail and writes
+  // `--corner-hand-reserve` (rail + 1rem gap); the piles reserve equals the
+  // pile cluster's outer width (3 piles + gaps + p-3). The hand row reads
+  // both so the fan never runs under either overlay.
+  // bind:this refs — $state so the reserve effect re-runs once the
+  // elements are bound on mount (and the checker sees the reactivity).
+  let railEl = $state<HTMLElement | undefined>(undefined);
+  let cornerEl = $state<HTMLElement | undefined>(undefined);
+  let centerEl = $state<HTMLElement | undefined>(undefined);
+
+  $effect(() => {
+    if (!railEl || !cornerEl || !centerEl) return;
+    const rail = railEl;
+    const corner = cornerEl;
+    const target = centerEl;
+    const apply = () => {
+      target.style.setProperty(
+        "--hand-piles-reserve",
+        `${Math.ceil(rail.getBoundingClientRect().width)}px`,
+      );
+      target.style.setProperty(
+        "--corner-hand-reserve",
+        `${Math.ceil(corner.getBoundingClientRect().width) + 16}px`,
+      );
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(rail);
+    ro.observe(corner);
+    return () => ro.disconnect();
+  });
 
   function actionFor(obj: GameObject) {
     return actionForObject(legal, obj.id);
@@ -67,14 +99,14 @@
     if (action) game.dispatch(action);
   }
 
-  const status = $derived(state ? waitingLabel(state) : "");
+  const status = $derived(gameState ? waitingLabel(gameState) : "");
 </script>
 
-  {#if state && snapshot}
+  {#if gameState && snapshot}
   <div class="table" class:log-open={game.logOpen}>
     <!-- BoardBackground (BattlefieldBackground.tsx): arena art / plain color,
          resolved from the shared phase-preferences record. -->
-    <BattlefieldBackground gameState={state} playerId={0} />
+    <BattlefieldBackground gameState={gameState} playerId={0} />
     <!-- Priority wash (state-light): emerald rises for you, rose for them. -->
     <div
       class="state-light"
@@ -84,9 +116,9 @@
 
     <!-- Turn / phase chip -->
     <header class="top-chip">
-      <span class="turn">Turn {state.turn_number}</span>
+      <span class="turn">Turn {gameState.turn_number}</span>
       <span class="sep">·</span>
-      <span class="phase">{state.phase}</span>
+      <span class="phase">{gameState.phase}</span>
       <span class="sep">·</span>
       <span class="status" class:mine={humanPriority}>{status}</span>
     </header>
@@ -130,11 +162,11 @@
           O
         </span>
         <span class="seat-name" style:color={oppWindow ? "#f8fafc" : oppColor}>Opponent</span>
-        <span class="life">{state.players[1]?.life ?? "—"}</span>
-        {#if (state.players[1]?.poison_counters ?? 0) > 0}
-          <span class="poison">☠ {state.players[1].poison_counters}</span>
+        <span class="life">{gameState.players[1]?.life ?? "—"}</span>
+        {#if (gameState.players[1]?.poison_counters ?? 0) > 0}
+          <span class="poison">☠ {gameState.players[1].poison_counters}</span>
         {/if}
-        {#if (state.players[1]?.mana_pool.mana.length ?? 0) > 0}
+        {#if (gameState.players[1]?.mana_pool.mana.length ?? 0) > 0}
           <div class="mana-line">
             <ManaPoolSummary playerId={1} size="sm" />
           </div>
@@ -151,45 +183,49 @@
 
       <!-- Hand peek, dead-center under the header -->
       <div class="opp-fan" aria-label="Opponent hand">
-        {#each state.players[1]?.hand ?? [] as id (id)}
+        {#each gameState.players[1]?.hand ?? [] as id (id)}
           <div class="fan-back"></div>
         {/each}
       </div>
 
       <!-- Zone rail top-right (Exile / Library / Graveyard minis) -->
       <div class="opp-rail">
-        <ZoneRail {state} player={1} size="mini" />
+        <ZoneRail state={gameState} player={1} size="mini" />
       </div>
 
       <!-- Opponent battlefield -->
       <div class="opp-board">
-        <BattlefieldView {state} side="theirs" {actionFor} {oncard} />
+        <BattlefieldView state={gameState} side="theirs" {actionFor} {oncard} />
       </div>
     </section>
 
     <!-- Stack rail (right) -->
     <aside class="stack-rail">
-      <StackZone {state} />
+      <StackZone state={gameState} />
     </aside>
 
     <!-- Your battlefield (creatures row; lands/support flank the HUD below,
          PlayerArea's middle-row grammar) -->
     <div class="my-board">
-      <BattlefieldView {state} side="mine" {actionFor} {oncard} show="creatures" />
+      <BattlefieldView state={gameState} side="mine" {actionFor} {oncard} show="creatures" />
     </div>
 
-    <!-- ══ Bottom bar: zone cluster · life HUD + hand · corner actions ══ -->
+    <!-- ══ Bottom bar: lands flush-left + overlays (piles left, corner right) ══ -->
     <footer class="bottom-bar">
-      <div class="my-rail">
-        <ZoneRail {state} player={0} size="lg" />
+      <!-- React GamePage `playerPiles`: absolute left-0 bottom-0 overlay —
+           the three-pile cluster docks at the board's left edge below the
+           lands row instead of taking a grid column. -->
+      <div class="my-rail" bind:this={railEl}>
+        <ZoneRail state={gameState} player={0} size="lg" />
       </div>
 
-      <div class="center">
+      <div class="center" bind:this={centerEl}>
         <!-- PlayerArea middle row: lands cell (left) — HUD — support cell
-             (right); the hand fans below the whole row. -->
+             (right); with the rail/corner as overlays the row spans the full
+             bar width, so the lands hug x≈0 like React. -->
         <div class="mid-row">
         <div class="mid-cell lands-cell">
-          <BattlefieldView {state} side="mine" {actionFor} {oncard} show="lands" />
+          <BattlefieldView state={gameState} side="mine" {actionFor} {oncard} show="lands" />
         </div>
         <!-- Player HUD root (PlayerHud.tsx): the phase-stop row floats above
              the plate, mirroring the React hud-phase-row overlay. -->
@@ -224,11 +260,11 @@
               <span class="hud-icon">🔊</span>
             </span>
             <span class="seat-name">Player 1</span>
-            <span class="life">{state.players[0]?.life ?? "—"}</span>
-            {#if (state.players[0]?.poison_counters ?? 0) > 0}
-              <span class="poison">☠ {state.players[0].poison_counters}</span>
+            <span class="life">{gameState.players[0]?.life ?? "—"}</span>
+            {#if (gameState.players[0]?.poison_counters ?? 0) > 0}
+              <span class="poison">☠ {gameState.players[0].poison_counters}</span>
             {/if}
-            {#if (state.players[0]?.mana_pool.mana.length ?? 0) > 0}
+            {#if (gameState.players[0]?.mana_pool.mana.length ?? 0) > 0}
               <div class="mana-line">
                 <ManaPoolSummary playerId={0} />
               </div>
@@ -236,13 +272,19 @@
           </div>
         </div>
         <div class="mid-cell support-cell">
-          <BattlefieldView {state} side="mine" {actionFor} {oncard} show="support" />
+          <BattlefieldView state={gameState} side="mine" {actionFor} {oncard} show="support" />
         </div>
         </div>
-        <Hand {state} player={0} {playableIds} oncard={onHandCard} />
+        <!-- React playerHandRow: the fan centers inside the bar padded by
+             `--hand-piles-reserve` (left, clears the pile overlay) and
+             `--corner-hand-reserve` (right, clears the action rail). -->
+        <div class="player-hand-row">
+          <Hand state={gameState} player={0} {playableIds} oncard={onHandCard} />
+        </div>
       </div>
 
-      <div class="corner">
+      <!-- React `actionRail`: fixed bottom-right overlay (z-30). -->
+      <div class="corner" bind:this={cornerEl}>
         <!-- Full-control affordance from the action dock -->
         <div class="full-control" title="Full control mode (not yet migrated)">
           <span class="fc-dot"></span>
@@ -588,20 +630,26 @@
   }
 
   /* ── Bottom bar ──────────────────────────────────────────────────── */
+  /* React's player row: one full-width column (the hand row), with the pile
+     cluster and the action rail as absolute overlays pinned to the left and
+     right edges — no grid tracks, so the lands row reaches x≈0. */
   .bottom-bar {
     position: relative;
     z-index: 6;
-    display: grid;
-    grid-template-columns: minmax(160px, 1fr) auto minmax(260px, 1fr);
-    align-items: end;
-    gap: 12px;
+    display: block;
     padding: 0 12px 8px;
+    --hand-piles-reserve: 0px;
+    --corner-hand-reserve: 0px;
   }
 
+  /* React playerPiles: `absolute left-0 top-0 bottom-0 … justify-end p-1
+     lg:p-3` inside the board grid — bottom-left overlay, 12px inset. */
   .my-rail {
-    justify-self: start;
-    align-self: end;
-    padding-bottom: 6px;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 12px;
   }
 
   .center {
@@ -609,6 +657,7 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
+    width: 100%;
     min-width: 0;
   }
 
@@ -621,6 +670,16 @@
     width: 100%;
     gap: 12px;
     min-width: 0;
+  }
+
+  /* React playerHandRow: centered fan padded by the two overlay reserves. */
+  .player-hand-row {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-left: var(--hand-piles-reserve);
+    padding-right: var(--corner-hand-reserve);
   }
 
   .mid-cell {
@@ -740,9 +799,13 @@
     margin-top: -2px;
   }
 
+  /* React actionRail: fixed bottom-right overlay (z-30), content-width. */
   .corner {
-    justify-self: end;
-    width: 100%;
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+    z-index: 30;
+    width: auto;
     max-width: 300px;
     display: flex;
     flex-direction: column;
