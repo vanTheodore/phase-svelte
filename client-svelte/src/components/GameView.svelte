@@ -4,6 +4,9 @@
   import BattlefieldView from "./BattlefieldView.svelte";
   import BattlefieldBackground from "./board/BattlefieldBackground.svelte";
   import StackZone from "./StackZone.svelte";
+  import CombatLine from "./CombatLine.svelte";
+  import AttackTargetLines from "./AttackTargetLines.svelte";
+  import BlockAssignmentLines from "./BlockAssignmentLines.svelte";
   import Hand from "./Hand.svelte";
   import LogPanel from "./LogPanel.svelte";
   import DecisionPanel from "./DecisionPanel.svelte";
@@ -149,6 +152,7 @@
            open. -->
       <div
         class="seat-header"
+        data-player-hud="1"
         class:turn-fill={oppWindow}
         style:--seat={oppColor}
         style:border-top-color="{oppColor}aa"
@@ -201,6 +205,10 @@
       </div>
     </section>
 
+    <!-- CombatLine.tsx — midfield line: faint slate at rest, pulsing red
+         during combat phases, ignition flash on entry. -->
+    <CombatLine phase={gameState.phase} />
+
     <!-- Stack rail (right) -->
     <aside class="stack-rail">
       <StackZone state={gameState} />
@@ -231,7 +239,7 @@
         </div>
         <!-- Player HUD root (PlayerHud.tsx): the phase-stop row floats above
              the plate, mirroring the React hud-phase-row overlay. -->
-        <div class="hud-root">
+        <div class="hud-root" data-player-hud="0">
           <div class="phase-row" data-testid="hud-phase-row">
             <div class="phase-groups" data-testid="hud-phase-groups">
               <PhaseStopBar group="left" />
@@ -319,6 +327,10 @@
     <PreferencesModal />
 
     <GameOverOverlay {snapshot} />
+
+    <!-- Combat arrow overlays (portals to body in React; fixed here). -->
+    <AttackTargetLines />
+    <BlockAssignmentLines />
   </div>
 {:else}
   <div class="loading">Loading table…</div>
@@ -328,7 +340,11 @@
   .table {
     position: fixed;
     inset: 0;
-    overflow: hidden;
+    /* clip, not hidden: state-light bleeds past every edge (-10%/-8%), and
+       overflow:hidden makes that bleed *scrollable* — focusing a control near
+       the right edge (blocker buttons) then scroll-anchors the whole table
+       left by up to ~160px. clip keeps the identical crop with no scroll box. */
+    overflow: clip;
     display: flex;
     flex-direction: column;
     /* GamePage root is bg-gray-950; the arena layer (BattlefieldBackground)

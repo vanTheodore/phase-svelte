@@ -98,6 +98,10 @@ const probe = await page.evaluate(() => {
     firstLandCard: r(".bottom-bar .row.lands img, .bottom-bar .row.lands .card"),
     rail: r(".my-rail"),
     corner: r(".corner"),
+    table: r(".table"),
+    bottomBar: r(".bottom-bar"),
+    centerRect: center ? [Math.round(center.getBoundingClientRect().x), Math.round(center.getBoundingClientRect().width)] : null,
+    combatLine: r(".combat-line"),
     handRow: r(".player-hand-row"),
     hand: r(".player-hand-row .hand-row, .player-hand-row [class*='hand']"),
     midRow: r(".mid-row"),
@@ -107,6 +111,13 @@ const probe = await page.evaluate(() => {
           corner: center.style.getPropertyValue("--corner-hand-reserve"),
         }
       : null,
+    tableStyle: (() => {
+      const t = document.querySelector(".table");
+      if (!t) return null;
+      const s = getComputedStyle(t);
+      const scroll = { left: t.scrollLeft, top: t.scrollTop, sw: t.scrollWidth, cw: t.clientWidth, active: (document.activeElement?.className || document.activeElement?.tagName || "").toString().slice(0, 60) };
+      return { scroll, align: s.alignItems, pad: s.padding, ml: s.marginLeft, wrap: s.flexWrap, kids: [...t.children].map((c) => { const cs = getComputedStyle(c); const b = c.getBoundingClientRect(); return { cls: (c.className || c.tagName).toString().slice(0, 26), x: Math.round(b.x), w: Math.round(b.width), ml: cs.marginLeft, mr: cs.marginRight, wCss: cs.width, as: cs.alignSelf } }) };
+    })(),
   };
 });
 console.log(JSON.stringify(probe, null, 1));

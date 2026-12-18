@@ -73,13 +73,13 @@
         {#if g.objs.length === 1}
           <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
         {:else if g.objs.length < COLLAPSE_THRESHOLD}
-          <div class="stagger" style:--stagger="{staggerFor('creatures')}px">
+          <div class="stagger" data-grouped-ids={g.objs.map((o) => o.id).join(" ")} style:--stagger="{staggerFor('creatures')}px">
             {#each g.objs as obj (obj.id)}
               <Card {obj} {state} size="field" onplay={() => click(obj)} />
             {/each}
           </div>
         {:else}
-          <div class="collapsed-group">
+          <div class="collapsed-group" data-grouped-ids={g.objs.map((o) => o.id).join(" ")}>
             <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
             <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
           </div>
@@ -92,13 +92,13 @@
         {#if g.objs.length === 1}
           <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
         {:else if g.objs.length < COLLAPSE_THRESHOLD}
-          <div class="stagger" style:--stagger="{staggerFor('lands')}px">
+          <div class="stagger" data-grouped-ids={g.objs.map((o) => o.id).join(" ")} style:--stagger="{staggerFor('lands')}px">
             {#each g.objs as obj (obj.id)}
               <Card {obj} {state} size="field" onplay={() => click(obj)} />
             {/each}
           </div>
         {:else}
-          <div class="collapsed-group">
+          <div class="collapsed-group" data-grouped-ids={g.objs.map((o) => o.id).join(" ")}>
             <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
             <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
           </div>
@@ -111,7 +111,7 @@
         {#if g.objs.length === 1}
           <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
         {:else}
-          <div class="stagger" style:--stagger="14px">
+          <div class="stagger" data-grouped-ids={g.objs.map((o) => o.id).join(" ")} style:--stagger="14px">
             {#each g.objs as obj (obj.id)}
               <Card {obj} {state} size="field" onplay={() => click(obj)} />
             {/each}
@@ -128,13 +128,13 @@
           {#if g.objs.length === 1}
             <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
           {:else if g.objs.length < COLLAPSE_THRESHOLD}
-            <div class="stagger" style:--stagger="{staggerFor('lands')}px">
+            <div class="stagger" data-grouped-ids={g.objs.map((o) => o.id).join(" ")} style:--stagger="{staggerFor('lands')}px">
               {#each g.objs as obj (obj.id)}
                 <Card {obj} {state} size="field" onplay={() => click(obj)} />
               {/each}
             </div>
           {:else}
-            <div class="collapsed-group">
+            <div class="collapsed-group" data-grouped-ids={g.objs.map((o) => o.id).join(" ")}>
               <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
               <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
             </div>
@@ -146,7 +146,7 @@
           {#if g.objs.length === 1}
             <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
           {:else}
-            <div class="stagger" style:--stagger="14px">
+            <div class="stagger" data-grouped-ids={g.objs.map((o) => o.id).join(" ")} style:--stagger="14px">
               {#each g.objs as obj (obj.id)}
                 <Card {obj} {state} size="field" onplay={() => click(obj)} />
               {/each}
@@ -160,13 +160,13 @@
         {#if g.objs.length === 1}
           <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
         {:else if g.objs.length < COLLAPSE_THRESHOLD}
-          <div class="stagger" style:--stagger="{staggerFor('creatures')}px">
+          <div class="stagger" data-grouped-ids={g.objs.map((o) => o.id).join(" ")} style:--stagger="{staggerFor('creatures')}px">
             {#each g.objs as obj (obj.id)}
               <Card {obj} {state} size="field" onplay={() => click(obj)} />
             {/each}
           </div>
         {:else}
-          <div class="collapsed-group">
+          <div class="collapsed-group" data-grouped-ids={g.objs.map((o) => o.id).join(" ")}>
             <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
             <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
           </div>

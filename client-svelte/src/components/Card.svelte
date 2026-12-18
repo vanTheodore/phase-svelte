@@ -47,6 +47,7 @@
 {#if hidden}
   <img
     class="card {size}"
+    data-object-id={obj.id}
     class:tapped={obj.tapped}
     src={CARD_BACK_URL}
     alt="Face-down card"
@@ -59,6 +60,7 @@
   <button
     type="button"
     class="card {size} painted"
+    data-object-id={obj.id}
     class:playable
     class:tapped={obj.tapped}
     class:sick
@@ -83,6 +85,7 @@
   <button
     type="button"
     class="card {size}"
+    data-object-id={obj.id}
     class:playable
     class:tapped={obj.tapped}
     class:sick

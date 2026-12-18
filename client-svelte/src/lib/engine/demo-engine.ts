@@ -669,7 +669,7 @@ export class DemoEngine implements EngineAdapter {
                 : `${this.seatName(actor)} declares no blockers.`,
           },
         ]);
-        this.enterPhase(state, "CombatDamage");
+        this.beginCombatDamage(state);
         break;
       }
       default:
@@ -691,6 +691,12 @@ export class DemoEngine implements EngineAdapter {
 
   private advancePhase(internal: InternalState): void {
     const { state } = internal;
+    // Leaving the CombatDamage step: apply the damage the window held back
+    // (the block-assignment arcs stay rendered until the creatures die here).
+    if (state.phase === "CombatDamage") {
+      const ended = this.dealCombatDamage(state);
+      if (ended) return;
+    }
     const idx = PHASES.indexOf(state.phase);
     const next = PHASES[(idx + 1) % PHASES.length];
     if (next === "Untap") {
@@ -772,12 +778,10 @@ export class DemoEngine implements EngineAdapter {
         // Reached only via the DeclareAttackers hand-off, which opens the
         // window itself; nothing to do here.
         break;
-      case "CombatDamage": {
-        const ended = this.dealCombatDamage(state);
-        if (ended) return;
-        this.enterPhase(state, "EndCombat");
+      case "CombatDamage":
+        // Open the step's priority window; damage lands when it passes.
+        this.beginCombatDamage(state);
         break;
-      }
       case "EndCombat":
         this.enterPhase(state, "PostCombatMain");
         break;
@@ -846,6 +850,18 @@ export class DemoEngine implements EngineAdapter {
   }
 
   /** Returns true when the game ended during damage. */
+  /** Open the CombatDamage step: phase + priority window, damage withheld
+   *  until the window passes (parity with the real engine's step pacing —
+   *  gives the UI a frame to render the block-assignment arcs). */
+  private beginCombatDamage(state: GameState): void {
+    state.phase = "CombatDamage";
+    state.steps_started_this_turn = {
+      ...state.steps_started_this_turn,
+      CombatDamage: (state.steps_started_this_turn?.["CombatDamage"] ?? 0) + 1,
+    };
+    state.waiting_for = { type: "Priority", data: { player: state.active_player } };
+  }
+
   private dealCombatDamage(state: GameState): boolean {
     const combat = state.combat;
     if (!combat || combat.attackers.length === 0) return false;
