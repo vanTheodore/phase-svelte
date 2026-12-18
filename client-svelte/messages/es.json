@@ -1,5 +1,17 @@
 {
   "menu_tagline": "Un motor de reglas y cliente de juego de Magic: The Gathering de código abierto",
-  "menu_play_ai": "Jugar vs IA",
-  "menu_play_ai_desc": "Juega una partida individual contra un oponente IA — elige formato, mazo, arquetipo y dificultad."
+  "menu_play_ai_title": "Jugar contra la IA",
+  "menu_play_ai_desc": "Juega una partida en solitario contra un oponente de IA — elige formato, mazo, arquetipo y dificultad.",
+  "menu_play_online_title": "Jugar en línea",
+  "menu_play_online_desc": "Hospeda una sala, únete por código o reconéctate al multijugador.",
+  "menu_draft_title": "Draft",
+  "menu_draft_desc": "Draft Rápido contra la IA, draft de cube o aloja un pod draft.",
+  "menu_enter": "Entrar",
+  "menu_active_deck": "Mazo activo",
+  "menu_no_active_deck": "Elige un mazo para empezar",
+  "menu_coverage_heading": "Panel de cobertura de cartas",
+  "menu_alpha_label": "Alfa temprana",
+  "menu_alpha_message": " — espera cartas que no funcionan y funciones que faltan.",
+  "menu_load_game_state": "Cargar estado de la partida",
+  "menu_disclaimer": "phase.rs es un proyecto de fans sin ánimo de lucro y no está afiliado ni respaldado por Wizards of the Coast. Magic: The Gathering es © Wizards of the Coast LLC. Las imágenes de las cartas se obtienen de Scryfall en tiempo de ejecución; los datos de las cartas provienen de MTGJSON. Este proyecto no incluye ningún recurso con derechos de autor de WotC."
 }

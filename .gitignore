@@ -161,3 +161,4 @@ scripts/changelog/backfill-drafts.json
 
 # Visual-diff pipeline artifacts (scripts are tracked, evidence is not)
 tools/visual/shots/
+client-svelte/src/lib/paraglide/

@@ -1,5 +1,17 @@
 {
   "menu_tagline": "An open-source Magic: The Gathering rules engine and game client",
-  "menu_play_ai": "Play vs AI",
-  "menu_play_ai_desc": "Play a solo match against an AI opponent — choose format, deck, archetype, and difficulty."
+  "menu_play_ai_title": "Play vs AI",
+  "menu_play_ai_desc": "Play a solo match against an AI opponent — choose format, deck, archetype, and difficulty.",
+  "menu_play_online_title": "Play Online",
+  "menu_play_online_desc": "Host a room, join by code, or reconnect to multiplayer.",
+  "menu_draft_title": "Draft",
+  "menu_draft_desc": "Quick Draft against AI, cube draft, or host a pod draft.",
+  "menu_enter": "Enter",
+  "menu_active_deck": "Active Deck",
+  "menu_no_active_deck": "Pick a deck to get started",
+  "menu_coverage_heading": "Card Coverage Dashboard",
+  "menu_alpha_label": "Early Alpha",
+  "menu_alpha_message": " — expect broken cards and missing features.",
+  "menu_load_game_state": "Load Game State",
+  "menu_disclaimer": "phase.rs is a non-commercial fan project and is not affiliated with or endorsed by Wizards of the Coast. Magic: The Gathering is © Wizards of the Coast LLC. Card images are fetched from Scryfall at runtime; card data is sourced from MTGJSON. No copyrighted WotC assets are bundled with this project."
 }

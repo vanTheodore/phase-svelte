@@ -1,8 +1,9 @@
 {
   "$schema": "https://inlang.com/schema/settings",
   "modules": ["./node_modules/@inlang/plugin-json/dist/index.js"],
-  "sources": ["./messages/*.json"],
-  "plugin-json.pathPattern": "./messages/{locale}.json",
+  "plugin.inlang.json": {
+    "pathPattern": "./messages/{locale}.json"
+  },
   "baseLocale": "en",
   "locales": ["en", "es"]
 }

@@ -5,7 +5,10 @@
   "type": "module",
   "description": "Phase frontend ported to Svelte 5 + Vite + TypeScript",
   "scripts": {
+    "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide",
+    "predev": "npm run paraglide",
     "dev": "vite",
+    "prebuild": "npm run paraglide",
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json"

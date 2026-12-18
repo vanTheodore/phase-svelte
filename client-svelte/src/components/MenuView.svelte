@@ -1,12 +1,18 @@
 <script lang="ts">
   import { game } from "../lib/store/game.svelte";
+  import * as m from "../lib/paraglide/messages.js";
+  import { currentLocale, initLocale } from "../lib/i18n/locale.svelte";
 
   /**
    * Home dashboard — a structural port of
    * `components/menu/home/HomeDashboard.tsx` + `pages/MenuPage.tsx` onto the
    * embedded MenuShell layout, with Tailwind class strings lifted verbatim
-   * from the React source. i18n strings are the `en/menu.json` values.
+   * from the React source. i18n strings come from Paraglide
+   * (`messages/{en,es}.json`, keys mirroring `en/menu.json`).
    */
+
+  // Restore the language React stored in `phase-preferences` (default en).
+  initLocale();
 
   type Tone = "arcane" | "jade" | "ember";
 
@@ -14,35 +20,36 @@
     key: string;
     tone: Tone;
     icon: string;
-    title: string;
-    desc: string;
+    /** Message fns — evaluated at render so a locale switch re-labels tiles. */
+    title: () => string;
+    desc: () => string;
     gated: boolean;
   }
 
-  // ACTIONS from HomeDashboard.tsx (titles/descriptions = en/menu.json).
+  // ACTIONS from HomeDashboard.tsx (title/desc = menu.home.* messages).
   const ACTIONS: TileDef[] = [
     {
       key: "setup",
       tone: "arcane",
       icon: "play",
-      title: "Play vs AI",
-      desc: "Play a solo match against an AI opponent — choose format, deck, archetype, and difficulty.",
+      title: () => m.menu_play_ai_title(),
+      desc: () => m.menu_play_ai_desc(),
       gated: false, // the Svelte port's playable entry: starts the demo table
     },
     {
       key: "online",
       tone: "jade",
       icon: "online",
-      title: "Play Online",
-      desc: "Host a room, join by code, or reconnect to multiplayer.",
+      title: () => m.menu_play_online_title(),
+      desc: () => m.menu_play_online_desc(),
       gated: true,
     },
     {
       key: "draft",
       tone: "ember",
       icon: "draft",
-      title: "Draft",
-      desc: "Quick Draft against AI, cube draft, or host a pod draft.",
+      title: () => m.menu_draft_title(),
+      desc: () => m.menu_draft_desc(),
       gated: false,
     },
   ];
@@ -68,9 +75,6 @@
   const INFO_CARD = "rounded-card border border-hairline p-5 surface-card";
   const SECTION_LABEL =
     "text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-fg-meta";
-
-  const DISCLAIMER =
-    "phase.rs is a non-commercial fan project and is not affiliated with or endorsed by Wizards of the Coast. Magic: The Gathering is © Wizards of the Coast LLC. Card images are fetched from Scryfall at runtime; card data is sourced from MTGJSON. No copyrighted WotC assets are bundled with this project.";
 
   function enter(tile: TileDef) {
     if (tile.key === "setup") {
@@ -121,7 +125,7 @@
 <!-- MenuPage root: menu-scene min-h-screen (React MenuPage.tsx) — the 100vh
      block stacks under the shell's 56px sticky bar, so the page grows to
      56 + 100vh exactly like main. -->
-<div class="menu-scene relative flex min-h-screen flex-col overflow-hidden">
+<div class="menu-scene relative flex min-h-screen flex-col overflow-hidden" lang={currentLocale()}>
   <!-- MenuShell (embedded): centered container, left-aligned stacked layout. -->
   <div
     class="relative z-10 mx-auto flex w-full flex-col justify-start max-w-[1180px] px-6 py-9 lg:px-9"
@@ -137,7 +141,7 @@
           draggable="false"
         />
         <p class="mt-3 max-w-xl text-[1.02rem] leading-relaxed text-fg-muted">
-          An open-source Magic: The Gathering rules engine and game client
+          {m.menu_tagline()}
         </p>
       </div>
     </section>
@@ -189,13 +193,13 @@
                 </span>
                 <div class="mt-auto max-w-[15.5rem] pt-5">
                   <h2 class="font-display text-[1.35rem] font-semibold leading-none tracking-[-0.025em] text-fg">
-                    {action.title}
+                    {action.title()}
                   </h2>
-                  <p class="mt-2 text-[0.84rem] leading-snug text-fg-card-body">{action.desc}</p>
+                  <p class="mt-2 text-[0.84rem] leading-snug text-fg-card-body">{action.desc()}</p>
                   <span
                     class={`mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] ${t.text}`}
                   >
-                    Enter
+                    {m.menu_enter()}
                     <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 fill-current transition-transform duration-150 group-hover:translate-x-0.5"
                       ><path d="m13.2 5.4 1.4-1.4 8 8-8 8-1.4-1.4 5.6-5.6H2v-2h16.8l-5.6-5.6Z" /></svg
                     >
@@ -212,15 +216,15 @@
             type="button"
             class="{INFO_CARD} flex cursor-pointer flex-col items-start text-left transition-colors hover:border-hairline-hover"
           >
-            <div class={SECTION_LABEL}>Active Deck</div>
-            <p class="mt-2 text-sm text-fg-muted">Pick a deck to get started</p>
+            <div class={SECTION_LABEL}>{m.menu_active_deck()}</div>
+            <p class="mt-2 text-sm text-fg-muted">{m.menu_no_active_deck()}</p>
           </button>
 
           {#if coverage.length > 0}
             <button type="button" class="{INFO_CARD} cursor-pointer text-left transition-colors hover:border-hairline-hover">
               <div class="{SECTION_LABEL} mb-3 flex items-center gap-2">
                 <img src="/icons/sections/coverage.png" alt="" aria-hidden="true" class="h-3.5 w-3.5 opacity-70" />
-                Card Coverage Dashboard
+                {m.menu_coverage_heading()}
               </div>
               <div class="grid grid-cols-2 gap-x-5 gap-y-1.5">
                 {#each coverage as row (row.label)}
@@ -250,18 +254,17 @@
         d="M12 3a1 1 0 0 1 1 1v8.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"
       />
     </svg>
-    Load Game State
+    {m.menu_load_game_state()}
   </button>
 
   <div
     class="max-w-md rounded-[10px] border border-ember/20 bg-amber-950/20 px-4 py-2.5 text-center text-sm text-ember-text/70"
   >
-    <span class="font-semibold text-ember-soft/90">Early Alpha</span> — expect broken cards and
-    missing features.
+    <span class="font-semibold text-ember-soft/90">{m.menu_alpha_label()}</span>{m.menu_alpha_message()}
   </div>
 
   <p class="max-w-2xl text-balance text-center text-[0.68rem] leading-5 text-slate-500/70">
-    {DISCLAIMER}
+    {m.menu_disclaimer()}
   </p>
 
   <p class="text-[11px] tracking-wide text-slate-600">made with ❤️ by matt evans :: 2026</p>
