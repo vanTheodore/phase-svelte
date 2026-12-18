@@ -4,7 +4,7 @@ import chromium from "@sparticuz/chromium";
 import fs from "node:fs";
 import path from "node:path";
 
-const OUT = path.resolve("shots");
+const OUT = path.resolve("tools/visual/shots");
 fs.mkdirSync(OUT, { recursive: true });
 
 const exec = await chromium.executablePath();
