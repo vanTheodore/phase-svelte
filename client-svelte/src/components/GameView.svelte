@@ -8,6 +8,7 @@
   import LogPanel from "./LogPanel.svelte";
   import DecisionPanel from "./DecisionPanel.svelte";
   import GameOverOverlay from "./GameOverOverlay.svelte";
+  import GameMenu from "./chrome/GameMenu.svelte";
   import ZoneRail from "./ZoneRail.svelte";
   import PhaseStopBar from "./controls/PhaseStopBar.svelte";
   import ManaPoolSummary from "./hud/ManaPoolSummary.svelte";
@@ -294,17 +295,26 @@
       </div>
     </footer>
 
-    <!-- Log drawer -->
+    <!-- Log drawer — opened only through the game menu (React has no LOG
+         pill; GameLogPanel carries its own × close). -->
     <div class="log-dock" class:open={game.logOpen}>
-      <button class="log-toggle" onclick={() => game.toggleLog()}>
-        {game.logOpen ? "Close log" : "Log"}
-      </button>
       {#if game.logOpen}
+        <div class="log-head">
+          <button
+            type="button"
+            class="log-close"
+            aria-label="Close log"
+            onclick={() => game.toggleLog()}>×</button
+          >
+        </div>
         <div class="log-body">
           <LogPanel entries={game.log} />
         </div>
       {/if}
     </div>
+
+    <!-- GameMenu (chrome/GameMenu.tsx): fixed top-left round launcher. -->
+    <GameMenu />
 
     <GameOverOverlay {snapshot} />
   </div>
@@ -841,34 +851,44 @@
 
   /* ── Log dock ────────────────────────────────────────────────────── */
   .log-dock {
+    display: none;
     position: absolute;
-    top: auto;
-    bottom: 176px;
     right: 10px;
     z-index: 12;
-    display: flex;
     flex-direction: column;
-    align-items: flex-end;
     gap: 6px;
   }
 
   .log-dock.open {
+    display: flex;
     top: 52px;
     bottom: 12px;
     width: 300px;
   }
 
-  .log-toggle {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    padding: 4px 12px;
-    border-radius: 9999px;
-    background: rgba(11, 16, 32, 0.85);
-    border: 1px solid var(--color-hairline, rgba(255, 255, 255, 0.1));
-    color: var(--color-fg-muted, #94a3b8);
-    backdrop-filter: blur(6px);
+  /* GameLogPanel's header close (× sits top-right of the panel). */
+  .log-head {
+    display: flex;
+    justify-content: flex-end;
+    min-height: 22px;
+  }
+
+  .log-close {
+    min-height: 22px;
+    min-width: 22px;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1;
+    color: #9ca3af;
+    background: transparent;
+    border: none;
     cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .log-close:hover {
+    background: rgba(31, 41, 55, 0.9);
+    color: #e5e7eb;
   }
 
   .log-body {
@@ -897,10 +917,6 @@
   @media (max-width: 1023px) {
     .stack-rail {
       display: none;
-    }
-
-    .bottom-bar {
-      grid-template-columns: auto 1fr auto;
     }
 
     .log-dock.open {
