@@ -1,5 +1,7 @@
 <script lang="ts">
   import { game } from "../../lib/store/game.svelte";
+  import { settings } from "../../lib/store/prefs.svelte";
+  import { currentLocale } from "../../lib/i18n/locale.svelte";
   import * as m from "../../lib/paraglide/messages.js";
   import VolumeControl from "./VolumeControl.svelte";
   import FullscreenButton from "./FullscreenButton.svelte";
@@ -57,6 +59,7 @@
   const REPO = "https://github.com/phase-rs/phase";
   const VERSION = "0.146.0";
 </script>
+{#key currentLocale()}
 
 <!-- Row, not a column: the engine badge sits beside the menu button (the
      badge itself renders null in plain-browser builds). The dropdown below is
@@ -202,8 +205,10 @@
       </button>
       <button
         type="button"
-        onclick={close}
-        title="Settings modal not yet migrated in the Svelte port"
+        onclick={() => {
+          settings.open();
+          close();
+        }}
         class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm leading-tight text-gray-300 transition-colors hover:bg-gray-800 hover:text-white"
       >
         <span class="flex min-w-0 items-center gap-2">
@@ -275,3 +280,4 @@
     </div>
   {/if}
 </div>
+{/key}

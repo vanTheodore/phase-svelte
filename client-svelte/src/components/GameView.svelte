@@ -9,6 +9,7 @@
   import DecisionPanel from "./DecisionPanel.svelte";
   import GameOverOverlay from "./GameOverOverlay.svelte";
   import GameMenu from "./chrome/GameMenu.svelte";
+  import PreferencesModal from "./settings/PreferencesModal.svelte";
   import ZoneRail from "./ZoneRail.svelte";
   import PhaseStopBar from "./controls/PhaseStopBar.svelte";
   import ManaPoolSummary from "./hud/ManaPoolSummary.svelte";
@@ -315,6 +316,7 @@
 
     <!-- GameMenu (chrome/GameMenu.tsx): fixed top-left round launcher. -->
     <GameMenu />
+    <PreferencesModal />
 
     <GameOverOverlay {snapshot} />
   </div>

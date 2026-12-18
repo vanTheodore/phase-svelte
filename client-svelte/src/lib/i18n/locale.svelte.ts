@@ -21,7 +21,9 @@ export function setLanguage(tag: string): void {
   // Paraglide narrows to the compiled locale union; unknown tags (e.g. a
   // preferences value from a future language) fall through to the strategy,
   // which resolves them against the compiled locales — cast for TS.
-  setLocale(tag as Parameters<typeof setLocale>[0]);
+  // `reload: false` keeps the SPA alive (Paraglide defaults to a document
+  // reload); templates re-render through the `locale` rune below.
+  setLocale(tag as Parameters<typeof setLocale>[0], { reload: false });
   locale = tag;
   document.documentElement.lang = tag;
 }
