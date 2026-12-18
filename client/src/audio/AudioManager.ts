@@ -1,5 +1,5 @@
 import type { StepEffect } from "../animation/types";
-import { usePreferencesStore } from "../stores/preferencesStore";
+import { preferencesStore } from "../stores/preferencesStoreCore";
 
 import { fetchWithCache } from "./audioCache";
 import { PLANESWALKER_THEME } from "./planeswalkerTheme";
@@ -231,7 +231,7 @@ class AudioManager {
       return;
     }
 
-    const prefs = usePreferencesStore.getState();
+    const prefs = preferencesStore.getState();
     if (this.computeEffectiveSfxGain(prefs) <= 0) return;
 
     const source = this.ctx.createBufferSource();
@@ -255,7 +255,7 @@ class AudioManager {
    */
   playCue(cue: AudioCue, signal?: AbortSignal): void {
     if (this.disabled || !this.ctx || !this.sfxGain || signal?.aborted) return;
-    if (this.computeEffectiveSfxGain(usePreferencesStore.getState()) <= 0) return;
+    if (this.computeEffectiveSfxGain(preferencesStore.getState()) <= 0) return;
 
     const ctx = this.ctx;
     const sfxGain = this.sfxGain;
@@ -265,7 +265,7 @@ class AudioManager {
       if (this.disabled || this.ctx !== ctx || this.sfxGain !== sfxGain) return;
       if (signal?.aborted) return;
       if (ctx.state === "closed") return;
-      if (this.computeEffectiveSfxGain(usePreferencesStore.getState()) <= 0) return;
+      if (this.computeEffectiveSfxGain(preferencesStore.getState()) <= 0) return;
 
       const now = ctx.currentTime;
       for (const { frequency, offset } of CUE_NOTES[cue]) {
@@ -432,7 +432,7 @@ class AudioManager {
     // takes effect (WebAudio spec: automation overrides direct .value writes)
     const now = this.ctx.currentTime;
     this.musicGain.gain.cancelScheduledValues(now);
-    const prefs = usePreferencesStore.getState();
+    const prefs = preferencesStore.getState();
     this.musicGain.gain.setValueAtTime(
       this.computeEffectiveMusicGain(prefs),
       now,
@@ -466,7 +466,7 @@ class AudioManager {
   startMusic(): void {
     if (this.disabled || !this.ctx || !this.musicGain) return;
 
-    const prefs = usePreferencesStore.getState();
+    const prefs = preferencesStore.getState();
     if (prefs.musicMuted || prefs.masterMuted) return;
 
     let tracks = this.activeTheme.musicByContext[this.activeContext];
@@ -493,7 +493,7 @@ class AudioManager {
   fadeInMusic(duration = 1.5): void {
     if (!this.ctx || !this.musicGain) return;
 
-    const prefs = usePreferencesStore.getState();
+    const prefs = preferencesStore.getState();
     const targetVolume = this.computeEffectiveMusicGain(prefs);
 
     // Start from silence
@@ -596,7 +596,7 @@ class AudioManager {
     this.dispose();
     this.warmUp();
     try {
-      const prefs = usePreferencesStore.getState();
+      const prefs = preferencesStore.getState();
       const manifest = await findManifest(
         prefs.audioThemeId,
         prefs.customThemeUrls,
@@ -742,7 +742,7 @@ class AudioManager {
     this.crossfadeInProgress = true;
 
     const now = this.ctx.currentTime;
-    const prefs = usePreferencesStore.getState();
+    const prefs = preferencesStore.getState();
     const targetVolume = this.computeEffectiveMusicGain(prefs);
 
     // Fade out current
@@ -797,14 +797,14 @@ class AudioManager {
   }
 
   private computeEffectiveSfxGain(
-    prefs: ReturnType<typeof usePreferencesStore.getState>,
+    prefs: ReturnType<typeof preferencesStore.getState>,
   ): number {
     if (prefs.masterMuted || prefs.sfxMuted) return 0;
     return (prefs.masterVolume / 100) * (prefs.sfxVolume / 100);
   }
 
   private computeEffectiveMusicGain(
-    prefs: ReturnType<typeof usePreferencesStore.getState>,
+    prefs: ReturnType<typeof preferencesStore.getState>,
   ): number {
     if (prefs.masterMuted || prefs.musicMuted) return 0;
     return (prefs.masterVolume / 100) * (prefs.musicVolume / 100);
@@ -815,7 +815,7 @@ class AudioManager {
     if (!this.musicGain || !this.ctx) return;
     const now = this.ctx.currentTime;
     this.musicGain.gain.cancelScheduledValues(now);
-    const prefs = usePreferencesStore.getState();
+    const prefs = preferencesStore.getState();
     this.musicGain.gain.setValueAtTime(
       this.computeEffectiveMusicGain(prefs),
       now,
@@ -824,7 +824,7 @@ class AudioManager {
 
   private applySavedGains(): void {
     if (!this.sfxGain || !this.musicGain) return;
-    const prefs = usePreferencesStore.getState();
+    const prefs = preferencesStore.getState();
     this.sfxGain.gain.value = this.computeEffectiveSfxGain(prefs);
     this.musicGain.gain.value = this.computeEffectiveMusicGain(prefs);
   }
@@ -836,33 +836,40 @@ export const audioManager = new AudioManager();
  * Attach one-shot interaction listeners to warm up AudioContext (iOS/iPadOS)
  * and load the user's selected audio theme.
  */
-export function initAudioOnInteraction(): void {
-  const handler = async () => {
-    // Remove listeners immediately to prevent double-fire (safe in StrictMode)
+export function initAudioOnInteraction(): () => void {
+  let disposed = false;
+  const removeListeners = () => {
     document.removeEventListener("click", handler);
     document.removeEventListener("touchstart", handler);
     document.removeEventListener("keydown", handler);
-
+  };
+  const handler = async () => {
+    // Remove listeners immediately to prevent double-fire (safe in StrictMode)
+    removeListeners();
+    if (disposed || preferencesStore.getState().masterMuted) return;
     audioManager.warmUp();
     try {
-      const prefs = usePreferencesStore.getState();
+      const prefs = preferencesStore.getState();
       const manifest = await findManifest(
         prefs.audioThemeId,
         prefs.customThemeUrls,
       );
+      if (disposed || preferencesStore.getState().masterMuted) return;
       await audioManager.loadTheme(manifest);
     } catch (err) {
+      if (disposed || preferencesStore.getState().masterMuted) return;
       console.warn("Failed to load audio theme, falling back to Planeswalker:", err);
       await audioManager.loadTheme(PLANESWALKER_THEME);
     }
     // useAudioContext may have already fired before warmUp completed,
     // so re-apply the current context to start music playback.
-    audioManager.ensurePlayback();
+    if (!disposed && !preferencesStore.getState().masterMuted) audioManager.ensurePlayback();
   };
   document.addEventListener("click", handler);
   document.addEventListener("touchstart", handler);
   document.addEventListener("keydown", handler);
+  return () => { disposed = true; removeListeners(); };
 }
 
 // Subscribe to preferences changes for real-time volume updates
-usePreferencesStore.subscribe(() => audioManager.updateVolumes());
+preferencesStore.subscribe(() => audioManager.updateVolumes());

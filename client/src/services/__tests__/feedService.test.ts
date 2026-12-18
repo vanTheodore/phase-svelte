@@ -1043,6 +1043,7 @@ describe("cross-tab saved-deck transactions", () => {
     mockFetch(makeMtgGoldfishFeed("second-feed", "Modern"));
     await subscribe("https://example.com/second-feed.json");
 
+    mockFetch(VALID_FEED);
     const fetchSpy = vi.spyOn(global, "fetch");
     fetchSpy.mockClear();
     setSavedDeckTxnLockWaitForTests(20);
@@ -1601,4 +1602,75 @@ describe("validateFeed — a deck entry count must be a positive integer", () =>
       expect(validateFeed(feedWithMainCount(count))).toBeNull();
     },
   );
+});
+
+describe("manual feed publication fences", () => {
+  it("rejects a second URL claiming an existing feed ID without replacing its decks", async () => {
+    mockFetch(VALID_FEED);
+    await subscribe("https://example.com/feed.json");
+    const original = localStorage.getItem(STORAGE_KEY_PREFIX + "Test Deck");
+    mockFetch({ ...VALID_FEED, decks: [{ ...VALID_FEED.decks[0], main: [{ name: "Forest", count: 99 }] }] });
+    await expect(subscribe("https://example.com/impostor.json")).rejects.toThrow("already subscribed");
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Test Deck")).toBe(original);
+    expect(listSubscriptions()[0].url).toBe("https://example.com/feed.json");
+  });
+  it("rejects a bundled source returning a different feed identity", async () => {
+    mockFetch(VALID_FEED);
+    await expect(subscribe("starter-decks")).rejects.toThrow("identity mismatch");
+    expect(listSubscriptions()).toEqual([]);
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Test Deck")).toBeNull();
+  });
+  it("rejects a refresh whose payload changes identity", async () => {
+    mockFetch(VALID_FEED);
+    await subscribe("https://example.com/feed.json");
+    const original = localStorage.getItem(STORAGE_KEY_PREFIX + "Test Deck");
+    mockFetch({ ...VALID_FEED, id: "impostor" });
+    await expect(refreshFeed("test-feed")).rejects.toThrow("identity mismatch");
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Test Deck")).toBe(original);
+    expect(getCachedFeed("impostor")).toBeNull();
+  });
+  it("does not publish a subscription when the profile changes while fetching", async () => {
+    let resolve!: (value: unknown) => void;
+    global.fetch = vi.fn().mockReturnValue(new Promise(r => { resolve = r; }));
+    const pending = subscribe("https://example.com/feed.json");
+    await withSavedDeckLibrary((txn) => bumpProfileReplacementGeneration(txn));
+    resolve({ ok: true, json: async () => VALID_FEED });
+    await expect(pending).rejects.toThrow("Profile changed");
+    expect(listSubscriptions()).toEqual([]);
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Test Deck")).toBeNull();
+  });
+  it("does not publish or write a stale error to a replaced profile during refresh", async () => {
+    mockFetch(VALID_FEED);
+    await subscribe("https://example.com/feed.json");
+    let resolve!: (value: unknown) => void;
+    global.fetch = vi.fn().mockReturnValue(new Promise(r => { resolve = r; }));
+    const pending = refreshFeed("test-feed");
+    await withSavedDeckLibrary((txn) => bumpProfileReplacementGeneration(txn));
+    resolve({ ok: true, json: async () => ({ ...VALID_FEED, version: 2 }) });
+    await expect(pending).rejects.toThrow("Profile changed");
+    expect(listSubscriptions()[0].lastVersion).toBe(1);
+    expect(listSubscriptions()[0].error).toBeUndefined();
+  });
+});
+
+
+describe("feed unsubscribe profile fence", () => {
+  beforeEach(() => installFifoWebLocks());
+  afterEach(() => uninstallWebLocks());
+  it("does not remove a replacement profile's feed decks while queued", async () => {
+    mockFetch(VALID_FEED);
+    await subscribe("https://example.com/feed.json");
+    let release!: () => void;
+    let entered!: () => void;
+    const ready = new Promise<void>(resolve => { entered = resolve; });
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const holder = withSavedDeckLibrary(async txn => { entered(); await gate; bumpProfileReplacementGeneration(txn); });
+    await ready;
+    const removing = unsubscribe("test-feed");
+    release();
+    await holder;
+    await expect(removing).rejects.toThrow("Profile changed");
+    expect(listSubscriptions()).toHaveLength(1);
+    expect(localStorage.getItem(STORAGE_KEY_PREFIX + "Test Deck")).not.toBeNull();
+  });
 });

@@ -5,7 +5,7 @@ const { invokeMock, desktop, offline } = vi.hoisted(() => ({
 }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: invokeMock }));
 vi.mock("../platform", () => ({ isDesktopTauri: desktop }));
-vi.mock("../../stores/connectivityStore", () => ({ getEffectiveOffline: offline }));
+vi.mock("../../stores/connectivityStoreCore", () => ({ getEffectiveOffline: offline }));
 
 beforeEach(() => {
   vi.resetModules(); vi.clearAllMocks();

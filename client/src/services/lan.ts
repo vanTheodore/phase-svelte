@@ -1,8 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 
 import { isDesktopTauri } from "./platform";
-import { nativeEngineKeyForCurrentOrigin, type NativeEngineKey } from "./nativeEngine";
-import { getEffectiveOffline } from "../stores/connectivityStore";
+import { nativeEngineKeyForCurrentOrigin, type NativeEngineKey } from "./nativeEngineCore";
+import { getEffectiveOffline } from "../stores/connectivityStoreCore";
 
 export interface LanServerStatus {
   running: boolean;

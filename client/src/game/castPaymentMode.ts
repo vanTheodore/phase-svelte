@@ -1,6 +1,6 @@
 import type { CastPaymentMode, GameAction } from "../adapter/types";
-import { usePreferencesStore } from "../stores/preferencesStore";
-import { useUiStore } from "../stores/uiStore";
+import { preferencesStore } from "../stores/preferencesStoreCore";
+import { useUiStore } from "../stores/uiStoreCore";
 
 const MANUAL_CAST_PAYMENT_MODE: CastPaymentMode = { type: "Manual" };
 const AUTO_EXCEPT_SACRIFICIAL_MANA_PAYMENT_MODE: CastPaymentMode = {
@@ -15,7 +15,7 @@ export function applySpellPaymentPreference(action: GameAction): GameAction {
   // decides whether the activated ability pays mana at all (a cost with no mana
   // in it, such as Sol Ring's or a basic land's {T}, has no window), so the mode
   // is forwarded unconditionally.
-  const preference = usePreferencesStore.getState().spellPaymentMode;
+  const preference = preferencesStore.getState().spellPaymentMode;
   const mode = useUiStore.getState().manualManaOverride || preference === "manual"
     ? MANUAL_CAST_PAYMENT_MODE
     : preference === "autoExceptSacrificialMana"

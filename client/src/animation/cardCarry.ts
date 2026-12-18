@@ -60,15 +60,8 @@ function springTo(value: MotionValue<number>, target: number, stiffness: number,
   return animate(value, target, { type: "spring", stiffness, damping, mass: 1, restSpeed: rest, restDelta: rest });
 }
 
-export function carryFace(surface: Element): HTMLElement | null {
-  return surface.querySelector<HTMLElement>("[data-card-carry]");
-}
-
-/** Carry moves the face without changing the gesture surface's layout box. */
-export function carryFaceRect(surface: Element): DOMRect {
-  const face = carryFace(surface)?.getBoundingClientRect();
-  return face?.width && face.height ? face : surface.getBoundingClientRect();
-}
+export { carryFace, carryFaceRect } from "./cardCarryGeometry.ts";
+import { carryFaceRect } from "./cardCarryGeometry.ts";
 
 function toAnchor(target: Element | Anchor | null): Anchor | null {
   if (target === null || "centerX" in target) return target;

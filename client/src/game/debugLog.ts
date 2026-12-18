@@ -1,5 +1,5 @@
 import type { GameLogEntry } from "../adapter/types";
-import { useGameStore } from "../stores/gameStore";
+import { useGameStore } from "../stores/gameStoreCore";
 
 /**
  * Inject a debug message into the game log panel.

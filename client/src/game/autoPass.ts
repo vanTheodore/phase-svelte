@@ -1,5 +1,5 @@
 import type { GameState, WaitingFor } from "../adapter/types";
-import { getPlayerId } from "../hooks/usePlayerId";
+import { getPlayerId } from "../hooks/playerIdCore";
 
 /**
  * Determines whether the current priority window should be auto-passed.

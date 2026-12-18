@@ -1587,6 +1587,22 @@ describe("WasmAdapter", () => {
   });
 
   describe("initializeGame", () => {
+    it("uses an explicit safe seed for a reproducible local initialization", async () => {
+      const seeded = new WasmAdapter({ seed: 117 });
+      try {
+        await seeded.initialize();
+        await seeded.initializeGame();
+        expect(mockWorkerClient.initializeGame).toHaveBeenCalledWith(null, 117, null, null, undefined, undefined, undefined);
+      } finally {
+        seeded.dispose();
+      }
+    });
+
+    it("rejects invalid explicit seeds before starting a worker", () => {
+      expect(() => new WasmAdapter({ seed: -1 })).toThrow(RangeError);
+      expect(() => new WasmAdapter({ seed: 1.5 })).toThrow(RangeError);
+      expect(() => new WasmAdapter({ seed: Number.MAX_SAFE_INTEGER + 1 })).toThrow(RangeError);
+    });
     it("delegates to worker client with seed", async () => {
       await adapter.initialize();
       const result = await adapter.initializeGame();

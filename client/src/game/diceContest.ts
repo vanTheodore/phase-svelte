@@ -1,5 +1,5 @@
 import type { GameEvent } from "../adapter/types";
-import { useUiStore } from "../stores/uiStore";
+import { useUiStore } from "../stores/uiStoreCore";
 
 type CoinFlippedEvent = Extract<GameEvent, { type: "CoinFlipped" }>;
 type StartingPlayerContestEvent = Extract<GameEvent, { type: "StartingPlayerContest" }>;

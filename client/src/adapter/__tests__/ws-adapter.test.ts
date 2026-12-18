@@ -3470,6 +3470,47 @@ describe("WebSocketAdapter", () => {
       }
     });
 
+    it.each(["Action", "Interaction"] as const)(
+      "does not replay an in-flight %s after socket loss and reconnect", async (kind) => {
+        MockWebSocket.last = null;
+        const adapter = new WebSocketAdapter("ws://localhost:9374/ws", "join", { main_deck: [], sideboard: [] },
+          "ABC123", undefined, undefined, undefined, { stateCodecSessionProvider: null });
+        const events: Array<{ type: string }> = [];
+        adapter.onEvent(event => events.push(event));
+        const init = adapter.initialize();
+        const socket = await completeHandshake(adapter);
+        const bootstrap = { type: "GameStarted", data: {
+          state: createMockState(), your_player: 1, player_token: "player-token",
+          full_key: { game_code: "ABC123", generation: 1 },
+        } };
+        socket.dispatchSynthetic("message", JSON.stringify(bootstrap));
+        await init;
+        const action: GameAction = { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } };
+        const pending = trackRejection(kind === "Action"
+          ? adapter.submitAction(action, 1) : adapter.submitInteraction(interactionSubmission("captured-pass-turn"), 1));
+        // The frame was really handed to the socket; its server fate is unknown.
+        expect(submissionTypes(socket)).toEqual([kind]);
+        vi.useFakeTimers();
+        try {
+          socket.readyState = MockWebSocket.CLOSED;
+          socket.dispatchSynthetic("close");
+          await vi.advanceTimersByTimeAsync(1000);
+          vi.useRealTimers();
+          expect(await pending()).toMatchObject({ code: "WS_CLOSED" });
+          const successor = await completeHandshake(adapter, SERVER_HELLO, null);
+          expect(submissionTypes(successor)).toEqual([]);
+          expect(successor.send).toHaveBeenCalledWith(expect.stringContaining('"type":"Reconnect"'));
+          successor.dispatchSynthetic("message", JSON.stringify(bootstrap));
+          await vi.waitFor(() => expect(events).toContainEqual({ type: "reconnected", inGame: true }));
+          expect(submissionTypes(successor)).toEqual([]);
+          expect(submissionTypes(socket)).toEqual([kind]);
+        } finally {
+          vi.useRealTimers();
+          adapter.dispose();
+        }
+      },
+    );
+
     it("reconnects with the persisted session after socket close", async () => {
       MockWebSocket.last = null;
       const reconnectingAdapter = new WebSocketAdapter(

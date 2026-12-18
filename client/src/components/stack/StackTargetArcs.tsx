@@ -2,10 +2,10 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { usePreferencesStore } from "../../stores/preferencesStore.ts";
-import { objectAnchorSelector } from "../../utils/objectAnchorSelector.ts";
 import { visibleRect } from "../../utils/visibleRect.ts";
 import { getArcPath } from "../targeting/arcPath.ts";
 import type { ObjectId, StackEntry, StackEntryDisplay } from "../../adapter/types.ts";
+import { stackArcData, type StackArcDatum } from "./stackArcModel.ts";
 
 interface StackTargetArcsProps {
   stack: StackEntry[];
@@ -16,13 +16,6 @@ interface StackTargetArcsProps {
 }
 
 // ── Types ────────────────────────────────────────────────────────────────
-
-interface ArcDatum {
-  key: string;
-  stackEntryId: ObjectId;
-  sourceSelector: string;
-  targetSelector: string;
-}
 
 interface ArcPosition {
   from: { x: number; y: number };
@@ -52,31 +45,10 @@ export function StackTargetArcs({
   const arrowInactiveId = `stack-arrow-inactive-${uid}`;
 
   // Build arc data for all stack entries that have targets
-  const arcData = useMemo(() => {
-    const result: ArcDatum[] = [];
-    for (const entry of stack) {
-      const targets = detailsByEntry[String(entry.id)]?.targets ?? [];
-      for (let i = 0; i < targets.length; i++) {
-        const target = targets[i].target;
-        let targetSelector: string;
-        if ("Object" in target) {
-          const representative = stackEntryRepresentatives.get(target.Object);
-          targetSelector = representative != null
-            ? `[data-stack-entry="${representative}"]`
-            : objectAnchorSelector(target.Object);
-        } else {
-          targetSelector = `[data-player-hud="${target.Player}"]`;
-        }
-        result.push({
-          key: `${entry.id}-${i}`,
-          stackEntryId: entry.id,
-          sourceSelector: `[data-stack-entry="${entry.id}"]`,
-          targetSelector,
-        });
-      }
-    }
-    return result;
-  }, [detailsByEntry, stack, stackEntryRepresentatives]);
+  const arcData = useMemo(
+    () => stackArcData(stack, detailsByEntry, stackEntryRepresentatives),
+    [detailsByEntry, stack, stackEntryRepresentatives],
+  );
 
   const positions = useStackArcPositions(arcData);
 
@@ -145,7 +117,7 @@ export function StackTargetArcs({
 
 // ── RAF position polling (specialized for heterogeneous selectors) ───────
 
-function useStackArcPositions(arcs: ArcDatum[]): Map<string, ArcPosition> {
+function useStackArcPositions(arcs: StackArcDatum[]): Map<string, ArcPosition> {
   const [positions, setPositions] = useState<Map<string, ArcPosition>>(new Map());
   const prevRectsRef = useRef<Map<string, DOMRect>>(new Map());
   const stableCountRef = useRef(0);

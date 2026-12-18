@@ -10,7 +10,7 @@ import {
   type SavedDeckTxnFailure,
   type SavedDeckTxnSkipReason,
 } from "./savedDeckTransaction";
-import { useAppNotificationStore } from "../stores/appToastStore";
+import { appNotificationStore } from "../stores/appToastStoreCore";
 
 export type SavedDeckWriteAction =
   | "save"
@@ -56,12 +56,12 @@ export function busyOrStorageDescription(reason: SavedDeckTxnFailure): string {
 
 export function notifySavedDeckLibraryBusy(action: SavedDeckWriteAction, reason?: SavedDeckTxnFailure): void {
   const description = reason !== undefined ? busyOrStorageDescription(reason) : savedDeckLibraryBusyDescription();
-  useAppNotificationStore.getState().showNotification({ title: titleByAction[action](), description });
+  appNotificationStore.getState().showNotification({ title: titleByAction[action](), description });
 }
 
 /** The deck a user-initiated write targeted changed before the write ran (`SavedDeckChangedError`). */
 export function notifySavedDeckChanged(action: SavedDeckWriteAction): void {
-  useAppNotificationStore.getState().showNotification({
+  appNotificationStore.getState().showNotification({
     title: titleByAction[action](),
     description: i18n.t("savedDeckChanged.description"),
   });
@@ -72,7 +72,7 @@ export function notifySavedDeckChanged(action: SavedDeckWriteAction): void {
  *  would otherwise toast, since there is no lock to ever acquire. */
 export function notifyDraftAutosaveSkipped(reason: SavedDeckTxnSkipReason): void {
   if (reason === "lock-unavailable") return;
-  useAppNotificationStore.getState().showNotification({
+  appNotificationStore.getState().showNotification({
     title: i18n.t("savedDeckLibraryBusy.title.autosaveDraft"),
     description: busyOrStorageDescription(reason),
   });

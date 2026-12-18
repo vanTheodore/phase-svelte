@@ -7,7 +7,7 @@ import type { DeckCatalogCandidate } from "../../deckCatalog.ts";
 import { detectAndParseDeck, type ParsedDeck } from "../../deckParser.ts";
 import type { CuratedMembershipInput } from "../curatedMembership.ts";
 import { usePreferencesStore } from "../../../stores/preferencesStore.ts";
-import type { DeckMap } from "../../../hooks/useDecks.ts";
+import type { DeckMap } from "../../preconDeckMap.ts";
 import type { ShardWarmOutcome } from "../../scryfall.ts";
 
 const state = vi.hoisted(() => ({
@@ -42,7 +42,7 @@ vi.mock("../../deckCatalog.ts", () => ({
   }),
 }));
 
-vi.mock("../../../hooks/useDecks.ts", () => ({
+vi.mock("../../preconDeckMap.ts", () => ({
   loadPreconDeckMap: vi.fn(async () => state.precons),
 }));
 
@@ -64,7 +64,7 @@ vi.mock("../curatedMembership.ts", () => ({
 import { buildDeckCatalog } from "../../deckCatalog.ts";
 import { getCachedFeed, listSubscriptions } from "../../feedService.ts";
 import { planCuratedMembership } from "../curatedMembership.ts";
-import { loadPreconDeckMap } from "../../../hooks/useDecks.ts";
+import { loadPreconDeckMap } from "../../preconDeckMap.ts";
 import { warmPrintingsShards } from "../../scryfall.ts";
 
 const PACK = packId("complete");

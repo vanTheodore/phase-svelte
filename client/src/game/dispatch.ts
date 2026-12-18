@@ -1,3 +1,4 @@
+import { priorityTrace } from "./priorityTrace";
 import type { AiActionProposal, EngineAdapter, EngineSnapshot, GameAction, GameEvent, GameLogEntry, GameState, LocalCheckpoint, LocalGamePosition, LocalMutationResult, PersistedGameState, RewindOption, UndoOutcome, WaitingFor } from "../adapter/types";
 import type {
   InteractionPreview,
@@ -11,14 +12,14 @@ import { attemptOwnedStateRehydrate, attemptStateRehydrate, handleOwnedLocalEngi
 import { normalizeEvents } from "../animation/eventNormalizer";
 import { director } from "../animation/director";
 import { SPECTATOR_PLAYER_ID } from "../constants/game";
-import { getPlayerId } from "../hooks/usePlayerId";
+import { getPlayerId } from "../hooks/playerIdCore";
 import { audioManager } from "../audio/AudioManager";
 import { UNDOABLE_ACTIONS } from "../constants/game";
 import { debugLog } from "./debugLog";
 import { presentBatchOnce } from "./batchPresentation";
-import i18n from "../i18n";
-import { useAnimationStore } from "../stores/animationStore";
-import { useAppNotificationStore } from "../stores/appToastStore";
+import i18n from "../i18n/core";
+import { useAnimationStore } from "../stores/animationStoreCore";
+import { appNotificationStore } from "../stores/appToastStoreCore";
 import {
   canUndo,
   captureLocalMutation,
@@ -51,12 +52,12 @@ import {
   type LocalMutationWitness,
   type LocalReplacementSave,
   saveAuthoritativeGame,
-} from "../stores/gameStore";
-import { getOpponentDisplayName } from "../stores/multiplayerStore";
-import { holdsFullControl, usePreferencesStore } from "../stores/preferencesStore";
-import { autoPassBoundaryCrossed, effectivePriorityPassingMode } from "../stores/effectivePriorityPassingMode";
+} from "../stores/gameStoreCore";
+import { getOpponentDisplayName } from "../stores/multiplayerStoreCore";
+import { holdsFullControl, preferencesStore } from "../stores/preferencesStoreCore";
+import { autoPassBoundaryCrossed, effectivePriorityPassingMode } from "../stores/effectivePriorityPassingModeCore";
 import { claimEngine, currentEngineClaim, isEngineRecovering, recoverIfStateLost, setLostStateHandler } from "../stores/engineRecoveryGate";
-import { isCardGestureHeld, useUiStore } from "../stores/uiStore";
+import { isCardGestureHeld, useUiStore } from "../stores/uiStoreCore";
 import { recordStackResolutions } from "../utils/stackThroughput";
 import { applySpellPaymentPreference } from "./castPaymentMode";
 import { currentPass, currentPassTurn, needsBoundPass } from "../viewmodel/passAdmission";
@@ -141,6 +142,16 @@ type PassBinding =
 
 type QueueDropCause = "queue-dropped" | "card-gesture-held";
 
+/** A raw Pass turn is not a standing preference: it belongs to one window. */
+type RawPassTurnBinding = {
+  turn: number;
+  priorityPlayer: number;
+  window: number | undefined;
+  seq: number;
+  prompt: WaitingFor;
+  offer: InteractionSubmission | undefined;
+};
+
 /** An opaque Pass turn response shares action sequencing, never action reconstruction. */
 type DispatchCommand = GameAction | { type: "PassTurnInteraction"; submission: InteractionSubmission };
 
@@ -149,6 +160,8 @@ interface PendingLocalAction {
   action: DispatchCommand;
   actor: number;
   session: BoundGameSession | null;
+  /** Session at selection, including callers of the unbound dispatch API. */
+  originSession: BoundGameSession | null;
   /** WaitingFor object that prompted this local action. */
   waitingFor: WaitingFor | null;
   selection?: DispatchSelection;
@@ -158,6 +171,13 @@ interface PendingLocalAction {
   /** Loop-issued (auto-pass) rather than player-initiated: no undo checkpoint. */
   automated: boolean;
   pass?: PassBinding;
+  rawPassTurn?: RawPassTurnBinding;
+  /** Topmost triggered entry the engine would resolve for a queued yield Add. */
+  yieldStackEntry?: number;
+  /** Stack IDs are allocated within a game and may be reused in a match. */
+  yieldGameNumber?: number;
+  /** Hand object IDs can be reused after a match advances to the next game. */
+  reorderGameNumber?: number;
   /** Set for an outcome caller: published at the decision, before the promise settles. */
   observer?: OutcomeObserver;
   /** The submitting gesture owns its refusal feedback: no generic toast. */
@@ -239,6 +259,21 @@ type GameSessionPreferenceAction = Extract<
 
 /** Module-level mutex — replaces useRef from the hook version. */
 let isAnimating = false;
+const dispatchBusyListeners = new Set<(busy: boolean) => void>();
+/** Reflect the existing dispatch mutex without creating another action queue. */
+export function subscribeDispatchBusy(listener: (busy: boolean) => void): () => void {
+  dispatchBusyListeners.add(listener);
+  listener(isAnimating);
+  return () => { dispatchBusyListeners.delete(listener); };
+}
+function setDispatchBusy(busy: boolean): void {
+  if (isAnimating === busy) return;
+  isAnimating = busy;
+  priorityTrace("dispatch.mutex", { busy, queued: pendingQueue.length });
+  for (const listener of dispatchBusyListeners) {
+    try { listener(busy); } catch { /* Observation cannot break dispatch. */ }
+  }
+}
 
 /**
  * Unified queue for local actions and remote state updates.
@@ -429,12 +464,12 @@ export function abandonPendingDispatches({
   if (keepPresentation) useAnimationStore.getState().abandonPendingSnapshotCommits();
   else director.abandon();
   inFlightLocalAction = null;
-  isAnimating = false;
   while (pendingQueue.length > 0) {
     const discarded = pendingQueue.shift()!;
     if (discarded.kind === "local") discarded.settle({ status: "superseded", cause });
     else discarded.resolve();
   }
+  setDispatchBusy(false);
   // Queued callers settled above, in order, ahead of the active one.
   clearAutomaticPassHolds();
   for (const observer of replaced.observers ?? []) observer({ status: "superseded", cause });
@@ -459,10 +494,10 @@ function releaseDispatchMutex(generation: DispatchGeneration): void {
 
   if (pendingQueue.length > 0) {
     processQueue(generation).catch(() => {
-      if (isCurrentDispatchGeneration(generation)) isAnimating = false;
+      if (isCurrentDispatchGeneration(generation)) setDispatchBusy(false);
     });
   } else {
-    isAnimating = false;
+    setDispatchBusy(false);
   }
 }
 
@@ -557,21 +592,49 @@ function passTurnStillApplies(submission: InteractionSubmission): boolean {
     && live.response.data.choiceId === submission.response.data.choiceId;
 }
 
+/** A Pass turn offer is projected for the local viewer, including team seats
+ * that already passed and combat declarations. Do not substitute the ordinary
+ * priority actor list: it does not describe who may install Pass turn. Without
+ * an offer an older engine remains the authority on actor authorization. */
+function passTurnActorAuthorized(actor: number): boolean {
+  const store = useGameStore.getState();
+  if (!store.gameState || !store.waitingFor) return false;
+  return currentPassTurn(store) ? actor === getPlayerId() : true;
+}
+
 /**
  * Whether an action whose send was lost to an engine failure is sent again on the
  * board the recovery restored. A one-shot priority-mode pick never is: the player
  * may have chosen again while the recovery ran, and an older Auto-pass the engine
  * then holds would outrank the newer pick. The preference sync sends the current
  * choice on the restored board, and the tile shows the mode the engine really holds.
+ * A Pass turn (opaque or raw) also answers one decision, not the restored one.
  */
 export function replaysAfterRecovery(action: DispatchCommand): boolean {
-  return action.type !== "PassTurnInteraction" && action.type !== "SetPriorityPassingMode";
+  return action.type !== "PassTurnInteraction" && action.type !== "SetAutoPass" && action.type !== "SetPriorityPassingMode";
 }
 
 function isStandingLocalAction(action: DispatchCommand): boolean {
   return action.type === "SetPhaseStops" || action.type === "SetPriorityPassingMode"
     || action.type === "CancelAutoPass" || action.type === "SetMayTriggerAutoChoice"
-    || action.type === "SetReplacementAutoChoice";
+    || action.type === "SetReplacementAutoChoice"
+    // These clears are actor-scoped and accepted at any WaitingFor by the
+    // engine. A yield Add, unlike ClearAll, names a live stack source and must
+    // not inherit this exemption merely because it is also a preference.
+    || (action.type === "SetPriorityYield" && action.data.op.type === "ClearAll")
+    || (action.type === "SetTriggerOrderTemplate" && action.data.op.type === "ClearAll");
+}
+
+/** Mirror `resolve_yield_target_from_stack`: the topmost triggered ability
+ * for this source is the one an Add would latch, not merely any matching card. */
+function yieldSourceStackEntry(state: GameState | null, action: DispatchCommand): number | undefined {
+  if (action.type !== "SetPriorityYield" || action.data.op.type !== "Add") return;
+  const source = action.data.op.data.source_id;
+  const stack = state?.stack ?? [];
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const entry = stack[i];
+    if (entry.kind.type === "TriggeredAbility" && entry.kind.data.source_id === source) return entry.id;
+  }
 }
 
 /** A queued action selected at a position whose publication was refused. */
@@ -582,9 +645,29 @@ function selectedPositionRefused(next: PendingLocalAction): boolean {
 }
 
 function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | null {
-  if (!isBoundGameSessionCurrent(next.session)) return "queue-dropped";
+  if (!isBoundGameSessionCurrent(next.session) || !next.originSession
+    || !isBoundGameSessionCurrent(next.originSession)) return "queue-dropped";
+  // Standing preferences may cross positions within one game, not the loss or
+  // replacement of the local installation where they were selected. Check the
+  // captured binding before any standing/UnAction early return.
+  if (next.selection && !isLocalGameBindingCurrent(next.selection.binding)) return "queue-dropped";
   if (next.action.type === "PassTurnInteraction") {
-    return !selectedPositionRefused(next) && passTurnStillApplies(next.action.submission) ? null : "queue-dropped";
+    return !selectedPositionRefused(next) && passTurnActorAuthorized(next.actor) && passTurnStillApplies(next.action.submission) ? null : "queue-dropped";
+  }
+  if (next.action.type === "SetAutoPass") {
+    const bound = next.rawPassTurn;
+    const store = useGameStore.getState();
+    const state = store.gameState;
+    if (!bound || !state || !passTurnActorAuthorized(next.actor)
+      || state.turn_number !== bound.turn || state.priority_player !== bound.priorityPlayer
+      || state.derived?.priority_window_identity !== bound.window || selectedPositionRefused(next)) return "queue-dropped";
+    // The current engine offer is a decision identity, not an instruction to
+    // reconstruct the raw request. Legacy snapshots lack it; fail closed after
+    // any committed snapshot rather than guessing that the window is unchanged.
+    const sameDecision = bound.offer
+      ? passTurnStillApplies(bound.offer)
+      : store.lastCommittedSeq === bound.seq && store.waitingFor === bound.prompt;
+    return sameDecision ? null : "queue-dropped";
   }
   if (next.pass) {
     return selectedPositionRefused(next) ? "queue-dropped" : passDropCause(next.pass, next.actor, next.automated);
@@ -596,6 +679,39 @@ function queuedLocalActionDropCause(next: PendingLocalAction): QueueDropCause | 
   if (next.action.type === "SetPriorityPassingMode" && next.action.data.mode === "AutoPass"
     && (next.stillWanted?.() === false || autoPassBoundaryCrossed(next.action.data.boundary))) return "queue-dropped";
   if (isStandingLocalAction(next.action)) return null;
+  if (next.action.type === "Concede" && next.selection) {
+    const state = useGameStore.getState();
+    const prompt = state.waitingFor?.type;
+    // CR 104.3a / 723.6: a player may concede only themself, at any
+    // priority, but a delayed concession must not cross a game boundary in a
+    // match. Require the original local installation/game, not just the turn.
+    return !selectedPositionRefused(next) && next.action.data.player_id === next.actor
+      && state.localPosition?.gameNumber === next.selection.position.gameNumber
+      && prompt !== undefined && prompt !== "GameOver" && prompt !== "BetweenGamesSideboard"
+      && prompt !== "BetweenGamesChoosePlayDraw" ? null : "queue-dropped";
+  }
+  if (next.action.type === "SetPriorityYield" && next.action.data.op.type === "Add") {
+    const state = useGameStore.getState().gameState;
+    if (next.yieldStackEntry === undefined || next.yieldGameNumber === undefined || !state
+      || (state.game_number ?? 1) !== next.yieldGameNumber || selectedPositionRefused(next)) return "queue-dropped";
+    // GameState is rebuilt between games and its stack IDs can be reused.
+    // Within the same game, the topmost matching live trigger must also match.
+    return yieldSourceStackEntry(state, next.action) === next.yieldStackEntry
+      ? null : "queue-dropped";
+  }
+  if (next.action.type === "ReorderHand") {
+    const state = useGameStore.getState().gameState;
+    const hand = state?.players.find(player => player.id === next.actor)?.hand;
+    const order = next.action.data.order;
+    if (!state || !hand || next.reorderGameNumber === undefined
+      || (state.game_number ?? 1) !== next.reorderGameNumber || selectedPositionRefused(next)
+      || hand.length !== order.length) return "queue-dropped";
+    // Match the engine's unique-card permutation guard, not the current
+    // priority holder: hand display order does not require priority.
+    const remaining = new Set(hand);
+    if (remaining.size !== hand.length || !order.every(id => remaining.delete(id))) return "queue-dropped";
+    return null;
+  }
   if (next.action.type === "UnAction") {
     // CR 400.7: an Un-card touch must target the object's exact live incarnation.
     // A delayed touch queued across a prompt change (such as during Cloudshift)
@@ -691,7 +807,7 @@ export function reportActionError(err: unknown, action?: GameAction): void {
     action: action ? actionLabel(action) : i18n.t("actionError.genericAction"),
   });
   if (reportStructuredActionRejection(err, title) !== "not-structured") return;
-  useAppNotificationStore.getState().showNotification({
+  appNotificationStore.getState().showNotification({
     title,
     description: actionErrorMessage(err),
   });
@@ -847,7 +963,7 @@ async function runAction(
     const cause = passDropCause(pass, actor, automated);
     if (cause) return dropped(cause);
   }
-  if (action.type === "PassTurnInteraction" && !passTurnStillApplies(action.submission)) return dropped();
+  if (action.type === "PassTurnInteraction" && (!passTurnActorAuthorized(actor) || !passTurnStillApplies(action.submission))) return dropped();
   const interactionPass = action.type === "PassTurnInteraction"
     ? action.submission : pass && "interactionId" in pass ? pass : undefined;
   if (binding) {
@@ -1073,7 +1189,7 @@ async function runAction(
   if (!result.stale) presentBatchOnce(receipt ?? events, events);
 
   // 6. Normalize events into animation steps
-  const pacingMultipliers = usePreferencesStore.getState().pacingMultipliers;
+  const pacingMultipliers = preferencesStore.getState().pacingMultipliers;
   const steps = skipPresentation
     ? []
     : normalizeEvents(events, {
@@ -1166,10 +1282,12 @@ function playGameOverStinger(events: GameEvent[]): void {
 async function processQueue(generation: DispatchGeneration): Promise<void> {
   while (isCurrentDispatchGeneration(generation) && pendingQueue.length > 0) {
     const next = pendingQueue.shift()!;
+    priorityTrace("queue.dequeue", { kind: next.kind, action: next.kind === "local" ? next.action.type : null, remaining: pendingQueue.length });
     try {
       if (next.kind === "local") {
         const cause = queuedLocalActionDropCause(next);
         if (cause) {
+          priorityTrace("queue.drop", { action: next.action.type, actor: next.actor, cause, seq: useGameStore.getState().lastCommittedSeq });
           debugLog(`dropping queued action ${next.action.type}: ${cause}`);
           next.settle({ status: "superseded", cause });
           continue;
@@ -1180,7 +1298,7 @@ async function processQueue(generation: DispatchGeneration): Promise<void> {
         // the refusal `dispatchAction` makes on entry (see `undoLastAction`),
         // made again here, since the queue drains while the engine answers.
         if (useGameStore.getState().pendingUndoId !== null
-          && (next.session === null || next.action.type === "PassTurnInteraction")) {
+          && (next.session === null || next.action.type === "PassTurnInteraction" || next.action.type === "SetAutoPass")) {
           debugLog(`queued action refused during an undo: ${next.action.type}`, "info");
           next.settle({ status: "superseded", cause: "undo" });
           continue;
@@ -1259,7 +1377,7 @@ async function processQueue(generation: DispatchGeneration): Promise<void> {
       }
     }
   }
-  if (isCurrentDispatchGeneration(generation)) isAnimating = false;
+  if (isCurrentDispatchGeneration(generation)) setDispatchBusy(false);
 }
 
 /**
@@ -1300,8 +1418,13 @@ async function dispatchActionInternal(
   observer?: OutcomeObserver,
   stillWanted?: () => boolean,
 ): Promise<DispatchOutcome> {
+  // Raw Pass turn is a decision, not a session-independent preference. Bind
+  // both queued and in-flight work to the adapter and game that received it.
+  const current = useGameStore.getState();
+  const scopedSession = session ?? (action.type === "SetAutoPass" && current.adapter
+    ? { adapter: current.adapter, generation: current.gameSessionGeneration } : null);
   try {
-    return await admitAction(action, actor, session, proposal, proposalOutcome, automated, retry, quiet, observer, stillWanted);
+    return await admitAction(action, actor, scopedSession, proposal, proposalOutcome, automated, retry, quiet, observer, stillWanted);
   } catch (error) {
     // Also covers a failure before active processing begins.
     observer?.({ status: "refused", error });
@@ -1321,7 +1444,8 @@ async function admitAction(
   observer: OutcomeObserver | undefined,
   stillWanted: (() => boolean) | undefined,
 ): Promise<DispatchOutcome> {
-  const decide = (outcome: DispatchOutcome) => publishOutcome(outcome, observer);
+  const decide = (outcome: DispatchOutcome) => { priorityTrace("dispatch.outcome", { action: action.type, actor, outcome }); return publishOutcome(outcome, observer); };
+  priorityTrace("dispatch.admit", { action: action.type, actor, automated, mutex: isAnimating, queued: pendingQueue.length, seq: useGameStore.getState().lastCommittedSeq });
   if (!isBoundGameSessionCurrent(session)) return decide({ status: "superseded", cause: "abandoned" });
   const { gameMode, pendingUndoId } = useGameStore.getState();
   const engineRecovering = isEngineRecovering(useGameStore.getState());
@@ -1332,13 +1456,13 @@ async function admitAction(
   // engine, which may already hold the restored game (see `undoLastAction`).
   // Session-bound preferences on legacy adapters still go through. The local
   // adapter admits them after release of the owned Undo fence.
-  if (pendingUndoId !== null && (session === null || action.type === "PassTurnInteraction")) {
+  if (pendingUndoId !== null && (session === null || action.type === "PassTurnInteraction" || action.type === "SetAutoPass")) {
     debugLog(`dispatch refused during an undo: ${action.type}`, "info");
     return decide({ status: "superseded", cause: "undo" });
   }
   // The same holds while recovery restores a save: the engine already holds
   // the restored game and a click on the old board would be dropped with it.
-  if (engineRecovering && (session === null || action.type === "PassTurnInteraction")) {
+  if (engineRecovering && (session === null || action.type === "PassTurnInteraction" || action.type === "SetAutoPass")) {
     debugLog(`dispatch refused during engine recovery: ${action.type}`, "info");
     return decide({ status: "superseded", cause: "recovery" });
   }
@@ -1368,7 +1492,10 @@ async function admitAction(
       return decide({ status: "superseded", cause });
     }
   }
-  if (action.type === "PassTurnInteraction" && !passTurnStillApplies(action.submission)) {
+  if (action.type === "PassTurnInteraction" && (!passTurnActorAuthorized(actor) || !passTurnStillApplies(action.submission))) {
+    return decide({ status: "superseded", cause: "queue-dropped" });
+  }
+  if (action.type === "SetAutoPass" && !passTurnActorAuthorized(actor)) {
     return decide({ status: "superseded", cause: "queue-dropped" });
   }
 
@@ -1411,18 +1538,31 @@ async function admitAction(
       }
     }
     debugLog(`dispatch queued (mutex held): ${submittedAction.type}, queue=${pendingQueue.length}`, "warn");
+    priorityTrace("queue.enqueue", { action: submittedAction.type, actor, queued: pendingQueue.length + 1 });
     return new Promise<DispatchOutcome>((resolve, reject) => {
       pendingQueue.push({
         kind: "local",
         action: submittedAction,
         actor,
         session,
+        originSession: currentDecision.adapter
+          ? { adapter: currentDecision.adapter, generation: currentDecision.gameSessionGeneration } : null,
         waitingFor: currentWaitingFor,
         selection, retry,
         proposal,
         proposalOutcome,
         automated,
         pass,
+        yieldStackEntry: yieldSourceStackEntry(currentDecision.gameState, submittedAction),
+        yieldGameNumber: submittedAction.type === "SetPriorityYield" && submittedAction.data.op.type === "Add" && currentDecision.gameState
+          ? currentDecision.gameState.game_number ?? 1 : undefined,
+        reorderGameNumber: submittedAction.type === "ReorderHand" && currentDecision.gameState
+          ? currentDecision.gameState.game_number ?? 1 : undefined,
+        rawPassTurn: submittedAction.type === "SetAutoPass" && currentDecision.gameState && currentWaitingFor
+          ? { turn: currentDecision.gameState.turn_number, priorityPlayer: currentDecision.gameState.priority_player,
+              window: currentDecision.gameState.derived?.priority_window_identity, seq: currentDecision.lastCommittedSeq,
+              prompt: currentWaitingFor, offer: currentPassTurn(currentDecision) }
+          : undefined,
         observer,
         quiet,
         stillWanted,
@@ -1440,7 +1580,8 @@ async function admitAction(
   }
 
   const generation = dispatchGeneration;
-  isAnimating = true;
+  priorityTrace("dispatch.start", { action: submittedAction.type, actor, queued: pendingQueue.length });
+  setDispatchBusy(true);
   inFlightLocalAction = {
     action: submittedAction,
     actor,
@@ -1460,6 +1601,7 @@ async function admitAction(
   } finally {
     if (isCurrentDispatchGeneration(generation)) inFlightLocalAction = null;
     releaseDispatchMutex(generation);
+    priorityTrace("dispatch.release", { action: submittedAction.type, actor, queued: pendingQueue.length });
   }
 }
 
@@ -1721,7 +1863,7 @@ async function processRemoteUpdateInner(
   if (!skipAnimation) presentBatchOnce(events, events);
 
   // 3. Normalize events into animation steps
-  const pacingMultipliers = usePreferencesStore.getState().pacingMultipliers;
+  const pacingMultipliers = preferencesStore.getState().pacingMultipliers;
   // The store has not committed this update yet (step 5): its gameState is the
   // state before `events`, while `state` is the post-update snapshot.
   const preEventState = useGameStore.getState().gameState;
@@ -1790,7 +1932,7 @@ export async function processRemoteUpdate(
   }
 
   const generation = dispatchGeneration;
-  isAnimating = true;
+  setDispatchBusy(true);
   try {
     await processRemoteUpdateInner(snapshot, events, logEntries, generation, rewindTargets);
   } finally {

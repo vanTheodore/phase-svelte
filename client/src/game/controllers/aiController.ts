@@ -1,11 +1,11 @@
 import { AI_BASE_DELAY_MS, AI_DELAY_VARIANCE_MS, PLAYER_ID } from "../../constants/game";
-import { getLocalGameBinding, isAuthorityRemote, useGameStore } from "../../stores/gameStore";
+import { getLocalGameBinding, isAuthorityRemote, useGameStore } from "../../stores/gameStoreCore";
 import {
   boundProfileForSeat,
   profileForSeat,
   useLlmStore,
   type LlmState,
-} from "../../stores/llmStore";
+} from "../../stores/llmStoreCore";
 import { executeLlmRequest } from "../../services/llm/llmClient";
 import { loadProviderCatalog } from "../../services/llm/catalog";
 import { reportLlmFailure } from "../../services/llm/diagnostics";

@@ -119,7 +119,7 @@ beforeAll(async () => {
   const bytes = await readFile(resolve(__dirname, "../../wasm/engine_wasm_bg.wasm"));
   await init({ module_or_path: await WebAssembly.compile(bytes) });
   const faces = await readIntegrationCards();
-  const names = ["forest", "island", "mountain", "lightning bolt", "counterspell", "eye to eye", "memnite", "summoner's pact"];
+  const names = ["forest", "island", "mountain", "lightning bolt", "counterspell", "eye to eye", "memnite", "summoner's pact", "raging goblin"];
   const cards = JSON.stringify(Object.fromEntries(names.map((name) => [name, faces[name]])));
   vi.stubGlobal("Worker", undefined);
   vi.stubGlobal("fetch", async () => new Response(cards));
@@ -1586,6 +1586,165 @@ it("the unarmed Standard press on the same board keeps its raw request and passe
   } finally {
     usePreferencesStore.setState({ priorityPassingMode: prior });
   }
+}, 30_000);
+
+/** Reach real combat decisions using normal passes and actual printed creatures.
+ * Debug creates the board, but the reducer drives every combat transition. */
+function reachCombatDeclaration(kind: "DeclareAttackers" | "DeclareBlockers"): TrustedGameStateEnvelope {
+  const attacker = kind === "DeclareAttackers" ? 0 : 1;
+  const defender = 1 - attacker;
+  const deck = { main_deck: Array<string>(60).fill("Forest") };
+  const config = { ...formatMetadata("Freeform")!.default_config, allow_debug_actions: true };
+  initialize_game({ player: deck, opponent: deck }, 42, config, null, 2, attacker);
+  apply(attacker, keep);
+  apply(defender, keep);
+  for (const [card_name, owner] of [["Raging Goblin", attacker], ["Memnite", defender]] as const) {
+    apply(attacker, { type: "Debug", data: { type: "CreateCard", data: {
+      card_name, owner, zone: "Battlefield", run_etb: false, nonlegendary: false, creation_kind: "Card", count: 1,
+    } } } as GameAction);
+  }
+  for (let i = 0; i < 60; i++) {
+    const state = trusted().state;
+    const waiting = state.waiting_for;
+    if (waiting.type === kind) {
+      expect(waiting.data.player).toBe(0);
+      return trusted();
+    }
+    if (waiting.type === "Priority") apply(waiting.data.player, pass);
+    else if (waiting.type === "DeclareAttackers" && kind === "DeclareBlockers") {
+      const goblin = waiting.data.valid_attacker_ids.find(id => state.objects[id].name === "Raging Goblin");
+      if (goblin === undefined) throw new Error("Haste creature unavailable for combat");
+      apply(attacker, { type: "DeclareAttackers", data: { attacks: [[goblin, { type: "Player", data: defender }]], bands: [] } });
+    } else throw new Error(`Unexpected combat prompt ${waiting.type}`);
+  }
+  throw new Error(`Did not reach ${kind}`);
+}
+
+it.each([
+  ["DeclareAttackers", "SkipLowUseWindows"], ["DeclareBlockers", "SkipLowUseWindows"],
+  ["DeclareAttackers", "Standard"], ["DeclareBlockers", "Standard"],
+] as const)(
+  "keeps a real queued Pass turn through %s in %s mode", async (kind, mode) => {
+    const checkpoint = reachCombatDeclaration(kind);
+    await seed(`bo3-pass-turn-real-${kind}`, checkpoint);
+    const previous = usePreferencesStore.getState().priorityPassingMode;
+    usePreferencesStore.setState({ priorityPassingMode: mode });
+    const offered = useGameStore.getState().gameState?.derived?.pass_turn_submission;
+    expect(offered).toBeTruthy();
+    const submit = adapter.mutateLocal.bind(adapter);
+    const reached = defer<void>();
+    const release = defer<void>();
+    const mutate = vi.spyOn(adapter, "mutateLocal").mockImplementationOnce(async (request, admit) => {
+      const result = await submit(request, admit);
+      reached.resolve();
+      await release.promise;
+      return result;
+    });
+    try {
+      const first = dispatchActionWithOutcome({ type: "SetPhaseStops", data: { stops: [] } }, 0);
+      await reached.promise;
+      const press = dispatchPassTurn();
+      release.resolve();
+      expect(reachedEngine(await first)).toBe(true);
+      await press;
+      expect(mutate).toHaveBeenCalledTimes(2);
+      const command = mutate.mock.calls[1][0].command;
+      expect(command).toEqual(mode === "SkipLowUseWindows"
+        ? { kind: "interaction", actor: 0, submission: offered }
+        : { kind: "action", actor: 0, action: { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } } });
+      await expect(mutate.mock.results[1].value).resolves.toMatchObject({ kind: "completed", outcome: { status: "applied" } });
+      expect(trusted().state.auto_pass?.[0]).toEqual({ type: "UntilTurnBoundary", until: "EndOfCurrentTurn" });
+      if (kind === "DeclareBlockers") expect(trusted().state.waiting_for.type).toBe("DeclareBlockers");
+    } finally {
+      release.resolve();
+      usePreferencesStore.setState({ priorityPassingMode: previous });
+    }
+  }, 30_000,
+);
+
+function reachPassedTeamMember(): TrustedGameStateEnvelope {
+  const deck = { main_deck: Array<string>(60).fill("Forest") };
+  const config = formatMetadata("TwoHeadedGiant")!.default_config;
+  initialize_game({ player: deck, opponent: deck, ai_decks: [deck, deck] }, 42, config, null, 4, 0);
+  for (let i = 0; i < 4; i++) {
+    const waiting = trusted().state.waiting_for;
+    if (waiting.type !== "MulliganDecision") throw new Error(`Expected mulligan, got ${waiting.type}`);
+    apply(i, keep);
+  }
+  for (let i = 0; i < 20; i++) {
+    const waiting = trusted().state.waiting_for;
+    if (waiting.type !== "Priority") throw new Error(`Expected team priority, got ${waiting.type}`);
+    if (waiting.data.player === 0) break;
+    apply(waiting.data.player, pass);
+  }
+  expect(trusted().state.waiting_for).toEqual({ type: "Priority", data: { player: 0 } });
+  apply(0, pass);
+  expect(trusted().state.waiting_for).toEqual({ type: "Priority", data: { player: 1 } });
+  return trusted();
+}
+
+it.each(["SkipLowUseWindows", "Standard"] as const)(
+  "permits a queued Pass turn by a teammate who already passed in real WASM (%s)", async mode => {
+    const checkpoint = reachPassedTeamMember();
+    await seed(`bo3-passed-teammate-${mode}`, checkpoint);
+    const previous = usePreferencesStore.getState().priorityPassingMode;
+    usePreferencesStore.setState({ priorityPassingMode: mode });
+    const state = useGameStore.getState().gameState!;
+    const offered = state.derived?.pass_turn_submission;
+    expect(offered).toBeTruthy();
+    expect(state.waiting_for).toEqual({ type: "Priority", data: { player: 1 } });
+    expect((checkpoint.state as unknown as { priority_passes: number[] }).priority_passes).toContain(0);
+    const submit = adapter.mutateLocal.bind(adapter);
+    const reached = defer<void>();
+    const release = defer<void>();
+    const mutate = vi.spyOn(adapter, "mutateLocal").mockImplementationOnce(async (request, admit) => {
+      const result = await submit(request, admit);
+      reached.resolve();
+      await release.promise;
+      return result;
+    });
+    try {
+      const first = dispatchActionWithOutcome({ type: "SetPhaseStops", data: { stops: [] } }, 0);
+      await reached.promise;
+      const press = dispatchPassTurn();
+      release.resolve();
+      expect(reachedEngine(await first)).toBe(true);
+      await press;
+      expect(mutate).toHaveBeenCalledTimes(2);
+      expect(mutate.mock.calls[1][0].command).toEqual(mode === "SkipLowUseWindows"
+        ? { kind: "interaction", actor: 0, submission: offered }
+        : { kind: "action", actor: 0, action: { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } } });
+      await expect(mutate.mock.results[1].value).resolves.toMatchObject({ kind: "completed", outcome: { status: "applied" } });
+      expect(trusted().state.auto_pass?.[0]).toEqual({ type: "UntilTurnBoundary", until: "EndOfCurrentTurn" });
+      expect(trusted().state.auto_pass?.[1]).toBeUndefined();
+      expect(trusted().state.waiting_for).toEqual({ type: "Priority", data: { player: 1 } });
+    } finally {
+      release.resolve();
+      usePreferencesStore.setState({ priorityPassingMode: previous });
+    }
+  }, 30_000,
+);
+
+it("a lost raw Pass turn is recovered without replay into the restored real WASM decision", async () => {
+  reachBoltOverCounterspell();
+  await seed("bo3-raw-pass-turn-lost", trusted());
+  const mutate = vi.spyOn(adapter, "mutateLocal");
+  const restore = vi.spyOn(adapter, "resumeLocalGame");
+  clear_game_state();
+  const raw: GameAction = { type: "SetAutoPass", data: { mode: { type: "UntilTurnBoundary", until: "EndOfCurrentTurn" } } };
+  const outcome = await dispatchActionWithOutcome(raw, 0);
+  await waitFor(() => expect(restore).toHaveBeenCalledOnce());
+  await expect(restore.mock.results[0].value).resolves.toMatchObject({ kind: "installed" });
+  await waitFor(() => expect(isDispatchIdle()).toBe(true));
+  expect(outcome.status).not.toBe("applied");
+  expect(mutate).toHaveBeenCalledOnce();
+  expect(mutate.mock.calls[0][0].command).toEqual({ kind: "action", actor: 0, action: raw });
+  await expect(mutate.mock.results[0].value).resolves.toMatchObject({ kind: "notApplied", disposition: "lost" });
+  const state = trusted().state;
+  expect(state.auto_pass?.[0]).toBeUndefined();
+  expect(state.waiting_for).toEqual({ type: "Priority", data: { player: 0 } });
+  expect(state.stack).toHaveLength(1);
+  expect(state.players[0].life).toBe(20);
 }, 30_000);
 
 it("a lost bound Pass turn press is recovered without a replay in real WASM", async () => {

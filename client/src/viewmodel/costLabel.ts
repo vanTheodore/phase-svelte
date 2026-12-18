@@ -10,7 +10,7 @@ import type {
   TapOneDisplay,
   UnlessDrawCostView,
 } from "../adapter/types.ts";
-import i18n from "../i18n";
+import i18n from "../i18n/core";
 import { getCrewPower, getSaddlePower } from "./keywordProps.ts";
 import { renderDescription } from "../utils/description.ts";
 

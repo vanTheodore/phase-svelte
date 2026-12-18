@@ -1,7 +1,7 @@
 import type { GameState } from "../adapter/types";
 import { audioManager } from "../audio/AudioManager";
-import { useAnimationStore, type AnimationStore } from "../stores/animationStore";
-import { usePreferencesStore } from "../stores/preferencesStore";
+import { useAnimationStore, type AnimationStore } from "../stores/animationStoreCore";
+import { preferencesStore } from "../stores/preferencesStoreCore";
 import { pressureMultiplier } from "../utils/stackPressure";
 import { effectiveStackPressure } from "../utils/stackThroughput";
 import { compileBeat } from "./compileStepsToBeats";
@@ -87,7 +87,7 @@ function clearStepTimer(): void {
 
 /** The Director's applied pace, or the speed preference before any `play()`. */
 function effectivePace(state: AnimationStore): number {
-  return state.pace ?? usePreferencesStore.getState().animationSpeedMultiplier;
+  return state.pace ?? preferencesStore.getState().animationSpeedMultiplier;
 }
 
 function hasRun(state: AnimationStore, runId: number): boolean {
@@ -210,7 +210,7 @@ async function play(input: DirectorInput): Promise<void> {
   if (isDocumentHidden()) return;
 
   const pace = directorPace(
-    usePreferencesStore.getState().animationSpeedMultiplier,
+    preferencesStore.getState().animationSpeedMultiplier,
     state.stack.length,
   );
 

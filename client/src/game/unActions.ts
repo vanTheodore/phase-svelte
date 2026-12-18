@@ -1,5 +1,5 @@
 import type { GameEvent, PhysicalTell } from "../adapter/types";
-import { type UnFxKind, useUnActionFxStore } from "../stores/unActionFxStore";
+import { type UnFxKind, useUnActionFxStore } from "../stores/unActionFxStoreCore";
 
 const PHYSICAL_FX: Record<PhysicalTell, UnFxKind> = {
   TouchFace: "touchFace",

@@ -6,7 +6,7 @@ import {
   resolvingSourceOf,
 } from "../../../animation/damageCause.ts";
 import type { AnimationEvent } from "../../../animation/types.ts";
-import { type AnimationImageSnapshot, visibleAnimationImageSnapshot } from "../ResolvedAnimationImage.tsx";
+import { type AnimationImageSnapshot, visibleAnimationImageSnapshot } from "../animationImageSnapshot.ts";
 import {
   type CardFlightSpec,
   type CardFlightSpecContext,

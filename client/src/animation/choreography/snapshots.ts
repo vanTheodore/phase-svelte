@@ -1,7 +1,7 @@
-import type { AnimationImageSnapshot } from "../../components/animation/ResolvedAnimationImage.tsx";
-import { visibleAnimationImageSnapshot } from "../../components/animation/ResolvedAnimationImage.tsx";
-import { useAnimationStore } from "../../stores/animationStore.ts";
-import { useGameStore } from "../../stores/gameStore.ts";
+import type { AnimationImageSnapshot } from "../../components/animation/animationImageSnapshot.ts";
+import { visibleAnimationImageSnapshot } from "../../components/animation/animationImageSnapshot.ts";
+import { useAnimationStore } from "../../stores/animationStoreCore.ts";
+import { useGameStore } from "../../stores/gameStoreCore.ts";
 
 export function visiblePreEventSnapshot(objectId: number): AnimationImageSnapshot | null {
   return visibleAnimationImageSnapshot(

@@ -109,6 +109,7 @@ vi.stubGlobal(
 
 // Import after mocks are set up
 import { audioManager, initAudioOnInteraction } from "../AudioManager";
+import * as themeRegistry from "../themeRegistry";
 
 describe("AudioManager", () => {
   beforeEach(() => {
@@ -550,6 +551,49 @@ describe("AudioManager", () => {
   });
 
   // --- initAudioOnInteraction ---
+
+  it("can remove a pending gesture listener without warming audio", () => {
+    const removeSpy = vi.spyOn(document, "removeEventListener");
+    const warmSpy = vi.spyOn(audioManager, "warmUp");
+    const cleanup = initAudioOnInteraction();
+    cleanup();
+    document.dispatchEvent(new Event("click"));
+    expect(warmSpy).not.toHaveBeenCalled();
+    expect(removeSpy).toHaveBeenCalledWith("click", expect.any(Function));
+    warmSpy.mockRestore();
+    removeSpy.mockRestore();
+  });
+
+  it("does not load a late theme or restart playback after listener disposal", async () => {
+    let resolve!: (manifest: Awaited<ReturnType<typeof themeRegistry.findManifest>>) => void;
+    const find = vi.spyOn(themeRegistry, "findManifest").mockReturnValue(new Promise(r => { resolve = r; }));
+    const load = vi.spyOn(audioManager, "loadTheme");
+    const playback = vi.spyOn(audioManager, "ensurePlayback");
+    const cleanup = initAudioOnInteraction();
+    document.dispatchEvent(new Event("click"));
+    cleanup();
+    resolve({} as Awaited<ReturnType<typeof themeRegistry.findManifest>>);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(load).not.toHaveBeenCalled();
+    expect(playback).not.toHaveBeenCalled();
+    find.mockRestore(); load.mockRestore(); playback.mockRestore();
+  });
+
+  it("does not reopen audio when a gesture or a late theme meets a muted preference", async () => {
+    let resolve!: (manifest: Awaited<ReturnType<typeof themeRegistry.findManifest>>) => void;
+    const find = vi.spyOn(themeRegistry, "findManifest").mockReturnValue(new Promise(r => { resolve = r; }));
+    const load = vi.spyOn(audioManager, "loadTheme");
+    const playback = vi.spyOn(audioManager, "ensurePlayback");
+    const cleanup = initAudioOnInteraction();
+    document.dispatchEvent(new Event("click"));
+    usePreferencesStore.setState({ masterMuted: true });
+    resolve({} as Awaited<ReturnType<typeof themeRegistry.findManifest>>);
+    await Promise.resolve(); await Promise.resolve();
+    expect(load).not.toHaveBeenCalled();
+    expect(playback).not.toHaveBeenCalled();
+    cleanup(); find.mockRestore(); load.mockRestore(); playback.mockRestore();
+  });
 
   it("initAudioOnInteraction attaches event listeners and removes them after first fire", () => {
     const addSpy = vi.spyOn(document, "addEventListener");

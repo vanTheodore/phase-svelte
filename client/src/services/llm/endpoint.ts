@@ -1,5 +1,5 @@
-import { useLlmStore } from "../../stores/llmStore";
-import { useMultiplayerStore } from "../../stores/multiplayerStore";
+import { useLlmStore } from "../../stores/llmStoreCore";
+import { useMultiplayerStore } from "../../stores/multiplayerStoreCore";
 import { defaultJevRelayOrigin } from "./relayOrigin";
 import { endpointOf, type LlmEndpointConfig, type LlmProfile } from "./types";
 

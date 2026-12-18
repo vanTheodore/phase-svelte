@@ -1,31 +1,14 @@
-import { create } from "zustand";
+import { useStore } from "zustand";
+import { appNotificationStore, type AppNotificationState } from "./appToastStoreCore";
 
-const NOTIFICATION_DURATION_MS = 5000;
+export type { AppNotification, AppNotificationAnchor } from "./appToastStoreCore";
 
-export interface AppNotificationAnchor {
-  x: number;
-  y: number;
-  placement: "above" | "below";
+// Preserve the upstream bound-hook API and its imperative methods while both
+// frameworks observe the same vanilla store instance.
+function useNotification(): AppNotificationState;
+function useNotification<T>(selector: (state: AppNotificationState) => T): T;
+function useNotification<T>(selector?: (state: AppNotificationState) => T): AppNotificationState | T {
+  return useStore(appNotificationStore, (state): AppNotificationState | T => selector ? selector(state) : state);
 }
 
-export interface AppNotification {
-  title: string;
-  description: string;
-  /** Viewport point for a notification attached to a rendered game object. */
-  anchor?: AppNotificationAnchor;
-}
-
-interface AppNotificationState {
-  notification: AppNotification | null;
-  expiresAt: number;
-  showNotification: (notification: AppNotification) => void;
-  clearNotification: () => void;
-}
-
-export const useAppNotificationStore = create<AppNotificationState>((set) => ({
-  notification: null,
-  expiresAt: 0,
-  showNotification: (notification) =>
-    set({ notification, expiresAt: Date.now() + NOTIFICATION_DURATION_MS }),
-  clearNotification: () => set({ notification: null, expiresAt: 0 }),
-}));
+export const useAppNotificationStore = Object.assign(useNotification, appNotificationStore);

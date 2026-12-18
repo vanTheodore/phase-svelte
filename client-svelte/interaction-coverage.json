@@ -1,0 +1,3472 @@
+{
+  "version": 1,
+  "entries": {
+    "WaitingFor.Priority": {
+      "stage": "integrated",
+      "signature": "784cabb624e0f6293beff4fd6218f51af192e4490350ea9fa83f32ace434fd1c",
+      "mechanism": "priority",
+      "evidence": [
+        "client-svelte/tests/priority-flow.spec.ts",
+        "client-svelte/tests/first-contact.spec.ts"
+      ],
+      "note": "Partial rendering; not certification of every variant or authority mode."
+    },
+    "WaitingFor.ResolveAllConsent": {
+      "stage": "unported",
+      "signature": "52c92719edb8ab8461ca250eaa165d16e575144abf04b709da2f0f116e66573e"
+    },
+    "WaitingFor.ResolveAllReady": {
+      "stage": "unported",
+      "signature": "1556b09ba5dafa74af07eead25274b7abbcc48f79562ef69678eb8ecc0600ebc"
+    },
+    "WaitingFor.MeldPairChoice": {
+      "stage": "unported",
+      "signature": "5e6e3d34e0bf330d0aff13c7886529b883af183f9a37ee1790b8f6cd07580f70"
+    },
+    "WaitingFor.MeldAttackTargetChoice": {
+      "stage": "unported",
+      "signature": "6b2d7f885cb1497093e9a2808c585170754a03c186062d2ab6d06904351c11d3"
+    },
+    "WaitingFor.EntryAttackTargetChoice": {
+      "stage": "unported",
+      "signature": "dc657fe94c42ec1f97768dc7a3a1c266fd8e2fedb8fd6cd1b97633de2d3fd61f"
+    },
+    "WaitingFor.ActivationCostOneOfChoice": {
+      "stage": "unported",
+      "signature": "1198879984ad388640d8f98a2a7421a143ff4820b91f3087eaa5c6dce9c722a9"
+    },
+    "WaitingFor.MulliganDecision": {
+      "stage": "integrated",
+      "signature": "2c7f934dcfe32fe24f0df076bdf8cc9ddb4830f98965171680a922fbb3ad9636",
+      "mechanism": "mulligan",
+      "evidence": [
+        "client-svelte/tests/priority-flow.spec.ts",
+        "client-svelte/tests/first-contact.spec.ts",
+        "client-svelte/src/lib/board/mulliganActions.test.ts"
+      ],
+      "note": "Partial rendering; declaration-only viewer opportunities do not expose a rival BottomCards flat action as an unported local choice. Own bottoming and other authority modes remain unported or uncertified."
+    },
+    "WaitingFor.OpeningHandBottomCards": {
+      "stage": "unported",
+      "signature": "ac1c3c2c2f7af580af095a06be721228376a526c039626c876cbc09557fdbc8e"
+    },
+    "WaitingFor.ManaPayment": {
+      "stage": "engine-tested",
+      "signature": "81a706766df5e6de0af0095e46a962cbb7ccb1e347bcf444bc4369ed234b8363",
+      "mechanism": "mana-payment",
+      "evidence": [
+        "client-svelte/tests/arcana-spell.spec.ts",
+        "client-svelte/src/lib/choice/manaPaymentSelection.test.ts",
+        "client-svelte/tests/predictive-targets.spec.ts"
+      ],
+      "note": "Manual Island for Unsummon and two Plains for {1}{W} with undo/cancel and floating mana for Predictive Preparations. Other colors, mana abilities, additional costs, pinning, convoke and complete payment parity remain unported or unverified."
+    },
+    "WaitingFor.ManaSourceSelection": {
+      "stage": "unported",
+      "signature": "1795d9c301621b037be90d86dc5c490db7557f64a8818b5bd05af64e861aa4f5"
+    },
+    "WaitingFor.ChooseXValue": {
+      "stage": "unported",
+      "signature": "cb553a8d47888f2b327aa155928c7e6c10066c615ace17c688c4b332f7e04cd2"
+    },
+    "WaitingFor.PayAmountChoice": {
+      "stage": "unported",
+      "signature": "996f7dcdd519af101a4a56d0931bbd5c469c8574997a451b23da9d51f7c93931"
+    },
+    "WaitingFor.TargetSelection": {
+      "stage": "engine-tested",
+      "signature": "09ead64e4c55a408920eb4ea172c9114605159f773facd06b723ef525a393041",
+      "mechanism": "targeting",
+      "evidence": [
+        "client-svelte/tests/arcana-spell.spec.ts",
+        "client-svelte/src/lib/choice/targetSelection.test.ts",
+        "client-svelte/tests/predictive-targets.spec.ts"
+      ],
+      "note": "Unsummon single mandatory target and cancellation; Predictive Preparations two distinct sequential slots or optional second omitted. Other prompts, MultiTargetSelection and visual parity remain unverified."
+    },
+    "WaitingFor.DeclareAttackers": {
+      "stage": "engine-tested",
+      "signature": "9f3e2ede6c33b4b22ccf894aff0f732ed504af1c0bb53fd6f403ba4ec37f0263",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
+    },
+    "WaitingFor.DeclareBlockers": {
+      "stage": "engine-tested",
+      "signature": "423b6dbeb8cf8d4d7e1d549a10bac8c8e8dfb16a865c03302b94fa8f816ebf4a",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
+    },
+    "WaitingFor.GameOver": {
+      "stage": "engine-tested",
+      "signature": "8bd5a29e183a2b929af9595891f3525d3e8e603cc0e3e278c4f490fbd893f9db",
+      "mechanism": "terminal",
+      "evidence": [
+        "client-svelte/tests/ascension-journey.spec.ts",
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Victory against the AI, engine winner and life totals, close surface and session cleanup exercised in a saved Standard Bo1 journey. Draw, defeat, alternate terminal causes and React parity are not certified."
+    },
+    "WaitingFor.ReplacementChoice": {
+      "stage": "unported",
+      "signature": "f70ee36a2b96967c358fea6350576c2134f68d7f719257879ff65776c3030886"
+    },
+    "WaitingFor.EntryControllerChoice": {
+      "stage": "unported",
+      "signature": "81ed552d0378ec1571fabc1896038d0ba53003fc6aa9c0c779ae6dcdf16a7ed4"
+    },
+    "WaitingFor.ReplacementDecisionOrder": {
+      "stage": "unported",
+      "signature": "9be6dc9f96c5b86181203d948fc9b4d87d43e2807dd50934edb3461f7a57c40a"
+    },
+    "WaitingFor.OrderTriggers": {
+      "stage": "unported",
+      "signature": "6aecc56c72ee579ae7cad93b694f6372189e7b5987bb384e9eb2da35156f6d3c"
+    },
+    "WaitingFor.CopyTargetChoice": {
+      "stage": "unported",
+      "signature": "799012d3347c120a997bb28a2aa10eb3e20d2204ba37386ce296d1f16b1ff219"
+    },
+    "WaitingFor.ExploreChoice": {
+      "stage": "unported",
+      "signature": "aef2e6e49110ab0ab4efc607c882289321e4082d7abeb0edd44bb9f196638243"
+    },
+    "WaitingFor.ReturnAsAuraTarget": {
+      "stage": "unported",
+      "signature": "0d64ac6cac6c1a632e06faa10834e1427bde5decdca97767367e06cc73192dca"
+    },
+    "WaitingFor.ChooseTokenHost": {
+      "stage": "unported",
+      "signature": "e00f2661479d97fe7d3dd9dff359a7a9cac60b8bc6361a320f07f64766c4bf01"
+    },
+    "WaitingFor.EquipTarget": {
+      "stage": "unported",
+      "signature": "875b36b9438bbf1f3e59abef28b32aac51f0d3f6a8db396f61d80cacf11245e8"
+    },
+    "WaitingFor.CrewVehicle": {
+      "stage": "unported",
+      "signature": "779416786f8894cf584b1718667cc19887a3a68c9e556a5bf871827ff19c5003"
+    },
+    "WaitingFor.StationTarget": {
+      "stage": "unported",
+      "signature": "b0795376e20e16c83e0e2787b900db4e58765b1294ab22d7c69e71f3bfc1c6c9"
+    },
+    "WaitingFor.SaddleMount": {
+      "stage": "unported",
+      "signature": "b4adb809a901e03151bd951b1b187776883e7eb25975be56afc11e9a53a4b46d"
+    },
+    "WaitingFor.LibraryTopArrangement": {
+      "stage": "unported",
+      "signature": "0fdbad486e5a09f095aaa6aa08b1234b4c0a58ef99a0ca0d6c1c7d82a131d026"
+    },
+    "WaitingFor.ScryChoice": {
+      "stage": "react-compared",
+      "signature": "b0d852bb1a349a8ec677cf8c89c90f967034756e3d2ff4cc3ee4bb5f2eb1c5b4",
+      "mechanism": "scry",
+      "evidence": [
+        "client-svelte/tests/opt-scry.spec.ts",
+        "client-svelte/tests/opt-differential.spec.ts",
+        "client-svelte/src/lib/choice/scrySelection.test.ts",
+        "client-svelte/tests/ascension-journey.spec.ts"
+      ],
+      "note": "Opt scry 1: top and bottom engine-tested; bottom compared against React. Larger scry/reordering, other variants and visual parity remain unverified."
+    },
+    "WaitingFor.RippleRevealChoice": {
+      "stage": "unported",
+      "signature": "92a90cc8a21498bac8c613918acff749ea6499e69dfc3df59bb56d805649b710"
+    },
+    "WaitingFor.RippleBottomOrder": {
+      "stage": "unported",
+      "signature": "40793eb15f4495fabd9e13ba0b139c9c28d8d1d5c6857d1917500068be671ea5"
+    },
+    "WaitingFor.RevealUntilBottomOrder": {
+      "stage": "unported",
+      "signature": "1f3e4b2b549ab3c73d0f120105da8ce1645905259701a98bc67977f08b5d0065"
+    },
+    "WaitingFor.DigBottomOrder": {
+      "stage": "unported",
+      "signature": "ea20e03ffd29ea5656c473d0752ff665b51b656f1dfd39e5f4007a3f435c3554"
+    },
+    "WaitingFor.ArrangePlanarDeckTopChoice": {
+      "stage": "unported",
+      "signature": "b70a3e1c61e76809f05122b64c755e97fbb979af71079be2d430312fcb21f005"
+    },
+    "WaitingFor.RedistributeLifeTotals": {
+      "stage": "unported",
+      "signature": "a654ce0399165288a5feabd84558e76ab784108fe370cd39fad9156f4d94dac8"
+    },
+    "WaitingFor.CoinFlipKeepChoice": {
+      "stage": "unported",
+      "signature": "6c8e0a637dafa67cce101848186157e9ed2a860fda9992588727679845278361"
+    },
+    "WaitingFor.DieKeepChoice": {
+      "stage": "unported",
+      "signature": "eb825f4a9e7fceedf5099e574c939b5dc8f765b6d7b49a47b6c68cf78064095e"
+    },
+    "WaitingFor.DigChoice": {
+      "stage": "unported",
+      "signature": "13dafe6c361c59203bf8792d3bfb31255b665b0156750966d32531bc388b190e"
+    },
+    "WaitingFor.DigRestSplitChoice": {
+      "stage": "unported",
+      "signature": "409c7a6bd51cbbbf27fa4ce934bbb5aa74d6c3ade03ed72fe6d0a91af92a0e9a"
+    },
+    "WaitingFor.SurveilChoice": {
+      "stage": "unported",
+      "signature": "93164a83a395d529acbe0758c4063709e527d9eaae84f81dbd3c001b9eafbca7"
+    },
+    "WaitingFor.RevealChoice": {
+      "stage": "unported",
+      "signature": "8b5c0cafe28329947f3607acaac9cfc7805ae66197b0baa59db50889d9ecec79"
+    },
+    "WaitingFor.SearchChoice": {
+      "stage": "unported",
+      "signature": "e92852167d412ba5eb9ef458f174b1f3fc6f2a097b35720b2fa2caaa48d60b18"
+    },
+    "WaitingFor.SearchPartitionChoice": {
+      "stage": "unported",
+      "signature": "dbcf98741ef862fc3c522db10044607a858c86a06811f3ce67de6725ae7843ea"
+    },
+    "WaitingFor.OutsideGameChoice": {
+      "stage": "unported",
+      "signature": "7bbb63e2aea4ae2f9fdd987e09066678ae7a48cd709f1d04553685e23e042813"
+    },
+    "WaitingFor.ChooseOneOfBranch": {
+      "stage": "unported",
+      "signature": "3fcd55b67c4976fba318cc37a57a83343c55ebe92912c01fde053b328635dc57"
+    },
+    "WaitingFor.TriggerTargetSelection": {
+      "stage": "unported",
+      "signature": "e2009cb1fdb2637059709edda58ca91fa3da9b5f76c77ed86349d18eea9400d7"
+    },
+    "WaitingFor.BetweenGamesSideboard": {
+      "stage": "unported",
+      "signature": "28f87cbe92eb45fc0a5dfd00754bb83797f664cddd8e6412092183060a820a53"
+    },
+    "WaitingFor.BetweenGamesChoosePlayDraw": {
+      "stage": "unported",
+      "signature": "aa3be99025e395f18c7c29985af727219a00b696add266a5f39cb3534cc583b1"
+    },
+    "WaitingFor.ChooseStartingPlayer": {
+      "stage": "unported",
+      "signature": "8ebc238416f95062c92738973696d9f99de32cc5b24d9bcf28dcae80a81da427"
+    },
+    "WaitingFor.ChooseDrawStepOrder": {
+      "stage": "unported",
+      "signature": "91c488d5022daad75614824cbd4ef0500d1b2e676d0e49563e19f225a8d6719d"
+    },
+    "WaitingFor.NamedChoice": {
+      "stage": "unported",
+      "signature": "9d0a8e559404737ff3e169b9d44c1d183d8b3933149f9e7bc3f4e287fafc3961"
+    },
+    "WaitingFor.OpponentGuess": {
+      "stage": "unported",
+      "signature": "610b12b82175e02bd3af0716b33c1cc79b5c27f6909f5936bb5d63f4a8e452ef"
+    },
+    "WaitingFor.SpellbookDraft": {
+      "stage": "unported",
+      "signature": "70a16eeb2b2a73fa03481faddc052490fe4bf966b2dbe02d8b40e03cbd419147"
+    },
+    "WaitingFor.DamageSourceChoice": {
+      "stage": "unported",
+      "signature": "336678c96e914532d159978b9663db042bb5afc87a99ffe6db019a0af922cad1"
+    },
+    "WaitingFor.ModeChoice": {
+      "stage": "unported",
+      "signature": "f0cfa4164904004da1b817b0e18fce742015456681959a2a2a7bcdc51c26de5b"
+    },
+    "WaitingFor.AbilityModeChoice": {
+      "stage": "unported",
+      "signature": "435fc91c613a743128dec9d9d5d3038e47e2437f7defe90f36b31a6f8d2538ba"
+    },
+    "WaitingFor.DiscardToHandSize": {
+      "stage": "react-compared",
+      "signature": "9e6b4b7d033fcac7fc313d4f69946768a5e6659520bd074860f448be1c51e119",
+      "mechanism": "exact-visible-card-select",
+      "evidence": [
+        "client-svelte/src/lib/choice/discardSelection.test.ts",
+        "client-svelte/tests/discard-flow.spec.ts",
+        "client-svelte/tests/discard-differential.spec.ts"
+      ],
+      "note": "Compared one seed and exact-count visible-card cleanup against React/WASM; other schemas and broader situations remain unported."
+    },
+    "WaitingFor.OptionalCostChoice": {
+      "stage": "unported",
+      "signature": "23ce5528f017de2368c6ed47f5369ffb7bb9d11e54456cdd8dd8832771eabffb"
+    },
+    "WaitingFor.CostTypeChoice": {
+      "stage": "unported",
+      "signature": "a6b755a1fb4c84e19c790ead601173751b6285e9ba84926bf8433ddee8004cce"
+    },
+    "WaitingFor.SpliceOffer": {
+      "stage": "unported",
+      "signature": "eee3e1720b80575c4d8c685e310729c17b025c46908943f53da6010ad43ad656"
+    },
+    "WaitingFor.DefilerPayment": {
+      "stage": "unported",
+      "signature": "c5679c05f2e21a741c90c543415e8704e195543a66526195cdddc739a748dc24"
+    },
+    "WaitingFor.OrderCostReductions": {
+      "stage": "unported",
+      "signature": "7b612099e41da75f1db54d84ce38efa66a7afe3a676526a49bfeed67d265f22e"
+    },
+    "WaitingFor.CastOffer": {
+      "stage": "unported",
+      "signature": "c82e0da8b5ffe0fd4e9c91d088cc9c3471dd0ba8d5c03faece849102d1216e97"
+    },
+    "WaitingFor.ModalFaceChoice": {
+      "stage": "unported",
+      "signature": "fa3f70cd593e48f0633a79976eedfa48e09362f4998356d80b12c404069e5fd0"
+    },
+    "WaitingFor.AlternativeCastChoice": {
+      "stage": "unported",
+      "signature": "ec032047ea53be13592516808226f83840f2569894f36a4c40056d173cf1d1ff"
+    },
+    "WaitingFor.MutateMergeChoice": {
+      "stage": "unported",
+      "signature": "4c6da1f366b612e7696ba0198342c8785e9d13b6b497f78f725b99e71701c77c"
+    },
+    "WaitingFor.CipherEncodeChoice": {
+      "stage": "unported",
+      "signature": "bb0df6809e9ce331fa94650a3835b72274b12b776052c4595e0a36a3dd1cd627"
+    },
+    "WaitingFor.CastingVariantChoice": {
+      "stage": "unported",
+      "signature": "f0ccb9cf0df9ffcb71a94c940f619ad27f0802f3d4d480a30b82a949aa56b390"
+    },
+    "WaitingFor.ChoosePermanentTypeSlot": {
+      "stage": "unported",
+      "signature": "744eeebdfe91d2b59cecb2c9408e534ab01841cd840fd1fa8c28265e945b6012"
+    },
+    "WaitingFor.MultiTargetSelection": {
+      "stage": "unported",
+      "signature": "2b2f48d581fbd492810a27a0571d4f18f5a6fe773a490bf8175161aabc95d411"
+    },
+    "WaitingFor.MiracleReveal": {
+      "stage": "unported",
+      "signature": "5ef9bbdc1099407ca9fe440fda11cd741473cbfd219a816499286b84d657b509"
+    },
+    "WaitingFor.PayCost": {
+      "stage": "unported",
+      "signature": "75832d00b4ae21fcf4fa4bea3d02d58087711f63fd7b8b93532d79a77cac7884"
+    },
+    "WaitingFor.BlightChoice": {
+      "stage": "unported",
+      "signature": "8d9f8f5d3becfd3d562ba53fe7602ec7ba47d5946273f86e499ddd5d763f0a58"
+    },
+    "WaitingFor.PayManaAbilityMana": {
+      "stage": "unported",
+      "signature": "7bd60dfa49dce3b9ded7c599f76eaef8345cced04128f81b9a25c024e2bd937f"
+    },
+    "WaitingFor.ManaAbilityManaPayment": {
+      "stage": "unported",
+      "signature": "f70708fa34946da1888638f82e21e2b6c177389d94eb4770698595423ffb4ace"
+    },
+    "WaitingFor.ChooseManaColor": {
+      "stage": "unported",
+      "signature": "f8b750d3372e66d8b6bedce3c5fa9a7d1520b8c0133f0f1b161c3d9e2323a254"
+    },
+    "WaitingFor.CollectEvidenceChoice": {
+      "stage": "unported",
+      "signature": "0c202c49117caf9e9295b318b830557c7f7a05af5462e92a103aa2b5a470838d"
+    },
+    "WaitingFor.HarmonizeTapChoice": {
+      "stage": "unported",
+      "signature": "263c810c038a5a4574c4b1ef229e2feb2403c1f9941226855d46077d4dfe796b"
+    },
+    "WaitingFor.OptionalEffectChoice": {
+      "stage": "unported",
+      "signature": "11f84f2779e9c4f1f168b36529568f88862da4192474dd199cce344890e5928f"
+    },
+    "WaitingFor.ResolutionOptionalPaymentChoice": {
+      "stage": "unported",
+      "signature": "1881d26237ba7d65e6f5e28cfaa30552d4f596fd7dcea6eddb1a6d710604d992"
+    },
+    "WaitingFor.PairChoice": {
+      "stage": "unported",
+      "signature": "7e9e8e7248820305b15049ce61e2117fd48a6d73e7c790ce30bfef0ec905ac6f"
+    },
+    "WaitingFor.OpponentMayChoice": {
+      "stage": "unported",
+      "signature": "8f4255ded736695e1dc8e8ed8fae60c72d03337ccfb7359d9b8d652cd0297e03"
+    },
+    "WaitingFor.LoopShortcut": {
+      "stage": "unported",
+      "signature": "a6cdc9655a71355e889ae1d2462d51b114d3415fd3682f3d90f620af5c35547b"
+    },
+    "WaitingFor.RespondToShortcut": {
+      "stage": "unported",
+      "signature": "8691c17afe35d9424138592af06989f920fdaa2c1c6b17fb6cb2c0122d42da62"
+    },
+    "WaitingFor.PrecastCopyShortcutOffer": {
+      "stage": "unported",
+      "signature": "a42258c160c59a8afd8627461e238dd6c2ae04e3764800ec5cea589039361f0f"
+    },
+    "WaitingFor.RespondToPrecastCopyShortcut": {
+      "stage": "unported",
+      "signature": "b3ee697f625e1129f21e1192295315f8deb90ded5523f9bad2daa7ef479f7a07"
+    },
+    "WaitingFor.UnlessPayment": {
+      "stage": "unported",
+      "signature": "895cf1c937503a0bafa00b3c1e21fd35f119c0b79d0aae0db79c626c1787800c"
+    },
+    "WaitingFor.UnlessPaymentChooseCost": {
+      "stage": "unported",
+      "signature": "111ef08ad55553f39e8a7e23641914f7c09d0ae8644633de6a1118714a0d2c83"
+    },
+    "WaitingFor.WardDiscardChoice": {
+      "stage": "integrated",
+      "signature": "12e7f1aaef258e1bf5c56b8977199b1b7657d65182aadec796842d15bebbbbb1",
+      "mechanism": "exact-visible-card-select",
+      "evidence": [
+        "client-svelte/src/lib/choice/discardSelection.test.ts",
+        "client-svelte/src/lib/choice/DiscardChoice.svelte"
+      ],
+      "note": "Only exact explicit-count schema; unit fixtures only, no real-engine proof for this variant. Up-to/unless remain unported."
+    },
+    "WaitingFor.WardSacrificeChoice": {
+      "stage": "unported",
+      "signature": "682f52ff6982dbd3794ab9597d53581bb9b500b22ff10548f07e87b513ec13e8"
+    },
+    "WaitingFor.UnlessBounceChoice": {
+      "stage": "unported",
+      "signature": "584e05e80c8e70679321802b9114d63a3ab3fc85cb4496df130a7a63503cf6e9"
+    },
+    "WaitingFor.UnlessBlightChoice": {
+      "stage": "unported",
+      "signature": "23630e6afc34877d48797db32dd3ee614c2c4be7525d105afbc6da62f7eb6f2e"
+    },
+    "WaitingFor.ChooseRingBearer": {
+      "stage": "unported",
+      "signature": "bc5527023f87f20515590f057ec80c1b231aa85eae655a0568a79c3589c3911d"
+    },
+    "WaitingFor.RevealUntilKeptChoice": {
+      "stage": "unported",
+      "signature": "824750ebde05f5adf54af2e9a0db3e710f109c19f33da47d62b2cb91cc5db59d"
+    },
+    "WaitingFor.RepeatDecision": {
+      "stage": "unported",
+      "signature": "c2ffb5258ade5ef774fe84979f99d3ab1620ba110f23d6fc6727a2b68964404c"
+    },
+    "WaitingFor.TopOrBottomChoice": {
+      "stage": "unported",
+      "signature": "7f1a0ae1a647a365f7ee02de51a5f34e3b37739f88981f052657c4cfb17d43ed"
+    },
+    "WaitingFor.PopulateChoice": {
+      "stage": "unported",
+      "signature": "d57aac86ead18499925a99cb00b64ef54e29fdfc750e6e854cce28b384422de3"
+    },
+    "WaitingFor.SecretAgendaChoice": {
+      "stage": "unported",
+      "signature": "4d22deb7c840761478ec8c0d7ab1585c8eb1ba361bfccd0bf74b2c6ff5f95f15"
+    },
+    "WaitingFor.CompanionReveal": {
+      "stage": "unported",
+      "signature": "492627c15a357392344944d9ce77df96609916805d980dc06d6b29945f94c934"
+    },
+    "WaitingFor.ChooseLegend": {
+      "stage": "unported",
+      "signature": "4376b1bf3686d7be73d461760257824fbed403162a68fd568b90733357f58d19"
+    },
+    "WaitingFor.CommanderZoneChoice": {
+      "stage": "unported",
+      "signature": "6953c00408abf58509cf43702747475b2e0e11165be8bcbbde9b0d829e4d14ce"
+    },
+    "WaitingFor.BattleProtectorChoice": {
+      "stage": "unported",
+      "signature": "00774b0f64623586a742e8ff4d2fa289bcb9f4b11b57d8f3b553e2fdb4f42e5c"
+    },
+    "WaitingFor.TributeChoice": {
+      "stage": "unported",
+      "signature": "58b66ee345f9fe7768f53e97084cccac6ab1247d433ba012f847f9eaff9ae6bd"
+    },
+    "WaitingFor.CombatTaxPayment": {
+      "stage": "unported",
+      "signature": "bc748ea55b49c96c8892646a55ec372615097295b261d94b0aac58e4d448382c"
+    },
+    "WaitingFor.UntapChoice": {
+      "stage": "unported",
+      "signature": "14b8ae0556a6a055825d5457e2ca3863716965a1c9cb91f0a054dba2ec4c97e5"
+    },
+    "WaitingFor.ChooseUntapSubset": {
+      "stage": "unported",
+      "signature": "257b326923162ac7650093113aa6c583832c44ae51828965fdbe8a165c1306ad"
+    },
+    "WaitingFor.ExertChoice": {
+      "stage": "unported",
+      "signature": "b0ab54af578e6bb11452e1db4d05dc2e56abb655fcfacff27a086223b838dd95"
+    },
+    "WaitingFor.EnlistChoice": {
+      "stage": "unported",
+      "signature": "9316b524a2b56e07ae0a648b6377121329cdb54e3c2000aca59109eceb7b8449"
+    },
+    "WaitingFor.PhyrexianPayment": {
+      "stage": "unported",
+      "signature": "70b7fa59c74f712bd6585292d29337bb6191c3d05eeb868c709ab9e2d67ee686"
+    },
+    "WaitingFor.AssignCombatDamage": {
+      "stage": "unported",
+      "signature": "6dd7b113da407a322a27125450f872fcf77527d795c0384197fae7a07f699f4a"
+    },
+    "WaitingFor.AssignBlockerDamage": {
+      "stage": "unported",
+      "signature": "aea420ac6fb75e423e4d6da20e47df81c014787167b606019674db336edda8ea"
+    },
+    "WaitingFor.DistributeAmong": {
+      "stage": "unported",
+      "signature": "be78418d3354166ad2878e06d5ea37721214cb4ab2d58e37064c58f5a16cb85b"
+    },
+    "WaitingFor.MoveCountersDistribution": {
+      "stage": "unported",
+      "signature": "ae470a453ceac72e4e347bcfd919b3fd15936cc6d5ffe6b48c026a911c0540b3"
+    },
+    "WaitingFor.RemoveCountersChoice": {
+      "stage": "unported",
+      "signature": "90b2011448e50fa254b53808e392bf2caf776f9267d02bf9e2c9d6e717b6bf02"
+    },
+    "WaitingFor.ChooseFromZoneChoice": {
+      "stage": "unported",
+      "signature": "95b129a276f7a1d1079e5e27f1482222d624995b6e9bb2cdf8bf20149258734c"
+    },
+    "WaitingFor.BeholdChoice": {
+      "stage": "unported",
+      "signature": "e0555517b5f004f7c9be2bb1163539d149cc85de7bd60246665b20039289f663"
+    },
+    "WaitingFor.EmpowerJaceChoice": {
+      "stage": "unported",
+      "signature": "f68b02db2b61687a70e5bb87517ea9c303a0610a62a1bb8bdf6974942d9cdd8b"
+    },
+    "WaitingFor.MemberOrderChoice": {
+      "stage": "unported",
+      "signature": "b1de0845cfd35083497df200feeb217e31534ea16527a6a968f8ecbdf57779ad"
+    },
+    "WaitingFor.EffectZoneChoice": {
+      "stage": "unported",
+      "signature": "fd1e0cf8a5fb282646c8ecc4cca7bc649d6066efd676e11152786dc7687a7e11"
+    },
+    "WaitingFor.DrawnThisTurnTopdeckChoice": {
+      "stage": "unported",
+      "signature": "812c4fffac5c565c1286b2c6adc981483ccb29cb5cae84541673c2bc770f069b"
+    },
+    "WaitingFor.RetargetChoice": {
+      "stage": "unported",
+      "signature": "289417040f228467e305347cec07155eb557b51a2c3b8df3af862dbf847c8442"
+    },
+    "WaitingFor.ProliferateChoice": {
+      "stage": "unported",
+      "signature": "623ce9fdcb1833fbfea29a794dafa2a1fbfc95796bfdddf7f361f7faf8b8d62a"
+    },
+    "WaitingFor.TimeTravelChoice": {
+      "stage": "unported",
+      "signature": "da1bc553001e1a59b5b4eb8a09ed001c643099ea663095ec77ad4487b776a76c"
+    },
+    "WaitingFor.AssistChoosePlayer": {
+      "stage": "unported",
+      "signature": "e8f8c190554793569dacc634db3c35dfdbd63faa410ee39746990f8040357975"
+    },
+    "WaitingFor.AssistPayment": {
+      "stage": "unported",
+      "signature": "647015a41dd59ad8cc2647a07e1f5f1af486587cc9d7bc20828e77ce09252b4e"
+    },
+    "WaitingFor.ChooseObjectsSelection": {
+      "stage": "unported",
+      "signature": "aa3fbcdb626cf7e3bb159f0d70923414092c7c40248a0c3c6b2e04f3ce919905"
+    },
+    "WaitingFor.ConniveDiscard": {
+      "stage": "integrated",
+      "signature": "4fbcd0071d3d64b5f4de9adad9a5569b0eef0bb01f8ff0cb7e62e11eb54c4ea9",
+      "mechanism": "exact-visible-card-select",
+      "evidence": [
+        "client-svelte/src/lib/choice/discardSelection.test.ts",
+        "client-svelte/src/lib/choice/DiscardChoice.svelte"
+      ],
+      "note": "Only exact explicit-count schema; unit fixtures only, no real-engine proof for this variant. Up-to/unless remain unported."
+    },
+    "WaitingFor.DiscardChoice": {
+      "stage": "integrated",
+      "signature": "ae9b40c2522ccbefff493a64ce541ff6e4d91b42d62f0ab77bd2de9a1eac8808",
+      "mechanism": "exact-visible-card-select",
+      "evidence": [
+        "client-svelte/src/lib/choice/discardSelection.test.ts",
+        "client-svelte/src/lib/choice/DiscardChoice.svelte"
+      ],
+      "note": "Only exact explicit-count schema; unit fixtures only, no real-engine proof for this variant. Up-to/unless remain unported."
+    },
+    "WaitingFor.HeroEventChoice": {
+      "stage": "unported",
+      "signature": "9de9d18a3b5be2a68dbcfdc4f7a1f9d025c21008b187e640a1f962da6994e55b"
+    },
+    "WaitingFor.ManifestDreadChoice": {
+      "stage": "unported",
+      "signature": "cfd87a3f65f523afbe6e3e81a51e7f04c74bdcd8ad958874a8e968f51ca57af9"
+    },
+    "WaitingFor.LearnChoice": {
+      "stage": "unported",
+      "signature": "a772a382c25ae080f68b1e704f30cbc9591a4143727da7c05a08ca0123b30543"
+    },
+    "WaitingFor.ClashChooseOpponent": {
+      "stage": "unported",
+      "signature": "a33b23d8156f7c16442f01d6c00904c8ac344afd1898f29f490ec5eb581af3ad"
+    },
+    "WaitingFor.ChooseFromZoneOpponentChooser": {
+      "stage": "unported",
+      "signature": "b1e39f31d81975b3ae3bfee185903801ee3f328e356ce1a06171ec3de1a6fdf7"
+    },
+    "WaitingFor.ChooseAnnouncingOpponent": {
+      "stage": "unported",
+      "signature": "1e49c686d8e34c9b2b07a4b5f0ce6d3227668ca6a3cc9de2c47f72b378150b65"
+    },
+    "WaitingFor.ChooseGiftRecipient": {
+      "stage": "unported",
+      "signature": "d9037b440b9bf1798b2c1471fc681bff0e279892ff505aa7a3ba682be5a9b44d"
+    },
+    "WaitingFor.ClashCardPlacement": {
+      "stage": "unported",
+      "signature": "3c76d5dc675f3d9bc635b3d190ad06cfaca098f40cd61f7422cf0483b38b9c22"
+    },
+    "WaitingFor.PhysicalContest": {
+      "stage": "unported",
+      "signature": "b0e0d57ca15a26f1b61a0eab85cbdca74082a2b9fa48d168be7f4425dd0a4dba"
+    },
+    "WaitingFor.VoteChoice": {
+      "stage": "unported",
+      "signature": "40efd51bd76f31ead4737979e9d4a9486245356abab411a80c06cb7cc846440a"
+    },
+    "WaitingFor.ChooseDungeon": {
+      "stage": "unported",
+      "signature": "0e75b4ea494d183a81d04eb43bf8bb4d0ee02c6983cfa0902fc5e47da2f392e7"
+    },
+    "WaitingFor.ChooseDungeonRoom": {
+      "stage": "unported",
+      "signature": "8a0a303aaee56d140f8e864fc2b80b06e912c8872e2d3c40f22e0ebb11bad8c8"
+    },
+    "WaitingFor.SpecializeColor": {
+      "stage": "unported",
+      "signature": "d88415f99bec608c79fffb58936cd06717b8e86b0f1a55c857ecd1e37b35145a"
+    },
+    "WaitingFor.ChooseRoomDoor": {
+      "stage": "unported",
+      "signature": "376eb97f1bc413d406b48ef876ae4c1c38d1d8b4957b197082f6e322f60d719e"
+    },
+    "WaitingFor.CategoryChoice": {
+      "stage": "unported",
+      "signature": "0d4902c81f092dc669eadbe9b8716407f48f2a71c560661425c245e20912b279"
+    },
+    "WaitingFor.EachPlayerCopyChosenSelection": {
+      "stage": "unported",
+      "signature": "c35c7d458ecb44de83bd512bfdd91dda11d80bae9f2ea86a7f7e1ed5e9462906"
+    },
+    "WaitingFor.KeepWithinTotalPowerChoice": {
+      "stage": "unported",
+      "signature": "eea8d01d1783aef141cd0c9c0224e9734d77d7a852761522fd13f453b448b51f"
+    },
+    "WaitingFor.KeepExactPermanentsChoice": {
+      "stage": "unported",
+      "signature": "744e8d280d359a1d5ca7ef9c421963292611ab6cb98598eff8ca83ae22c748eb"
+    },
+    "WaitingFor.CopyRetarget": {
+      "stage": "unported",
+      "signature": "cf1c89b13e73c56f7590687ed02de624f11c7f98dac7dbcc01702a1d85e8bf77"
+    },
+    "WaitingFor.SeparatePilesChooseOpponent": {
+      "stage": "unported",
+      "signature": "409acbd736995063fca6c24e381223e24595e4b5f5f2bdc9c5725a2ca79c14a3"
+    },
+    "WaitingFor.SeparatePilesPartition": {
+      "stage": "unported",
+      "signature": "4030ff2341befc0300beb41c91b9032133d7a3c7d4ccef1d63493675061b5d11"
+    },
+    "WaitingFor.SeparatePilesChoice": {
+      "stage": "unported",
+      "signature": "563bf22d1383b9b3b16c5328a10fa5521c9e0bb189390a99ab77694f945ea782"
+    },
+    "GameAction.PassPriority": {
+      "stage": "react-compared",
+      "signature": "197f96881f90931ef72e10f40575254006cb2965541f35c49ed537daa5fa43a5",
+      "evidence": [
+        "client-svelte/tests/differential.spec.ts",
+        "client-svelte/tests/priority-flow.spec.ts"
+      ],
+      "note": "Only the tested local two-seat priority flows; not every mode or authority."
+    },
+    "GameAction.BeginResolveAll": {
+      "stage": "unported",
+      "signature": "8a58f895c3a9112c2d4578ffbc75738985c36faabe03776cc5a5f0d46637e4a9"
+    },
+    "GameAction.RespondResolveAllConsent": {
+      "stage": "unported",
+      "signature": "4a206365e46ebfe727f89ad1ebeaa9d95e94c0631cba2dfdf808c38b9d4d68f4"
+    },
+    "GameAction.RevokeResolveAllConsent": {
+      "stage": "unported",
+      "signature": "35c4225d4f620d73c28ab7dcb74aa3809311facf02278ca5f6cb9239edf2d9d2"
+    },
+    "GameAction.ChooseMeldPair": {
+      "stage": "unported",
+      "signature": "09829dace23282cd5c1ffaa689e60493a2c7c86344cf65c3edc7673cb948bfd7"
+    },
+    "GameAction.ChooseEntryAttackTarget": {
+      "stage": "unported",
+      "signature": "783eb021e4bbd578f972f7a1fda18855487a82e0034dcce374c244649b2dfd3e"
+    },
+    "GameAction.RollPlanarDie": {
+      "stage": "unported",
+      "signature": "11bba66d6777ad020197a1ed81910d1a54231a5ae8713ae56eb5341281b1bc08"
+    },
+    "GameAction.ChooseActivationCostBranch": {
+      "stage": "unported",
+      "signature": "c6d85dd5c6a98edaf4ea40832163decbc2073c6fda5c96ffe759056a1e01dcfa"
+    },
+    "GameAction.PlayLand": {
+      "stage": "react-compared",
+      "signature": "7a1c7f95c15b1cd374de2075709feffedb13da47eb16b4d9f3671aeec4357eda",
+      "evidence": [
+        "client-svelte/tests/differential.spec.ts"
+      ],
+      "note": "One local fixture and seed only."
+    },
+    "GameAction.CastSpell": {
+      "stage": "engine-tested",
+      "signature": "642afac0de2b5385eccd8ecfa0d1e01bc18fe7eec1254cdab14691f1ed508f84",
+      "evidence": [
+        "client-svelte/tests/spell-flow.spec.ts"
+      ],
+      "note": "Spectral Sailor resolves; not all payments, targets or spell variants."
+    },
+    "GameAction.Foretell": {
+      "stage": "unported",
+      "signature": "d41d9ab049dc051010d37752f1b3f7c52b4118ef2494c032f6494989f634d12b"
+    },
+    "GameAction.ActivateAbility": {
+      "stage": "integrated",
+      "signature": "2b691001f7ad8a7324a7fd5b383e9d156ae8623c876567e9779716774d2d7251",
+      "evidence": [
+        "client-svelte/src/routes/game/+page.svelte"
+      ],
+      "note": "Partial action display and dispatch; activated-ability families not demonstrated."
+    },
+    "GameAction.DeclareAttackers": {
+      "stage": "unported",
+      "signature": "2ec289e4979ba2c5c6fc66e88cdbbe1422608fe09a12a9221f10eee2147cc513"
+    },
+    "GameAction.DeclareBlockers": {
+      "stage": "unported",
+      "signature": "0823de6b2ae8810da06c923c36964eebd53eb06ea852743e82153c5ef657d17a"
+    },
+    "GameAction.MulliganDecision": {
+      "stage": "react-compared",
+      "signature": "1d909b8d2b1bebeb852cea16014eb1842e777c39c9823acf6b35c3d4fe18f47d",
+      "evidence": [
+        "client-svelte/tests/differential.spec.ts"
+      ],
+      "note": "Keep in the compared fixture; other mulligan choices are not certified."
+    },
+    "GameAction.ReorderHand": {
+      "stage": "unported",
+      "signature": "aa4aa618350ef017c48930449988f645e939190e84408ce353e7bb83f556aad2"
+    },
+    "GameAction.TapLandForMana": {
+      "stage": "unported",
+      "signature": "15f5732f5bce8b6db8c00d8b19b3d0f9fe8f9f484a2b2c1d3b302a07dce95077"
+    },
+    "GameAction.ActivateManaSource": {
+      "stage": "unported",
+      "signature": "57feaccc7f58e7145f55da30650a41171aa1318879ca4c46446c3a97c8718bf6"
+    },
+    "GameAction.BackToManaPayment": {
+      "stage": "unported",
+      "signature": "ee85d80616336961aa989851859830c83b3ba03d96d817a4a0506f12dba774d0"
+    },
+    "GameAction.UntapLandForMana": {
+      "stage": "unported",
+      "signature": "a112aea50bab3f251721ba7fd2f9deaa29c6c8d674b1e94f22fafd8dff233687"
+    },
+    "GameAction.SpendPoolMana": {
+      "stage": "unported",
+      "signature": "655386f39abfd23b37d89f37bf965a6b6df8f45adc4bef6775d56046cbbc2d8a"
+    },
+    "GameAction.UnspendPoolMana": {
+      "stage": "unported",
+      "signature": "9b2cc063a4e03c418a5a589155c4f046b21ca0d4f0956300f783fbccc13a1642"
+    },
+    "GameAction.TapForConvoke": {
+      "stage": "unported",
+      "signature": "214f7c712da71f7c3d801dfb0c760e03dc019f96f9e674b5df0ccf7606988618"
+    },
+    "GameAction.ArrangeLibraryTop": {
+      "stage": "unported",
+      "signature": "7b5d1d0b969c5911ae14c12628d7ab7606af138585e845b2895606f0d9687d4b"
+    },
+    "GameAction.SelectCards": {
+      "stage": "unported",
+      "signature": "c7cbdfef349631bb56b921bab06df539eeff38e9d4634a6b26070968774ca294"
+    },
+    "GameAction.SelectCoinFlips": {
+      "stage": "unported",
+      "signature": "6cec446f45f4d6ecd21fa7aaf3f134c5ecf0d1734030179510189c87a624f85a"
+    },
+    "GameAction.SelectDieRolls": {
+      "stage": "unported",
+      "signature": "622af44f83bcc00c6e9b089435b0b9b80050c970e6b8684499129bb3fd647e5c"
+    },
+    "GameAction.ChooseOutsideGameCards": {
+      "stage": "unported",
+      "signature": "42b78d7df0e064a1e5abd2b67ce6b9162faffe931acec3a6f8ec400980afdc41"
+    },
+    "GameAction.SelectTargets": {
+      "stage": "unported",
+      "signature": "2d63186c1ad8a19191578d8a04a96721fd83e6c364b5865891c9c5bc371f9d7c"
+    },
+    "GameAction.ChooseTarget": {
+      "stage": "unported",
+      "signature": "571611d0d91654a27c8aab9effc29f271626969413e61191ae8da25281696ae0"
+    },
+    "GameAction.ChoosePair": {
+      "stage": "unported",
+      "signature": "20ddd75a2d46be38dfa57544b2501ff4269b7320ea76eedf32de908911f059bf"
+    },
+    "GameAction.ChooseReplacement": {
+      "stage": "unported",
+      "signature": "8ef7ff7605de1f9629c27fc42093246c61d6be77e64cf1c48e1376f2a30f3039"
+    },
+    "GameAction.ChooseReplacementAndRemember": {
+      "stage": "unported",
+      "signature": "4bb8b1dba323d3ecab046be985b2e91bdfc2372485bcb2c328d20365e1f29e8e"
+    },
+    "GameAction.SetReplacementAutoChoice": {
+      "stage": "unported",
+      "signature": "4ab255f11f1816ca6292fb9088e7f53258b511198f33e756171f30108d1e26a4"
+    },
+    "GameAction.ChooseEntryController": {
+      "stage": "unported",
+      "signature": "4347145f2c83e68c47803a5b002b2da0733862e0eb05db37bd25061ed9d875e4"
+    },
+    "GameAction.OrderTriggers": {
+      "stage": "unported",
+      "signature": "53aba06ac8038d34f5ba13e1e39011569dbe961e696af7377c036d21b349146f"
+    },
+    "GameAction.OrderCostReductions": {
+      "stage": "unported",
+      "signature": "3e72029ac2f4670db5428f31390bf54d4469983ffd9000eae0bff32e163c0605"
+    },
+    "GameAction.CancelCast": {
+      "stage": "unported",
+      "signature": "222db970cbd3c9ef3787e724620763e79fbb1f79cbe2bdbedc29c4178f0db962"
+    },
+    "GameAction.Equip": {
+      "stage": "unported",
+      "signature": "5ace04287106cfa53ebbbce7e873b7e881ea9806db7cae4efa7a80b3be0c3322"
+    },
+    "GameAction.CrewVehicle": {
+      "stage": "unported",
+      "signature": "13f1a8dd0a6316e3bf815893e9ac93dd32592a08f5a453ed9045793c291b00ab"
+    },
+    "GameAction.ActivateStation": {
+      "stage": "unported",
+      "signature": "ea2a421dc1fac027a63a5e77106a19fa0e71f21c2010890ed7a92136683f1829"
+    },
+    "GameAction.SaddleMount": {
+      "stage": "unported",
+      "signature": "da976467a9c29989d5e64aa1745624bcd61c4597ec972746b6114cc5c873ae6e"
+    },
+    "GameAction.Transform": {
+      "stage": "unported",
+      "signature": "fc146d2f579c4ac6d173fe8cc4054cb5c5be4be4c12a311d7267aa39d9c1d2fb"
+    },
+    "GameAction.PlayFaceDown": {
+      "stage": "unported",
+      "signature": "41746e04a459259f5baafd1fd2008f807179104ff5d57fc61130b88d466ae842"
+    },
+    "GameAction.TurnFaceUp": {
+      "stage": "unported",
+      "signature": "5cbe711bea7cc9ad149def71b66129921a87201fb6b2759f2069aac8071f45d9"
+    },
+    "GameAction.SubmitSideboard": {
+      "stage": "unported",
+      "signature": "a1f617d87b56d2486de40d0b5a4e8407cff793e1f176ae3187dfed3e95573dc5"
+    },
+    "GameAction.ChoosePlayDraw": {
+      "stage": "unported",
+      "signature": "d83762bf0925102d48d71247e8da8bceeb5c4f009d04a380d4e5d3165d4dd996"
+    },
+    "GameAction.ChooseStartingPlayer": {
+      "stage": "unported",
+      "signature": "86a2ca00072eb1260cbc4d085019e503f5f4aebe81109746f4b791883cc528bd"
+    },
+    "GameAction.ChooseDrawStepPlayer": {
+      "stage": "unported",
+      "signature": "7510ce9e59cace29d3b0da7b2764c83c8ff9e05cdab3dbc6d8d69a58176b3215"
+    },
+    "GameAction.ChooseOption": {
+      "stage": "unported",
+      "signature": "75c43c968bfbaf3a5425282ba958985f6db44cd6a4a1bf48d46ee94b1b76ead8"
+    },
+    "GameAction.SubmitVoteCandidate": {
+      "stage": "unported",
+      "signature": "e2a4d1cd6e26d98883bf6967400da5593fa82c82eecc57d15459e50a950443dc"
+    },
+    "GameAction.SubmitSpellbookDraft": {
+      "stage": "unported",
+      "signature": "6da77d1a75ce9c8c19ce49f1e148c5c2d820c2ed440db6b7d51fb4b8bb2344c8"
+    },
+    "GameAction.SubmitPilePartition": {
+      "stage": "unported",
+      "signature": "b00a3ebaff341f82933fc6ad9e7f381e05c1f0d3ba2cd74af3a83c3a48882e04"
+    },
+    "GameAction.ChoosePile": {
+      "stage": "unported",
+      "signature": "bb368698c5b5bfaf9fb641364390337442fd57a9b6c59feaf240c44523518a23"
+    },
+    "GameAction.ChooseBranch": {
+      "stage": "unported",
+      "signature": "2d148690a080683b3711487efacc2864be6b8cd556c5cdd8c90c1101a828bf01"
+    },
+    "GameAction.SubmitLifeRedistribution": {
+      "stage": "unported",
+      "signature": "784c692b8db0b0c1a6655ff44e8903624520372d3c6ee7c4f9de87c6967bfa5f"
+    },
+    "GameAction.ChooseDamageSource": {
+      "stage": "unported",
+      "signature": "675343ab6b7aea95789e2a44b46481852bb8b690ea08145c7abe7a28e88eaa2c"
+    },
+    "GameAction.SelectModes": {
+      "stage": "unported",
+      "signature": "9786ab33caf8fffcbadba0bd465ca747624ad382a5db8e3aecd66d13f2d7f75c"
+    },
+    "GameAction.DecideOptionalCost": {
+      "stage": "unported",
+      "signature": "a4cd00524da516bf6995cdc75cc5ed7fa4465dc03205b894fac2eb8c4ccce2f1"
+    },
+    "GameAction.RespondToSpliceOffer": {
+      "stage": "unported",
+      "signature": "81b696bc91eb7b08c435ef9e2f26a17ea80240f85daee09df2ab798c8043ec72"
+    },
+    "GameAction.ChooseAdventureFace": {
+      "stage": "unported",
+      "signature": "5160f496b210f4fcaf72d7796792c06c167e695da32beb554357d68b67f73ed1"
+    },
+    "GameAction.ChooseModalFace": {
+      "stage": "unported",
+      "signature": "a804f695227d6818a3bdd36a9169b4ca2fac191d1719303ff9b4f40eff3be213"
+    },
+    "GameAction.ChooseAlternativeCast": {
+      "stage": "unported",
+      "signature": "256cbe50484340664c73df88ef3895415c3731569bedf30162e3f9eb8a165932"
+    },
+    "GameAction.ChooseCastingVariant": {
+      "stage": "unported",
+      "signature": "e763baefa3de500148cfcc197441c58a2e67b2e4cba2178fb2e926d79e881a2c"
+    },
+    "GameAction.KeepAllCopyTargets": {
+      "stage": "unported",
+      "signature": "d3b056484822e514780f5eda8fa536d5284f89ca37329eaa07bc68a3a5f7f6db"
+    },
+    "GameAction.ChoosePermanentTypeSlot": {
+      "stage": "unported",
+      "signature": "bc7c25296b4b68ab17114fee0da4cb4b318b64d7b41df63d58667678df4dc282"
+    },
+    "GameAction.CastSpellForFree": {
+      "stage": "unported",
+      "signature": "6b00cc848267663f6d3c5a4e09b9cc86db6917d5b8939867aa02229a2e46ed0f"
+    },
+    "GameAction.CastSpellAsMiracle": {
+      "stage": "unported",
+      "signature": "c4cb3fb8f16b7d1bce939598bbdbf242178a14b740ce27af21050aff02d990cb"
+    },
+    "GameAction.CastSpellAsMadness": {
+      "stage": "unported",
+      "signature": "0e287627300796138c7993bfdcc5ae6209473db8dc58347a9827eb546ef9c718"
+    },
+    "GameAction.CastSpellAsSneak": {
+      "stage": "unported",
+      "signature": "4a30786fc65ae77e5834e30f3ce56df6a51b5fe47b4f29a2516840193b3536b5"
+    },
+    "GameAction.CastSpellAsWebSlinging": {
+      "stage": "unported",
+      "signature": "493ca4e686c340264be38183dc37df58f205c4ff15c7e260c5dd0172ed5d0b9b"
+    },
+    "GameAction.ActivateNinjutsu": {
+      "stage": "unported",
+      "signature": "c1f461ffe8fad02e2ac74e24da77a7c3515ae10e0fdaa523cb320040e9b86f23"
+    },
+    "GameAction.DecideOptionalEffect": {
+      "stage": "unported",
+      "signature": "04e2abd57f5140827a142353b6df8c98de47bae9c791a0cb4f7e4d38c04a6d09"
+    },
+    "GameAction.ChooseResolutionOptionalPaymentBranch": {
+      "stage": "unported",
+      "signature": "53fc1508d94c03e5106e6c0875785ff964600c462b05d0adc100860abdbaa1cd"
+    },
+    "GameAction.DecideOptionalEffectAndRemember": {
+      "stage": "unported",
+      "signature": "46f77e366edc88e4e2685a994580f0ca8de678371455f3cb46ae03e03f1247f4"
+    },
+    "GameAction.PayUnlessCost": {
+      "stage": "unported",
+      "signature": "d7be4079900aa88f21d4211a61003338c8181ef1f737ab30a6ccec9a3ec9294c"
+    },
+    "GameAction.SayPhrase": {
+      "stage": "unported",
+      "signature": "23f63b8783947567721ea76bf3dcc6543b341c26762e14337812621ed8a72530"
+    },
+    "GameAction.ChooseUnlessCostBranch": {
+      "stage": "unported",
+      "signature": "8f61ddbfc9dd9d34d3ad67fc9b05995857b547dffa3d74af0f78c66d6997995d"
+    },
+    "GameAction.ChooseRingBearer": {
+      "stage": "unported",
+      "signature": "d793af9968c32d8cf6938f12d4700f8fa7c42dba699f9ee9bc09a8e8fd826df1"
+    },
+    "GameAction.ChooseLegend": {
+      "stage": "unported",
+      "signature": "8b4683a38baa65e873e8f0e67ee4e10e496e83db66d8e7b7db9e362612972fe0"
+    },
+    "GameAction.ChooseBattleProtector": {
+      "stage": "unported",
+      "signature": "9d54b01d9fc4f7a2850e28985f7d6ecb206edff8e723c8a2d079b7aa2e8b4cc0"
+    },
+    "GameAction.PayCombatTax": {
+      "stage": "unported",
+      "signature": "95c4ecf7d40381919b25270e7440f4c102b2099f07702bcfd155b76ac1ab0631"
+    },
+    "GameAction.ChooseUntap": {
+      "stage": "unported",
+      "signature": "5244bffa1b20108707c17a7b2c8164b322f97bfc448c137a31787c50d6323695"
+    },
+    "GameAction.ChooseExert": {
+      "stage": "unported",
+      "signature": "4c7952cf6849c900a208b92729a7f1c062c20ae86b7ed5b8d81aa7bfe249623d"
+    },
+    "GameAction.ChooseEnlist": {
+      "stage": "unported",
+      "signature": "4822a9d5dac3d01a0f2795f6d833281cfba851ad52329b6668e958cd9f46b5b4"
+    },
+    "GameAction.HarmonizeTap": {
+      "stage": "unported",
+      "signature": "8a343bd2396f69ac20382bcdb0ce1ae97824b01714425fefe6f88dd06943cb42"
+    },
+    "GameAction.ChooseSecretAgendaNames": {
+      "stage": "unported",
+      "signature": "34a9f4b55ff80981008ef1bb223d53b15687b88c8145eb1e723356f7764fb26e"
+    },
+    "GameAction.DeclareCompanion": {
+      "stage": "unported",
+      "signature": "95c595706c8545506719632890c62c732ac3eba7fe929d0324b1b68cb43d0c0c"
+    },
+    "GameAction.CompanionToHand": {
+      "stage": "unported",
+      "signature": "bdd337c7e52e69c103dad4f5c7e0ee0878b04adc4bfaba35cf5e9759cc095fa2"
+    },
+    "GameAction.EndContinuousEffect": {
+      "stage": "unported",
+      "signature": "c52ee8f57b2595da902ab1f1eb9eb440a43b6c3f8d3b2afa2928759f9fb65717"
+    },
+    "GameAction.DiscoverChoice": {
+      "stage": "unported",
+      "signature": "7fd9f79e0f92279e21e983b66cf6101a26ad022921e4771e3e6414dd122e6473"
+    },
+    "GameAction.GraveyardPaidCastChoice": {
+      "stage": "unported",
+      "signature": "87c0805bb83528c018da34136adfd162f4b57ac39bb20da5a733291e9e45e293"
+    },
+    "GameAction.CascadeChoice": {
+      "stage": "unported",
+      "signature": "798eeacd81e5e1aa1cc337892345049e3175e5b1c620924d34025958fff1fd81"
+    },
+    "GameAction.RippleChoice": {
+      "stage": "unported",
+      "signature": "2a5f6f325634e8743874b0483e28e869fa42fad30595176956e19fecfd965ed8"
+    },
+    "GameAction.FreeCastWindowChoice": {
+      "stage": "unported",
+      "signature": "0615f722df57cc12975296c36c9281d5af3bbe56f3e082be077449401ba06d55"
+    },
+    "GameAction.ChooseTopOrBottom": {
+      "stage": "unported",
+      "signature": "3efb8b4ffd393cc18a98e75d0467923244b9676c0fc415f1371c8f3416648fe3"
+    },
+    "GameAction.ChooseMutateMergeSide": {
+      "stage": "unported",
+      "signature": "283713e199820b297ac98699a83d811eb0975064bc5fc0dfc857c04bb5328470"
+    },
+    "GameAction.CipherEncode": {
+      "stage": "unported",
+      "signature": "26729b297583b4376e6e2f52dd9079915acdf58538368cd0643eebc7941a70a5"
+    },
+    "GameAction.ChooseClashOpponent": {
+      "stage": "unported",
+      "signature": "1137f551883b43c581d0dbd26b4b9f3a5c207cb42a877a74fc5f58349afacd12"
+    },
+    "GameAction.ChooseZoneOpponentChooser": {
+      "stage": "unported",
+      "signature": "6d2659648bd5db1dff1c0410a2995b4e7b89f1ccdfba00d4dfa74f733a18dfe5"
+    },
+    "GameAction.ChoosePileOpponent": {
+      "stage": "unported",
+      "signature": "6f03191f0715a054acf2bb9983fba63dd054951b10e4fa031369bc9a09ecfc3d"
+    },
+    "GameAction.ChooseAnnouncingOpponent": {
+      "stage": "unported",
+      "signature": "8726fe142eff7848a3f4d02b0f88620b8d8875fa2a2c6a83794be5e8d11bc176"
+    },
+    "GameAction.ChooseGiftRecipient": {
+      "stage": "unported",
+      "signature": "5465bc465f139fe3236a9b094d92656dd752f0592b40127e1230bda3324fb84e"
+    },
+    "GameAction.ChooseAssistPlayer": {
+      "stage": "unported",
+      "signature": "b11994826e7f54b59bfd8a9b9143d8ec7320cf6017c0d056486d7f051939b8f1"
+    },
+    "GameAction.CommitAssistPayment": {
+      "stage": "unported",
+      "signature": "b7670440cf2dfa759e8548c73ff041a6a129827e1d7674b0245ce5585515fe1f"
+    },
+    "GameAction.SetAutoPass": {
+      "stage": "unported",
+      "signature": "2ea67a56bd831f4e0f08faea69e21ecda7ea5ffa1695959f3ddc381ec83e12cd"
+    },
+    "GameAction.CancelAutoPass": {
+      "stage": "unported",
+      "signature": "f22ec160bba3c5c3db7d0a567ad6fe3b8e392c5c4d04fb6a1d957942ad879416"
+    },
+    "GameAction.SetPhaseStops": {
+      "stage": "unported",
+      "signature": "b5953304a25fcd754a3d4f1cb3d15b96367d55f2f884569403965aa3377f84e3"
+    },
+    "GameAction.SetPriorityPassingMode": {
+      "stage": "unported",
+      "signature": "027e5b4353b737d5d9d68a4278e16df5d9de9ee740dd4243459818c5958cce33"
+    },
+    "GameAction.SetPriorityYield": {
+      "stage": "unported",
+      "signature": "bfcffdd4b8ab19002c3115e6722bc254a3dce5dc53913220308bf347bc11e57b"
+    },
+    "GameAction.SetMayTriggerAutoChoice": {
+      "stage": "unported",
+      "signature": "2c29e0d6cdb20b26c8212aa5db06013ff488b6bbfe8fee4e68bd09f5aa3ff9dc"
+    },
+    "GameAction.UnAction": {
+      "stage": "unported",
+      "signature": "32929923a5d1d22a57b42245349c93d23c906e1ee374e835c0dbab295f076619"
+    },
+    "GameAction.SetTriggerOrderTemplate": {
+      "stage": "unported",
+      "signature": "1f1a8d10f5694f4400946737b81ec026cefaac75e6115674bcf3e010ceb46516"
+    },
+    "GameAction.AssignCombatDamage": {
+      "stage": "unported",
+      "signature": "a301b23c8af013e28815ccc8e8b1f9d24b07757a04208bdc032a7b0c312d3ef3"
+    },
+    "GameAction.AssignBlockerDamage": {
+      "stage": "unported",
+      "signature": "b0f30b3086c011c04614dd1d8ec50e3b9a589c0c28583b026d2eac794000da47"
+    },
+    "GameAction.DistributeAmong": {
+      "stage": "unported",
+      "signature": "447baef6e40e40aa7da6240e8c859c27945e77c86eb035044c176c46fae9e317"
+    },
+    "GameAction.ChooseRemoveCounterCostDistribution": {
+      "stage": "unported",
+      "signature": "7dd89d415a45a09d4809d343fa8732601ad2fc000ab529724941e9c8c6ac68c1"
+    },
+    "GameAction.ChooseCounterMoveDistribution": {
+      "stage": "unported",
+      "signature": "e764772e599669e2514171d2e17328d326cf190323d2394dd883a1a2a2984d2c"
+    },
+    "GameAction.ChooseCountersToRemove": {
+      "stage": "unported",
+      "signature": "c4d4e774e94c555964354e63de2fbdc23cbae055d8fe273429824c4b7bc80050"
+    },
+    "GameAction.RetargetSpell": {
+      "stage": "unported",
+      "signature": "c64484e9fd81e061d656ceb9f38f0b01e22b232a5639df78157616eea8aecd29"
+    },
+    "GameAction.LearnDecision": {
+      "stage": "unported",
+      "signature": "81285f76c028309724e95a36a08095dbdfe3b2d0b71cc6eddf9aeb771181db38"
+    },
+    "GameAction.ChooseDungeon": {
+      "stage": "unported",
+      "signature": "88795c0cd010f04e20f2c85162e8581bb22eade4a4e63823af055d97da424f5c"
+    },
+    "GameAction.ChooseDungeonRoom": {
+      "stage": "unported",
+      "signature": "c869c2b35d7b02f917aab52ade43fe77223028381d7d43725c5e551068a98ca4"
+    },
+    "GameAction.ChooseSpecializeColor": {
+      "stage": "unported",
+      "signature": "077edc940b82593fc0aa1e2d4448af5ced09eeb8f2d32e7549f8b2c89508c3d6"
+    },
+    "GameAction.UnlockRoomDoor": {
+      "stage": "unported",
+      "signature": "e3420159b6f37642f7ad48c0dd8c5a6051639ed4ade216f55bce90b073b013ab"
+    },
+    "GameAction.ChooseRoomDoor": {
+      "stage": "unported",
+      "signature": "2934a3086035dba5b0430ff467b7a87d8f6059d99740ec237ae4bdcb314da70e"
+    },
+    "GameAction.TapForConvoke#2": {
+      "stage": "unported",
+      "signature": "214f7c712da71f7c3d801dfb0c760e03dc019f96f9e674b5df0ccf7606988618"
+    },
+    "GameAction.SelectCategoryPermanents": {
+      "stage": "unported",
+      "signature": "2b644d07f7af2e928dced7fa82f7e480aba641210585369b327c6f7b3877db00"
+    },
+    "GameAction.ChooseKeptCreatures": {
+      "stage": "unported",
+      "signature": "ef9625e48e978be91f2ac48d3d76902d131b112c27d22ce3467345ec10ed538a"
+    },
+    "GameAction.ChooseKeptPermanents": {
+      "stage": "unported",
+      "signature": "0632ce89fc43fed7c902ec8562cbb27d456e3857c8bca161777c06935e73df66"
+    },
+    "GameAction.ChooseX": {
+      "stage": "unported",
+      "signature": "289a7ba2db01d8129a524ed8fe95269ff3a4703acffeebe214cded28328a0de1"
+    },
+    "GameAction.SubmitPayAmount": {
+      "stage": "unported",
+      "signature": "5043cdb5c1ec9aef9d64f3c57384f3091abfd0be194b4d0131cd35d458630eed"
+    },
+    "GameAction.SubmitPhyrexianChoices": {
+      "stage": "unported",
+      "signature": "a1ff4ccfb6008730f29764c78447bbd76bae636aeeb24c2791e450cfb71dddfa"
+    },
+    "GameAction.ChooseManaColor": {
+      "stage": "unported",
+      "signature": "a3919760ae0687dec08152934d6c4b8d9d743f4c5341710727b20c6aea5fa9f7"
+    },
+    "GameAction.PayManaAbilityMana": {
+      "stage": "unported",
+      "signature": "eda06aa029c0eee277875271a1d5886e16e58b9f1d5e3ec87a06fc9c87cd023f"
+    },
+    "GameAction.CastPreparedCopy": {
+      "stage": "unported",
+      "signature": "cc247f1ef9b716a5e58f2759c68802d449b0065bda60a6ef3ed6faf7f8165d00"
+    },
+    "GameAction.CastParadigmCopy": {
+      "stage": "unported",
+      "signature": "5375987a3c3442b3e7b7feeb12ae7f05279eba5229f302e4d033171110ac4016"
+    },
+    "GameAction.PassParadigmOffer": {
+      "stage": "unported",
+      "signature": "a0364f626f50492d411a0821801c105af07553045b386d0ac913801a299a23ef"
+    },
+    "GameAction.Debug": {
+      "stage": "unported",
+      "signature": "0ec584c1d5b2400fd679168a38e52b75c77760fb19e47dc5d01189e42c1b1de1"
+    },
+    "GameAction.GrantDebugPermission": {
+      "stage": "unported",
+      "signature": "6c695c7ceb0b7bd444ad2b9b69aad86ac457d532f23c13343a44f921e491b563"
+    },
+    "GameAction.RevokeDebugPermission": {
+      "stage": "unported",
+      "signature": "dc250d2dbe4bb0ab2788425450c95e4b7e4c0adf7ec9385c2df5123b2a5ecfa7"
+    },
+    "GameAction.DeclareShortcut": {
+      "stage": "unported",
+      "signature": "0e7f1738d474dc4d79ee3cddfdfc5f999da0aabbd0d91021fc6cf76b5009d95c"
+    },
+    "GameAction.RespondToShortcut": {
+      "stage": "unported",
+      "signature": "ef8f3ad4f90cead2695065fdf37cf408262b55b8289d21260e97088a4cbff1da"
+    },
+    "GameAction.DeclineShortcut": {
+      "stage": "unported",
+      "signature": "d7e097da90dd5e7bbfdbfd1bfc6a494148b70bb15f068ee72278fdb31581588a"
+    },
+    "GameAction.PrecastCopyShortcut": {
+      "stage": "unported",
+      "signature": "cbb28e946460339757f3ed97bb84f3c6e202c968a7cab928f31e89eeaad18614"
+    },
+    "GameAction.Concede": {
+      "stage": "unported",
+      "signature": "6ebfaf2e91177d65bd339dca124a6e2debe559da5cccdc45678c074bbf810561"
+    },
+    "InteractionSessionId.$shape": {
+      "stage": "unported",
+      "signature": "d665c0847c0bfdcfa062e51e9174dbe814acb78ad8cf4df74a2a0775600db16b"
+    },
+    "InteractionId.$shape": {
+      "stage": "unported",
+      "signature": "f5cb9f6feb5d17e0e786d3c5e7b79c2acf00b6bc4072b1a64f7cfa38967ec254"
+    },
+    "InteractionChoiceId.$shape": {
+      "stage": "unported",
+      "signature": "8ae8db50b9cbdd06e2ca6c7d0344e5bb694412b455018491a47dd5b94e64a38d"
+    },
+    "InteractionActionId.$shape": {
+      "stage": "unported",
+      "signature": "f79c7130d69cd833aea88b03eb6441f9767800b9bda0ea8ed3a531cd06809be3"
+    },
+    "PreviewRequestId.$shape": {
+      "stage": "unported",
+      "signature": "996da92c226b292524c5507a457194deee79130a8f770d27eca8493823fc2d8a"
+    },
+    "InteractionObjectReference.$shape": {
+      "stage": "unported",
+      "signature": "2ff0cf8e32fd357347329553176e1844307b34b80b068fc14a50faa5df2b03ea"
+    },
+    "InteractionSlotKind.single": {
+      "stage": "unported",
+      "signature": "0fff5f85e4fa1de522cb860c8f414693642420ddf27f55e3f9975a17728b7469"
+    },
+    "InteractionSlotKind.mulligan": {
+      "stage": "unported",
+      "signature": "7bf5dfbd14f1a6f68a5bb3f59548937a4bc47b6b4451c109e60bef7910b08840"
+    },
+    "InteractionSlotKind.openingBottom": {
+      "stage": "unported",
+      "signature": "ad2ebecb5acbd9b1bc95553958e073daf3eecf8ee2c3cab94baa6147519cab2e"
+    },
+    "ActiveInteractionSlot.$shape": {
+      "stage": "unported",
+      "signature": "88f18c4ea054eff46cbbeaf9b80782701da2dd3f8f65424f6f26f00ee85011b8"
+    },
+    "SimultaneousDecisionKind.mulligan": {
+      "stage": "unported",
+      "signature": "7bf5dfbd14f1a6f68a5bb3f59548937a4bc47b6b4451c109e60bef7910b08840"
+    },
+    "SimultaneousDecisionKind.openingBottom": {
+      "stage": "unported",
+      "signature": "ad2ebecb5acbd9b1bc95553958e073daf3eecf8ee2c3cab94baa6147519cab2e"
+    },
+    "SimultaneousDecisionKind.resolveAllConsent": {
+      "stage": "unported",
+      "signature": "7b18de41e016f28234bc2bffa848dce7e2cec2a9ac5296e986ba25fe86060e7d"
+    },
+    "InteractionWaitingForCode.terminal": {
+      "stage": "unported",
+      "signature": "c34e20c40cc2581f3184cc0fc5e67f7d5cbebd5365a5ce02a3614f321b6e3e4b"
+    },
+    "InteractionWaitingForCode.mulligan": {
+      "stage": "unported",
+      "signature": "7bf5dfbd14f1a6f68a5bb3f59548937a4bc47b6b4451c109e60bef7910b08840"
+    },
+    "InteractionWaitingForCode.openingBottom": {
+      "stage": "unported",
+      "signature": "ad2ebecb5acbd9b1bc95553958e073daf3eecf8ee2c3cab94baa6147519cab2e"
+    },
+    "InteractionWaitingForCode.choose": {
+      "stage": "unported",
+      "signature": "eacc53a6e3ebd7d21785d7b28fb5599179b8e3f5788c75b71c33f6db7e296328"
+    },
+    "InteractionWaitingForCode.select": {
+      "stage": "unported",
+      "signature": "8dac625925dff4ce3ce795479774c56113af2e44edb49e4dd648038826bc45e2"
+    },
+    "InteractionWaitingForCode.sequence": {
+      "stage": "unported",
+      "signature": "ac11f777bb7f3f09af2e42c448ccc679b622e08955d4eeb1705e48e1df621552"
+    },
+    "InteractionWaitingForCode.relations": {
+      "stage": "engine-tested",
+      "signature": "8af78eed7cbd3a60906bfc215553811b087932d5b5048c6cf8d88bcc7c1d988f",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React. Tambi\u00e9n bloqueo 1 contra 1 sin requisitos (PHASE_WARFARE_BLOCK=1)."
+    },
+    "InteractionWaitingForCode.manaGroups": {
+      "stage": "unported",
+      "signature": "9072ddd7a347c6edf0ff2a11f7c8110f6a90ad7c6a35b2f1c362ba3f6a22052b"
+    },
+    "InteractionWaitingForCode.text": {
+      "stage": "unported",
+      "signature": "1e1d0f251d3a76fa2b1bfc81164078572623403887db02988b504b0492e9f076"
+    },
+    "InteractionWaitingForCode.deckPartition": {
+      "stage": "unported",
+      "signature": "54112ad51d7f72b7060a53b9641009fe9ca197eb0df4669f71e550c153bbfaae"
+    },
+    "InteractionWaitingForCode.number": {
+      "stage": "unported",
+      "signature": "fd1a55ee2217c1ac278ab485236d6c199517334ee91e965cf2f6b8575701cd1c"
+    },
+    "InteractionWaitingForCode.shortcut": {
+      "stage": "unported",
+      "signature": "88783092b814193054eda48d570ac3e6686cfff4b2cff870237097e6e7c14a8b"
+    },
+    "InteractionWaitingForCode.assignAmounts": {
+      "stage": "unported",
+      "signature": "c20363d9d43495950daddc90d1582f9bbe1d4ec80f90ae53333fafbec50a61c8"
+    },
+    "InteractionWaitingForCode.assignDamage": {
+      "stage": "unported",
+      "signature": "fa5f9fd7cd669d524327fb83c02dd3204e94b9e01a33fb3d0c4750c59b7427ca"
+    },
+    "InteractionWaitingForKind.$shape": {
+      "stage": "unported",
+      "signature": "fc1b7f718228f2beea99b18aa731799a4aa96eadf53393f69f07724400a240dc"
+    },
+    "InteractionReasonCode.authorityUnbound": {
+      "stage": "unported",
+      "signature": "39be5b9859dae5f8226222d0dabc57da0e1559b16ce8d1b2a0be6680a3d3dd06"
+    },
+    "InteractionReasonCode.invalidAuthorityState": {
+      "stage": "unported",
+      "signature": "0393f506651acbf1051f689d7177a4df9bc354d928dd7e5dc8ac0ff97b2d423b"
+    },
+    "InteractionReasonCode.notAuthorized": {
+      "stage": "unported",
+      "signature": "77c7ede458e464f81b4e1ca6c443aaf81fbfc983e053a7572a534f0e6928d080"
+    },
+    "InteractionReasonCode.staleInteraction": {
+      "stage": "unported",
+      "signature": "09b768cf3435ffc85f07f6168e348c7ca55042bad2b72ed2ddbdb2ece8521b8e"
+    },
+    "InteractionReasonCode.unknownChoice": {
+      "stage": "unported",
+      "signature": "3f2499893fd1ea4d4dc38a8fd2a4208ea02cd116d1a4a20818473f319336237b"
+    },
+    "InteractionReasonCode.malformedResponse": {
+      "stage": "unported",
+      "signature": "9352afe0376929b51dee1f7f9c3f6bc049cb1040447a71c1f7bd47bb1f9290de"
+    },
+    "InteractionReasonCode.payloadTooLarge": {
+      "stage": "unported",
+      "signature": "666b83866d5cdcba93a53c4065475094e80be8190f1e3a9aea67086cab7f583b"
+    },
+    "InteractionReasonCode.constraintUnsatisfied": {
+      "stage": "unported",
+      "signature": "a6cf8ed45f5822b6313228e57811e657be43732a490e4b70d4c527f50aad9f1c"
+    },
+    "InteractionReasonCode.noLegalResponse": {
+      "stage": "unported",
+      "signature": "21a1fe0466318b9dde08b0546cae7116019fb321bdcf5925adce2c22db65ffcf"
+    },
+    "InteractionReasonCode.cancelOnly": {
+      "stage": "unported",
+      "signature": "d1771a1f144eb79dbe107c8b3b9e870b69cdb43d6505bcf90a11233d53b105ed"
+    },
+    "InteractionReasonCode.reducerRejected": {
+      "stage": "unported",
+      "signature": "4e6700233ea14a4899d9a77712ff01c9fce0a781d8e0d125cafce26a578dec19"
+    },
+    "InteractionReasonCode.unsupportedResponse": {
+      "stage": "unported",
+      "signature": "1bfa6ab8ab901a8694892940a3f589a7614924bc9212d30d14d9fc6751c21396"
+    },
+    "InteractionOutcomeCode.preserved": {
+      "stage": "unported",
+      "signature": "f9f2808718ffef9eb5490eb897ea8eeee5b9f3b008fe15a1f30c7d680256d54f"
+    },
+    "InteractionOutcomeCode.advanced": {
+      "stage": "unported",
+      "signature": "c4e28e850d2a74af4362c80149ebe16c15fba02aa7c0dd96ce57ea97493fbaad"
+    },
+    "InteractionOutcomeCode.replaced": {
+      "stage": "unported",
+      "signature": "51af5beda3c0b21e9c46900c55488e500d1fbe2c4c4671d199e6d2713606c8d1"
+    },
+    "InteractionOutcomeCode.cleared": {
+      "stage": "unported",
+      "signature": "4f60535f3f96828261120d3dc2a95804e4c81ec2e8e7f348bc24fe4fe088c3c6"
+    },
+    "InteractionOutcomeCode.terminal": {
+      "stage": "unported",
+      "signature": "c34e20c40cc2581f3184cc0fc5e67f7d5cbebd5365a5ce02a3614f321b6e3e4b"
+    },
+    "InteractionOutcomeCode.rejected": {
+      "stage": "unported",
+      "signature": "d5a7606c75f86f5046e5c8312a9819e4778be8ab33a7e8950d62f7ba620684fe"
+    },
+    "InteractionSummaryCode.decision": {
+      "stage": "unported",
+      "signature": "0807ce842aee519403b764131eee1dc3a4848c949a635ffabbf343abab61198e"
+    },
+    "InteractionSummaryCode.candidate": {
+      "stage": "unported",
+      "signature": "6201e275c993fded1b6a1b7b64f106686c702d9fdff8af32b560aad5d781015c"
+    },
+    "InteractionSummaryCode.source": {
+      "stage": "unported",
+      "signature": "073171f7f5e1438ae632cb252bda87d19e1bfab1a0ba309e91bdd645886f24ea"
+    },
+    "InteractionSummaryCode.selectionBounds": {
+      "stage": "unported",
+      "signature": "790bb03f1192afc299bd7c961548e4ce63c01dab742af87886a8881270344ada"
+    },
+    "InteractionSummaryCode.aggregateConstraint": {
+      "stage": "unported",
+      "signature": "3139e9ff4053788bbb4fafea2ebcc370933c1f083b7024f34febe9f3746015e3"
+    },
+    "InteractionSummaryCode.confirmAvailable": {
+      "stage": "unported",
+      "signature": "0ffa4b1015af9b4511d51f7b0c2bf39f27f7e618f379b5c15cd831414e8839b1"
+    },
+    "InteractionSummaryCode.confirmUnavailable": {
+      "stage": "unported",
+      "signature": "629b0336540bd903e75c7f9adf36b4acf4616352fe7976c26eceadd05599d5d2"
+    },
+    "InteractionSummaryCode.cancel": {
+      "stage": "unported",
+      "signature": "5a83111e44703c9dd7431bae2754317bb495994fbf736cf7739842ded4dcbc20"
+    },
+    "InteractionSummaryCode.progress": {
+      "stage": "unported",
+      "signature": "74becd94581c0378622a3addb30345da2cb9f51fb2d65b1c2c39fd6275825df8"
+    },
+    "InteractionZoneCode.battlefield": {
+      "stage": "unported",
+      "signature": "caea2521513c0d84aebbd3107475b3a0f6470eed9f96e8454a6cc7cacdc09876"
+    },
+    "InteractionZoneCode.hand": {
+      "stage": "unported",
+      "signature": "110688b7cca2f3279f3bb6a67c54317e179738df992c69192470d2e391a7e7fa"
+    },
+    "InteractionZoneCode.library": {
+      "stage": "unported",
+      "signature": "0cc41a89f2daed43ce6f8315934cf0e480f660c629581c0fe299826400c37584"
+    },
+    "InteractionZoneCode.graveyard": {
+      "stage": "unported",
+      "signature": "aa2a63bb1ad5d21fcde9675661e0b6e8d22b4062e32db78cffadc4b3e5088e75"
+    },
+    "InteractionZoneCode.exile": {
+      "stage": "unported",
+      "signature": "5c94eb641aeb9578ba9783ca547cfe7ed1825abb3e341a306b383b4be508769d"
+    },
+    "InteractionZoneCode.stack": {
+      "stage": "unported",
+      "signature": "790a8530a8df24f58780ef4a1b9cb628825e3e9891d33bfd7f5251468107c87f"
+    },
+    "InteractionZoneCode.command": {
+      "stage": "unported",
+      "signature": "015216f42e276406f362ac2893a1fd98d9b1793bd6c8b349be9374cbf3c0b5cb"
+    },
+    "InteractionZoneCode.outsideGame": {
+      "stage": "unported",
+      "signature": "48c97a098aa700fa45a64188a5258902ca360347022124349a7d2d2d8db1d2fa"
+    },
+    "InteractionZoneCode.other": {
+      "stage": "unported",
+      "signature": "d448c0e0f65da7948e3edb7805b5272b54f75f427c33333157324b626f5ca51f"
+    },
+    "InteractionIntentCode.choose": {
+      "stage": "unported",
+      "signature": "eacc53a6e3ebd7d21785d7b28fb5599179b8e3f5788c75b71c33f6db7e296328"
+    },
+    "InteractionIntentCode.keep": {
+      "stage": "unported",
+      "signature": "0fc9e981262ade8d19676d1ee3a1d34733be1c113a52e6c07980ffc200e2e37d"
+    },
+    "InteractionIntentCode.sacrifice": {
+      "stage": "unported",
+      "signature": "337548d28d8beec5e1c87d657e699bb61ef65b03b90618ade51a659ae8c62e14"
+    },
+    "InteractionIntentCode.return": {
+      "stage": "unported",
+      "signature": "fa2a72d1b0c86d72bf4f6df4bc26281622560ec8b78682109784e911ab0a0681"
+    },
+    "InteractionIntentCode.exile": {
+      "stage": "unported",
+      "signature": "5c94eb641aeb9578ba9783ca547cfe7ed1825abb3e341a306b383b4be508769d"
+    },
+    "InteractionIntentCode.tap": {
+      "stage": "unported",
+      "signature": "3d8a46fcec7f90402349e2693afa2ae46c160b0c005fd4aa8cf521c662c63dcd"
+    },
+    "InteractionIntentCode.crew": {
+      "stage": "unported",
+      "signature": "3e7a4aa5298f10726a913af54b41f74a4d8fd9beca32efb2e9df1a612386af09"
+    },
+    "InteractionIntentCode.saddle": {
+      "stage": "unported",
+      "signature": "cbe4c1da831033476b7c28cbbe1dde9fe35d2152e8a8483ccaffbf5584311f18"
+    },
+    "InteractionIntentCode.station": {
+      "stage": "unported",
+      "signature": "8f828bb048390ff73ad81ad2807d5e6e1b420414c34b2b586bb662ecd2a6bdf9"
+    },
+    "InteractionIntentCode.ringBearer": {
+      "stage": "unported",
+      "signature": "3d35154c7ad1f8be235ac16a1c9098e052e36619f3874cbbe8c74353333e1462"
+    },
+    "InteractionIntentCode.blight": {
+      "stage": "unported",
+      "signature": "5d600f98ec01b61756d50e85b6c61c374aac3759282c17520c465572828c9770"
+    },
+    "InteractionIntentCode.pay": {
+      "stage": "unported",
+      "signature": "08ff0df794e6bfb3eccfdc70bcd6c8b8c5e2b1afd6abdb73cc4cc62fd95a7ce9"
+    },
+    "InteractionIntentCode.attack": {
+      "stage": "engine-tested",
+      "signature": "5606de526d2238f4b51f8462f7b507adcfa1222b3d9ad141c5c75ffa72f5f160",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
+    },
+    "InteractionIntentCode.block": {
+      "stage": "engine-tested",
+      "signature": "e7cb19a5f148e6ec1664df15935013f7ca50f7006f4c2cba9b6f9151bda2dc4a",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
+    },
+    "InteractionIntentCode.damage": {
+      "stage": "unported",
+      "signature": "12c2e70b5966107dd64d10b0dacb65c6f51407fa16cbaa1b439e1ed95ebcaa60"
+    },
+    "InteractionIntentCode.destroy": {
+      "stage": "unported",
+      "signature": "04826427b7a64ed0b4579b371310a1f8bb39a0dcc262d1aa063068c647ef2bcf"
+    },
+    "InteractionIntentCode.regenerate": {
+      "stage": "unported",
+      "signature": "a727642c9a163a76c44788b385ccea7feda97ad5761ffc82cebbbf9ddf580287"
+    },
+    "InteractionIntentCode.counter": {
+      "stage": "unported",
+      "signature": "ebd7de7795d3a69a276fac085ddc01310222f8fdda397a581ec47e435a165ce7"
+    },
+    "InteractionIntentCode.untap": {
+      "stage": "unported",
+      "signature": "0a62d16876881c13d58da8dee9e14ed3babc25144ebd1b03c7a652ee748c64f5"
+    },
+    "InteractionIntentCode.mill": {
+      "stage": "unported",
+      "signature": "98bd9306fb41cf88958cadf60721f5836ebe01ff18551de2a9c2ed1c511450ca"
+    },
+    "InteractionIntentCode.discard": {
+      "stage": "unported",
+      "signature": "27e5d8fcb7e7c0c194453fff8dcce54dbd2cec00c0d18c995023ce62b981b7da"
+    },
+    "InteractionIntentCode.draw": {
+      "stage": "unported",
+      "signature": "d9391b102a00ecd63b11177d4a6e76c6601ac0578b4226ea9b2ccc68e510d2df"
+    },
+    "InteractionIntentCode.gainLife": {
+      "stage": "unported",
+      "signature": "1ffc6c055c1456acbdc29b939d433e7e8bb03aee02cda40549ffa763f8f2ffc8"
+    },
+    "InteractionIntentCode.loseLife": {
+      "stage": "unported",
+      "signature": "6694ac062ce2f7426a26d0b8ed7845301739e4886b0abf51324f15f07dc63915"
+    },
+    "InteractionIntentCode.fight": {
+      "stage": "unported",
+      "signature": "f790a2958a75e02421e97cf281cc04da0af86b73c158198db38519b98b7b00f6"
+    },
+    "InteractionIntentCode.attach": {
+      "stage": "unported",
+      "signature": "2a7ad8f0a57b741df9fe79611c6dbd38132db5f4650c4995d6f3674814314956"
+    },
+    "InteractionIntentCode.copy": {
+      "stage": "unported",
+      "signature": "166b0224642d899b3bcee9662565384be54c79a393bef30d262bfd1eed1d5a97"
+    },
+    "InteractionIntentCode.gainControl": {
+      "stage": "unported",
+      "signature": "d3da487ee0c8597f88b512514480cac4281700e4a47cc99f5d34d540fd45a0f4"
+    },
+    "InteractionIntentCode.reveal": {
+      "stage": "unported",
+      "signature": "c627a045aef5918ea3f42839946a9748bc25ad9d8c92a51b591c2d1f01698b58"
+    },
+    "InteractionIntentCode.modify": {
+      "stage": "unported",
+      "signature": "99e436850467d0e4e47dd983b54d4acc95a57ccbdf0acb090c9d611bf0278f5c"
+    },
+    "InteractionIntentCode.buff": {
+      "stage": "unported",
+      "signature": "0b2c8405b9f71f39f5dd270d329ac38a7073a19f0a7c0ad0f4a4071ea9d35933"
+    },
+    "InteractionIntentCode.debuff": {
+      "stage": "unported",
+      "signature": "fd8593a67868160b3ef7ef1e59e1746b79f170a47abc20bf7c04e8d7cfaa6cd0"
+    },
+    "AggregateComparator.greaterThan": {
+      "stage": "unported",
+      "signature": "8ddced90c14b184a5bc1099c5114988e7ff15ab79ab4eee4cba8c9261f17aadd"
+    },
+    "AggregateComparator.lessThan": {
+      "stage": "unported",
+      "signature": "93203bb4cc357cb149755e673193ed01324c1cd1fc2ffe685babd7b624fd921f"
+    },
+    "AggregateComparator.atLeast": {
+      "stage": "unported",
+      "signature": "a85a16bac4d6d6044e4348816890fc771c37308c71765e8b178c9fa3fee51d0a"
+    },
+    "AggregateComparator.atMost": {
+      "stage": "unported",
+      "signature": "5c79447cfb9ae5a559bdbda5e14693b59b69071275dadd2455384793b44df4a4"
+    },
+    "AggregateComparator.equal": {
+      "stage": "unported",
+      "signature": "874ed18a6ac1766fdede364b9ce26ef8426d6ed4d9ca7f6b0ac3fba910e59d02"
+    },
+    "AggregateComparator.notEqual": {
+      "stage": "unported",
+      "signature": "cc24d0c9f05abafe04cb018cfc66c8d747f236559193403e235f230f3b27d06a"
+    },
+    "InteractionAggregateFunction.max": {
+      "stage": "unported",
+      "signature": "9f8bce6a0f469f0a823a32bc247b3419317ad5a7d73802e0d910cf7458989b9b"
+    },
+    "InteractionAggregateFunction.min": {
+      "stage": "unported",
+      "signature": "1c26d9265cb7df4974aba68adfedb98765d646bb57bed0a050150c1b243e7f9f"
+    },
+    "InteractionAggregateFunction.sum": {
+      "stage": "unported",
+      "signature": "4482ea0ae0ce3742ddbdc1953682872957da22ba1fd100977e444012ed63572c"
+    },
+    "InteractionManaColor.white": {
+      "stage": "unported",
+      "signature": "864fc1ca126c9fbbb0df182b90d3b83d1982d33d20829af6b1b8c44c32ad5f5e"
+    },
+    "InteractionManaColor.blue": {
+      "stage": "unported",
+      "signature": "3aae004f448787fcf06c2d53933fff00a45fc5117c21e1070f967e37d43760ef"
+    },
+    "InteractionManaColor.black": {
+      "stage": "unported",
+      "signature": "66f231795996a2dc93189b2c82d369fc6dc9d75768a68861571de18b2317bab1"
+    },
+    "InteractionManaColor.red": {
+      "stage": "unported",
+      "signature": "4bc9274d8758b867e8c071a6082c68a2eb1668fc5ad34f631f96bf94f354c1e1"
+    },
+    "InteractionManaColor.green": {
+      "stage": "unported",
+      "signature": "7f3e916bf628c503cac5f6babcf2dc37b7c8f2e7e8350e0e2a77c80caee95765"
+    },
+    "InteractionManaComparator.greaterThan": {
+      "stage": "unported",
+      "signature": "8ddced90c14b184a5bc1099c5114988e7ff15ab79ab4eee4cba8c9261f17aadd"
+    },
+    "InteractionManaComparator.lessThan": {
+      "stage": "unported",
+      "signature": "93203bb4cc357cb149755e673193ed01324c1cd1fc2ffe685babd7b624fd921f"
+    },
+    "InteractionManaComparator.atLeast": {
+      "stage": "unported",
+      "signature": "a85a16bac4d6d6044e4348816890fc771c37308c71765e8b178c9fa3fee51d0a"
+    },
+    "InteractionManaComparator.atMost": {
+      "stage": "unported",
+      "signature": "5c79447cfb9ae5a559bdbda5e14693b59b69071275dadd2455384793b44df4a4"
+    },
+    "InteractionManaComparator.equal": {
+      "stage": "unported",
+      "signature": "874ed18a6ac1766fdede364b9ce26ef8426d6ed4d9ca7f6b0ac3fba910e59d02"
+    },
+    "InteractionManaComparator.notEqual": {
+      "stage": "unported",
+      "signature": "cc24d0c9f05abafe04cb018cfc66c8d747f236559193403e235f230f3b27d06a"
+    },
+    "InteractionManaAbilityActivationScope.ofSpellType": {
+      "stage": "unported",
+      "signature": "e58b712d429ebe2a755669fdbdf6b4b9fb10c9df5f38910c9ffc8e159fa3b798"
+    },
+    "InteractionManaAbilityActivationScope.any": {
+      "stage": "unported",
+      "signature": "251ecb599a3f3a2f1e70671a65292c15862d28613e3dfd97edb7640f14bf4986"
+    },
+    "InteractionManaAbilityActivationScope.anyNonSpellPayment": {
+      "stage": "unported",
+      "signature": "5906a6727f64c4234d6db3a4fe2c23afb00ba7990c82ae48f052b9afaf39b233"
+    },
+    "InteractionManaZoneSpendPolarity.from": {
+      "stage": "unported",
+      "signature": "e5403d474c2a98cc5ce06a6d2ce74bdfc68bbae4bc39a037d0f974d3a302c55b"
+    },
+    "InteractionManaZoneSpendPolarity.notFrom": {
+      "stage": "unported",
+      "signature": "9452af12bd35696b953119c631feff964f6343ba94726763a34d001cd4d6ca92"
+    },
+    "InteractionManaSpecialAction.companionToHand": {
+      "stage": "unported",
+      "signature": "7721e7f6535351ba08b53bc8e8cc6374e27150493c880508b8a2d936200b277f"
+    },
+    "InteractionManaSpecialAction.unlockDoor": {
+      "stage": "unported",
+      "signature": "ccf1531d9f20850bf2a8c7d1703d78bd3bd9a3485c771b935a51040561aeca9a"
+    },
+    "InteractionManaSpecialAction.plot": {
+      "stage": "unported",
+      "signature": "02034dd1915dcbfe7410487cdf7b23017a64d8f39854421876532a0eed105bb0"
+    },
+    "InteractionManaSpecialAction.turnFaceUp": {
+      "stage": "unported",
+      "signature": "e78efa186a0eaa3ef51543890f944771b27069d3e20dafc7f16e25ff9bcbbc62"
+    },
+    "InteractionManaSpecialAction.rollPlanarDie": {
+      "stage": "unported",
+      "signature": "85cc42784c15fe4c95ef3ec7cd9278dc7dac3921da889d0a8b46dcef9b1f95c6"
+    },
+    "InteractionManaSpecialAction.endContinuousEffect": {
+      "stage": "unported",
+      "signature": "9b0c109ff438a448c77e5559dafe9be4ef366098fd95aa4674c734189c52cc80"
+    },
+    "InteractionManaSpecialAction.foretell": {
+      "stage": "unported",
+      "signature": "f6b01ff493b4282109cdf416afecf66c266306a6c392d15732eb7f10dcf3c511"
+    },
+    "InteractionManaSpecialAction.suspend": {
+      "stage": "unported",
+      "signature": "773062afc69a737a30eca9ef6845ebfa0315e55d055ca582410cae41eaad3be9"
+    },
+    "InteractionManaSpellCostCriterion.manaValue": {
+      "stage": "unported",
+      "signature": "6651760198bd833b875da3c423ddee94134a4418e59fcfc0afda805f61a3fdcb"
+    },
+    "InteractionManaSpellCostCriterion.hasXInCost": {
+      "stage": "unported",
+      "signature": "ad50e37ad57f9f68472a8c1912d5ba459fd67c17a2ee164726745e1707be404d"
+    },
+    "InteractionManaSpellProperty.commander": {
+      "stage": "unported",
+      "signature": "6122d0c915d8eb53f88640b06a3efa7d6a227f5ee26a2128d5c6142ba6e648a7"
+    },
+    "InteractionManaSpellProperty.notOwnedByCaster": {
+      "stage": "unported",
+      "signature": "bb5fc5861550efe4387b314b6d01be6b0843cb76680206a78158b5f49ea68f11"
+    },
+    "InteractionManaSpellProperty.noAbilities": {
+      "stage": "unported",
+      "signature": "e04a9d256e3374aeec31569fc8fee7d5abd1da96c319a1fb5c239a2734c58bb7"
+    },
+    "InteractionManaSpellProperty.withoutXInManaCost": {
+      "stage": "unported",
+      "signature": "5e58e384ced6533c5184d920f64d394deafae2a2b262aabe35755e1b009e8431"
+    },
+    "InteractionManaRestriction.onlyForSpell": {
+      "stage": "unported",
+      "signature": "c768f9c0d85b0956e5504d43939cbeb700828c284ff6f366c38d501b63ae6e1f"
+    },
+    "InteractionManaRestriction.onlyForSpellType": {
+      "stage": "unported",
+      "signature": "e795c1e660a8f553a85e03367fef68b406ae16b72968d1531ed70fff0db85764"
+    },
+    "InteractionManaRestriction.onlyForCreatureType": {
+      "stage": "unported",
+      "signature": "d9a148295fb3eb31b66b9d0405d7f375f29e06a9cf7a5571c183860012348706"
+    },
+    "InteractionManaRestriction.onlyForTypeSpellsOrAbilities": {
+      "stage": "unported",
+      "signature": "f3576f67ea20bf7dee3c26ad963d718ff9cb5dff59da329fbc9131d08ec83395"
+    },
+    "InteractionManaRestriction.onlyForActivation": {
+      "stage": "unported",
+      "signature": "9ccbf92fde69a8f2df97ccd2ec5514ac7b1831933e4a9d089ed5b2bfe1edfd1e"
+    },
+    "InteractionManaRestriction.onlyForTaggedActivation": {
+      "stage": "unported",
+      "signature": "b4eea27d46f15e979db864c053ef402a892deb57f04c005b5baedf63e44e0107"
+    },
+    "InteractionManaRestriction.onlyForXCosts": {
+      "stage": "unported",
+      "signature": "5a014b22275e31d4060af9ce6647f6dd872d769028e33c987c5b45c533f68d68"
+    },
+    "InteractionManaRestriction.onlyForSpellWithKeywordKind": {
+      "stage": "unported",
+      "signature": "0c117f97cf0ad1ac53571e8754c628a6410fe0100eaef5ad184e5a03135eda0d"
+    },
+    "InteractionManaRestriction.onlyForSpellWithKeywordKindFromZone": {
+      "stage": "unported",
+      "signature": "94d674b0ba8ba2ff4896f66473f12a155dde1c274ffdd8de1376bcdceb211e20"
+    },
+    "InteractionManaRestriction.onlyForSpellWithManaValue": {
+      "stage": "unported",
+      "signature": "ee7a94cb95b6e1bc1e69f81037794be2b5675e5c49ea03e93e2e9b577e19118a"
+    },
+    "InteractionManaRestriction.onlyForSpellMatchingCostCriteria": {
+      "stage": "unported",
+      "signature": "4c734e413f4af787164db1eec8344d9a6a98383c8a1f16ec685c5846f7c5bd5b"
+    },
+    "InteractionManaRestriction.onlyForSpellWithColorCount": {
+      "stage": "unported",
+      "signature": "f2fa97149face05b4d5433a151eb93d9d12e736d74bca6fce870d25f18a7b326"
+    },
+    "InteractionManaRestriction.onlyForSpellColor": {
+      "stage": "unported",
+      "signature": "a259b84d57ccde1fdc70c658a1a207b211482308595938a08550c1fd433c3eee"
+    },
+    "InteractionManaRestriction.onlyForSpellFromZone": {
+      "stage": "unported",
+      "signature": "77ca45baf7e4762f2ba6e2a608ba2ec45c2ca5f887e6bb08beec98866753b17e"
+    },
+    "InteractionManaRestriction.cannotCastSpellFromZone": {
+      "stage": "unported",
+      "signature": "9391188a88f07cd577f3d142797bd8f0324ad84381778aa143e7253d14bcf77b"
+    },
+    "InteractionManaRestriction.onlyForFaceDownSpell": {
+      "stage": "unported",
+      "signature": "3b0656789912c2d791f2666833ae12b64c09cd3176a46fa1abc0b53c9befed9c"
+    },
+    "InteractionManaRestriction.onlyForSpellProperty": {
+      "stage": "unported",
+      "signature": "deff2c285224c64107af4d9a246a675297af8d74ed1672ce7a81118de194ebec"
+    },
+    "InteractionManaRestriction.onlyForAny": {
+      "stage": "unported",
+      "signature": "f3af114b2d26647708405abef50eaa7d9a5a93a7c307e7c2ec50f11a2d3d5783"
+    },
+    "InteractionManaRestriction.onlyForSpecialAction": {
+      "stage": "unported",
+      "signature": "85bfd91fb2712646bf997551b5899cbb7cd6fd6d80c04e2f08db430622654e84"
+    },
+    "InteractionManaRestriction.impossible": {
+      "stage": "unported",
+      "signature": "83c0684317d00ad75d8224634a33c19ea91ae77659704c209cd56db358d18465"
+    },
+    "InteractionManaRestriction.convokePayment": {
+      "stage": "unported",
+      "signature": "7642fdc5c3dfd60241d2f1325f171081b43bd0ad35a945caf28c1f014cdca323"
+    },
+    "InteractionObjectProperty.power": {
+      "stage": "unported",
+      "signature": "58c651f2a64a97cb08db6eb666db36570e0d599dafc1d33f7c81703acbe808ff"
+    },
+    "InteractionObjectProperty.toughness": {
+      "stage": "unported",
+      "signature": "345175696e5423cd992193bfa298d7e21fc0ce6e2c82f418cf0f157259028951"
+    },
+    "InteractionObjectProperty.manaValue": {
+      "stage": "unported",
+      "signature": "d6abaec9375883c0b1ad332f1f1324b8236f60bf813415795bd2868aef22df84"
+    },
+    "InteractionObjectProperty.manaSymbolCount": {
+      "stage": "unported",
+      "signature": "e8a3c29b468b033dea9c160b62dd7690563e627c5529f8fb92886c9bff7d7889"
+    },
+    "SelectionConstraint.count": {
+      "stage": "engine-tested",
+      "signature": "af90c418f0ded46904c20afa94d8718237be108f60e2faef3484498875f68ac3",
+      "evidence": [
+        "client-svelte/tests/discard-flow.spec.ts"
+      ],
+      "note": "Only matching explicit exact count; not arbitrary ranges."
+    },
+    "SelectionConstraint.aggregate": {
+      "stage": "unported",
+      "signature": "3a2a0d5c89f6a08e3bccfec3245d22d679c5da0e8d4f1b2f184eebe3e4413ea7"
+    },
+    "SelectionConstraint.engineValidatedCount": {
+      "stage": "unported",
+      "signature": "4653c8a7929a016086a2f53dd024f162d1c08ebf0642ed9639db3151fa2d312b"
+    },
+    "ConfirmSemantics.immediate": {
+      "stage": "unported",
+      "signature": "60060042289e52694b336573bcd891d21670516bd680d3e960510904524219e7"
+    },
+    "ConfirmSemantics.explicit": {
+      "stage": "unported",
+      "signature": "152be4ba7befb9d3ec2b3c822c18e1d53a8d0a0d5120bd758f31b2231ff24f68"
+    },
+    "InteractionActionCode.passPriority": {
+      "stage": "unported",
+      "signature": "a4bf5a62046f2eed6d7d5f8af1475a929fbd9068c2273f3928ae6f9bd13e3187"
+    },
+    "InteractionActionCode.chooseMeldPair": {
+      "stage": "unported",
+      "signature": "93aaa157ab0167de345e9b787b350cc11d6c229121cd36e2f46759d238c26d0c"
+    },
+    "InteractionActionCode.chooseEntryAttackTarget": {
+      "stage": "unported",
+      "signature": "1d1e212f2992310c1f3bbd79e4384cac63ba45b9c1ccff67a2254365064a38c7"
+    },
+    "InteractionActionCode.playLand": {
+      "stage": "unported",
+      "signature": "2a838a9b33c2fbc39ccfea8dd47ba84a5b5cf21828866177b8eded23e4936bef"
+    },
+    "InteractionActionCode.castSpell": {
+      "stage": "unported",
+      "signature": "f97a15f37b617c612fdb1253eebc11a6d07f372c6a9074fea85a6f9ee46c1595"
+    },
+    "InteractionActionCode.foretell": {
+      "stage": "unported",
+      "signature": "f6b01ff493b4282109cdf416afecf66c266306a6c392d15732eb7f10dcf3c511"
+    },
+    "InteractionActionCode.activateAbility": {
+      "stage": "unported",
+      "signature": "6d89c365ac64a0be4fe0fa4f4d902a4c8f3acae8602aab8d41886a302ec79d7f"
+    },
+    "InteractionActionCode.declareAttackers": {
+      "stage": "unported",
+      "signature": "a8dfe9b5703ad5f87fee73949e0edbf0daadeafbc6d8f5df6712d42b1890d4bf"
+    },
+    "InteractionActionCode.declareBlockers": {
+      "stage": "unported",
+      "signature": "704abe2dd8616b3a2cfefd08e60bc47a93b14b239817b60a65d5d687a851c4c4"
+    },
+    "InteractionActionCode.chooseUntap": {
+      "stage": "unported",
+      "signature": "939dd188c0479595752394458c4de10a6ac4be76087d33b1340bc0309e2f0302"
+    },
+    "InteractionActionCode.chooseExert": {
+      "stage": "unported",
+      "signature": "3acd7f81df1be189be147f25efa2baf55cd486761370ff99dcbf179e9058bb3c"
+    },
+    "InteractionActionCode.chooseEnlist": {
+      "stage": "unported",
+      "signature": "4eead856d09595ced697aaa3040d92707fda5cfe468e743c53a5d8fb69ad77c3"
+    },
+    "InteractionActionCode.chooseClashOpponent": {
+      "stage": "unported",
+      "signature": "03c2afc9bb49817689f664942c24401ef71faa05437877302914c8a2c1beffa5"
+    },
+    "InteractionActionCode.chooseZoneOpponentChooser": {
+      "stage": "unported",
+      "signature": "cd4afd36d699639efddcc81e0ed6bf6b58b1489f7beb6f60800ff3dcabfe835d"
+    },
+    "InteractionActionCode.choosePileOpponent": {
+      "stage": "unported",
+      "signature": "ef0ef59248b81713b78757783d4f74d8c15e41ebdc040221f72b43685563e813"
+    },
+    "InteractionActionCode.chooseAnnouncingOpponent": {
+      "stage": "unported",
+      "signature": "2f5e51d55dcfe0f9d1c54564934658933c8ef1454accf503f938f6156dd1c38a"
+    },
+    "InteractionActionCode.chooseGiftRecipient": {
+      "stage": "unported",
+      "signature": "a09b7c4670f6afa84a61a7297605d2d9e8a77a61d5fa74e49b7b70d419f1b69c"
+    },
+    "InteractionActionCode.chooseAssistPlayer": {
+      "stage": "unported",
+      "signature": "8453c463db22486788b3695a6be5a9a3968155f92e357b722f75c1f34d7a6716"
+    },
+    "InteractionActionCode.commitAssistPayment": {
+      "stage": "unported",
+      "signature": "e411f7302ab3f43ba03876da1096fa6e9d88820e25ad0d391e3d9da1098109e6"
+    },
+    "InteractionActionCode.mulliganDecision": {
+      "stage": "unported",
+      "signature": "5fbb10612fa10aa508a5e32f0a5cc81ccf85af80614001b53d3a931557554a19"
+    },
+    "InteractionActionCode.reorderHand": {
+      "stage": "unported",
+      "signature": "769ac46d7500372b992c071a1203c4d0fbfb5cb7eda8629d5ab6fff2517211c5"
+    },
+    "InteractionActionCode.tapLandForMana": {
+      "stage": "unported",
+      "signature": "ff8356009f71e5b2e2da2ebe10fb61fb6039934162be32aab63062f9865cad58"
+    },
+    "InteractionActionCode.activateManaSource": {
+      "stage": "unported",
+      "signature": "21019c6f8de530aefee5693f831d5cbefa53075a495d040a88db66fd059a0ad6"
+    },
+    "InteractionActionCode.backToManaPayment": {
+      "stage": "unported",
+      "signature": "7fa9c125eb311f3b7bb00319382bedddad9ac14115fd805cb1949bc851ac2bce"
+    },
+    "InteractionActionCode.untapLandForMana": {
+      "stage": "unported",
+      "signature": "d3b2e9fb6d748203dad52739c3cc9435f3f94f81ffc6e754f33e39e580b76ab5"
+    },
+    "InteractionActionCode.spendPoolMana": {
+      "stage": "unported",
+      "signature": "98462c5ef73220f9003cb55b27152fe72ad332bda4e5aef98a25107948f8dab7"
+    },
+    "InteractionActionCode.unspendPoolMana": {
+      "stage": "unported",
+      "signature": "85440a51919bdc85d6febf2ec54e0f8a24562766696bf8ea1ca10ded7884551a"
+    },
+    "InteractionActionCode.arrangeLibraryTop": {
+      "stage": "unported",
+      "signature": "d9bec0d8e7cce381d7f94ac97067949a69cfb058bfc631e4ac050995a05f2ea4"
+    },
+    "InteractionActionCode.selectCards": {
+      "stage": "unported",
+      "signature": "2a3d3b5a73dc0866da8de1b2bc8b840c0a510c086748ad82c4c6ef011ccf368e"
+    },
+    "InteractionActionCode.chooseRemoveCounterCostDistribution": {
+      "stage": "unported",
+      "signature": "731f86e9b1e21369d8be9e4612c64b490442c233c53b33f9f68573aa42442b3e"
+    },
+    "InteractionActionCode.selectCoinFlips": {
+      "stage": "unported",
+      "signature": "d3d8e8768d67cb2409956ff95aa3fe900f663949732871a8a198c4026fb1c814"
+    },
+    "InteractionActionCode.selectDieRolls": {
+      "stage": "unported",
+      "signature": "a57a41b7db10695992310809abe6c414093ef485f61cf4a7d2377bdd3a01d632"
+    },
+    "InteractionActionCode.chooseOutsideGameCards": {
+      "stage": "unported",
+      "signature": "325a6d6009f40d0adfba14d97c7f4c8e8b5766e08f715aaf8b1c004645c7d0a1"
+    },
+    "InteractionActionCode.selectTargets": {
+      "stage": "unported",
+      "signature": "68f97dec16707ea03e32cc0951c54c5b35af8244b7411d0b0248dec226944406"
+    },
+    "InteractionActionCode.chooseTarget": {
+      "stage": "unported",
+      "signature": "2779d46aeb3b6fa7f4489e970229b82b53828c61fd9bf4b0bb6cc56c1621380a"
+    },
+    "InteractionActionCode.chooseReplacement": {
+      "stage": "unported",
+      "signature": "23e0a3d7370d2cfe0e15379de9c2530dfb7f5818058ebdf04166ebfa407e22a5"
+    },
+    "InteractionActionCode.chooseReplacementAndRemember": {
+      "stage": "unported",
+      "signature": "32a6b8dbd4ae84d75b9c810fab59a41b76ce3e9f48467e8c7692d19260ce22a3"
+    },
+    "InteractionActionCode.setReplacementAutoChoice": {
+      "stage": "unported",
+      "signature": "b8415e2bd997e543cb01df5c25e2a931cd0b5d2b673dcd91f4b897871a0bdb88"
+    },
+    "InteractionActionCode.chooseEntryController": {
+      "stage": "unported",
+      "signature": "ef80224bba4744c0b3a9ac3e9c3f0ae0ec332339b072f47d6664601e9f1e3fa0"
+    },
+    "InteractionActionCode.orderTriggers": {
+      "stage": "unported",
+      "signature": "c55d8d33a21816c15b1275cadba12ceb566886e2fa26fd8fa0d0b34480b128fb"
+    },
+    "InteractionActionCode.orderCostReductions": {
+      "stage": "unported",
+      "signature": "44e3bf1d92d36b4601bd9ff64243c13eebded0a06b02de2aa5e692aa14476262"
+    },
+    "InteractionActionCode.cancelCast": {
+      "stage": "unported",
+      "signature": "56ff71edb1dc592dea46e22b9f39ecc208e18ef99f24ba712a51fae5802770f8"
+    },
+    "InteractionActionCode.equip": {
+      "stage": "unported",
+      "signature": "8473b88de0bbeea69db4be5327eba7aa30ed7588bb63c1f0565820da37c21f9b"
+    },
+    "InteractionActionCode.crewVehicle": {
+      "stage": "unported",
+      "signature": "e18893dba89f4b5a0ebb22f17dc619f2dd94d1b98af9a1739f8150b587bf4a45"
+    },
+    "InteractionActionCode.activateStation": {
+      "stage": "unported",
+      "signature": "0423d5acd5605cc74e6572631bd2cebddd359eae993f0a96821ab3c41202c071"
+    },
+    "InteractionActionCode.saddleMount": {
+      "stage": "unported",
+      "signature": "c4d32d4b8c3889c9541ee32534abcaa360b3d6216cca2b087895c8c6d8aea2ad"
+    },
+    "InteractionActionCode.transform": {
+      "stage": "unported",
+      "signature": "5450ffb2cf8a5e7b988a0940e5406a7ee690f9ac7891843d1bf3e80c03ca70cf"
+    },
+    "InteractionActionCode.playFaceDown": {
+      "stage": "unported",
+      "signature": "e820d16e29bc81cc18ced0f9b3680f23b3cbca1d9fbd5831141b0eef5825123b"
+    },
+    "InteractionActionCode.turnFaceUp": {
+      "stage": "unported",
+      "signature": "e78efa186a0eaa3ef51543890f944771b27069d3e20dafc7f16e25ff9bcbbc62"
+    },
+    "InteractionActionCode.submitSideboard": {
+      "stage": "unported",
+      "signature": "2731edf175085a5e7f08959fc1306e9ee794d3b03cbd1a6f8b90dd5b9cfad77c"
+    },
+    "InteractionActionCode.choosePlayDraw": {
+      "stage": "unported",
+      "signature": "3f340b62864c551874e190d1d3a976bed027a3c2d15b168b41354c70130273e5"
+    },
+    "InteractionActionCode.chooseStartingPlayer": {
+      "stage": "unported",
+      "signature": "80e1d854b2bf4b142eee9d1fb672c97da21f80dd17c3f5766ec00f649b75a721"
+    },
+    "InteractionActionCode.chooseDrawStepPlayer": {
+      "stage": "unported",
+      "signature": "11bbdb33782a3b4d5245dcc81ceda28edd3b3956aea8717abe6dcdef5d370aa5"
+    },
+    "InteractionActionCode.chooseOption": {
+      "stage": "unported",
+      "signature": "a0887e465212eead59977c87baab8d475deee844275f65a41f3c2453ed9e0181"
+    },
+    "InteractionActionCode.submitVoteCandidate": {
+      "stage": "unported",
+      "signature": "6b90247f3020cd8129470cd6878c49965e92ea1bff8cc6747c7dff312554a6ca"
+    },
+    "InteractionActionCode.submitSpellbookDraft": {
+      "stage": "unported",
+      "signature": "40e436d47be639fe9b2b0e9c17ac284d5bbc9b8207704e815c8dd794b1a89e89"
+    },
+    "InteractionActionCode.submitPilePartition": {
+      "stage": "unported",
+      "signature": "32bfde9091db683847639d95414c3389900211d5dcecbd943ec8e910873f1276"
+    },
+    "InteractionActionCode.choosePile": {
+      "stage": "unported",
+      "signature": "b737735d3fab0d2bd2e1f22cdf02f0ecead00401ad5a9e28f0b96dff66779781"
+    },
+    "InteractionActionCode.chooseBranch": {
+      "stage": "unported",
+      "signature": "ea9c3505b6ab4cc852f73249e1952cd0a612b283723cc0cbf37d261351f35fec"
+    },
+    "InteractionActionCode.submitLifeRedistribution": {
+      "stage": "unported",
+      "signature": "0a903db8c667d0590d9af6ca95224892807c356f67ec04f3ad9001763a6c106d"
+    },
+    "InteractionActionCode.chooseDamageSource": {
+      "stage": "unported",
+      "signature": "6806961114374f1c1b5c6d3285d3984d605a567bc29a129c9f715f9cc953eaa5"
+    },
+    "InteractionActionCode.selectModes": {
+      "stage": "unported",
+      "signature": "a70be534fd5726c951afc2892d68691e3ccf8f1bfbefb3789b09a91d887f51cf"
+    },
+    "InteractionActionCode.decideOptionalCost": {
+      "stage": "unported",
+      "signature": "d6675978c1daca9d2666ea03adb56912c636698e50e9a5377909aadda15b65f9"
+    },
+    "InteractionActionCode.chooseAdventureFace": {
+      "stage": "unported",
+      "signature": "3780fc1e32a5e52b8b73163a7ad41232900447478fda65ed6f3edef3f530351b"
+    },
+    "InteractionActionCode.chooseModalFace": {
+      "stage": "unported",
+      "signature": "d61af7eccc655602590e858546cbc4551dae4c57f8f2508fe768f5bb31868b68"
+    },
+    "InteractionActionCode.chooseAlternativeCast": {
+      "stage": "unported",
+      "signature": "a51d3faf147e6ad7370eee6f4c0f0ac93bd693f916d7e6a630b872fdd326e6c4"
+    },
+    "InteractionActionCode.chooseCastingVariant": {
+      "stage": "unported",
+      "signature": "cd8c7184384a987c60c421a7900e4ee94ea52b6eb894690245af91816f6997cb"
+    },
+    "InteractionActionCode.keepAllCopyTargets": {
+      "stage": "unported",
+      "signature": "4acb91f607c9be095698e924fab20f6b37a3068130f79627c3ef33911b52db19"
+    },
+    "InteractionActionCode.choosePermanentTypeSlot": {
+      "stage": "unported",
+      "signature": "c26b26b3de2eaa39a517769d0645a6908a04c53ab9ac4c17292014342738c327"
+    },
+    "InteractionActionCode.activateNinjutsu": {
+      "stage": "unported",
+      "signature": "235f5eb7eccfb3a7303dd70d25a8caa392bc79a7b7737513caee4594779d2b6d"
+    },
+    "InteractionActionCode.castSpellAsSneak": {
+      "stage": "unported",
+      "signature": "4f6e2699f3d038bfebe56ce4b1178ac8ff503f3361d926a721f25811c57da775"
+    },
+    "InteractionActionCode.castSpellAsWebSlinging": {
+      "stage": "unported",
+      "signature": "64b75fab7046df72f182d26c9a23472c43370fccb988df124533e27b59537d03"
+    },
+    "InteractionActionCode.castSpellForFree": {
+      "stage": "unported",
+      "signature": "337b89bf0d207573bf6298ef72564bd162d393443828820859c4ee688ca9ce3c"
+    },
+    "InteractionActionCode.castSpellAsMiracle": {
+      "stage": "unported",
+      "signature": "4104c79af44c58f768466a107f5b1ecdd77ebd94c0159c6921721a353cff797b"
+    },
+    "InteractionActionCode.castSpellAsMadness": {
+      "stage": "unported",
+      "signature": "f46c9894c043094d2329c0f83bad6adf62d65275ed6da93607f92f2099d350dd"
+    },
+    "InteractionActionCode.decideOptionalEffect": {
+      "stage": "unported",
+      "signature": "f5aee2ddb914a0111db99fe772e991477f4f595cb6604f2a3aa0da405c699c6f"
+    },
+    "InteractionActionCode.chooseResolutionOptionalPaymentBranch": {
+      "stage": "unported",
+      "signature": "e1ed948e3f0608d0a87e52e06ccd951cb79547edae3a9ced81375ae590844c1a"
+    },
+    "InteractionActionCode.respondToSpliceOffer": {
+      "stage": "unported",
+      "signature": "e316b5ba165baff7fdcfd0f7ef0ab28487c2f7984ed9a7182bc511aaac77e6e4"
+    },
+    "InteractionActionCode.decideOptionalEffectAndRemember": {
+      "stage": "unported",
+      "signature": "ffd4f39656d7a95511097450294fedd414b87de81415ca9c34939efb01155894"
+    },
+    "InteractionActionCode.payUnlessCost": {
+      "stage": "unported",
+      "signature": "6c9f1da10feebeccf19076b76cfe93a433f58818332af90ef186615d51745792"
+    },
+    "InteractionActionCode.sayPhrase": {
+      "stage": "unported",
+      "signature": "10e0f9333c2b5189c321e45f6d14af87e171a693f1edfed03fc78d8e8ee6a35b"
+    },
+    "InteractionActionCode.chooseUnlessCostBranch": {
+      "stage": "unported",
+      "signature": "14bfdad10131ebffc319d7dce79641e73c16ec6f4829db62d0a5a7f833b1ce81"
+    },
+    "InteractionActionCode.chooseActivationCostBranch": {
+      "stage": "unported",
+      "signature": "5996cf54fdd7a76f0cba3789357bf13950801a68ddb49ac4f15450a120840f8c"
+    },
+    "InteractionActionCode.payCombatTax": {
+      "stage": "unported",
+      "signature": "db9f5bdb2bde9a5539562a57919875931f63df5cdddd2c4513e5e2b13efce164"
+    },
+    "InteractionActionCode.chooseRingBearer": {
+      "stage": "unported",
+      "signature": "67605ea1b1c607994499b2dea9a81e2d6ee3efc7e1b70a2037f1ad163d6fedc2"
+    },
+    "InteractionActionCode.choosePair": {
+      "stage": "unported",
+      "signature": "e7e2f47966999bebb24d89d77d71383774d21e0e579f6494f2302771d8e52a6c"
+    },
+    "InteractionActionCode.chooseDungeon": {
+      "stage": "unported",
+      "signature": "1f731267619693cf64a5c6cbfc1133b5b780688d8d4af6221d4779899e9f9ba1"
+    },
+    "InteractionActionCode.chooseDungeonRoom": {
+      "stage": "unported",
+      "signature": "25686356eee6127b6d41ee1c406151a0eb7b1c4d526c6aa2e06b27bc9223c3d8"
+    },
+    "InteractionActionCode.unlockRoomDoor": {
+      "stage": "unported",
+      "signature": "71715049d1dfd0bbdaeb5a86b35ddeb895f3fd94b89868e3222b18abe2208e4e"
+    },
+    "InteractionActionCode.rollPlanarDie": {
+      "stage": "unported",
+      "signature": "85cc42784c15fe4c95ef3ec7cd9278dc7dac3921da889d0a8b46dcef9b1f95c6"
+    },
+    "InteractionActionCode.chooseRoomDoor": {
+      "stage": "unported",
+      "signature": "15695bb6ee5133e01281b310a2f34f48441a56c1e1722b5b8898ae5a8fccf768"
+    },
+    "InteractionActionCode.tapForConvoke": {
+      "stage": "unported",
+      "signature": "7d11e3320636c80e21a14e3fe1913459d90d41c9382039e62063a964522f3bc3"
+    },
+    "InteractionActionCode.harmonizeTap": {
+      "stage": "unported",
+      "signature": "43fdddfe786e7c39afdb93133e980f23075ea31361180dca3e4feffd8593d877"
+    },
+    "InteractionActionCode.chooseSecretAgendaNames": {
+      "stage": "unported",
+      "signature": "857a0613fea51779c71e29ad8ac637afe16d9b04cf03611e66dcc3d8a59bb54c"
+    },
+    "InteractionActionCode.declareCompanion": {
+      "stage": "unported",
+      "signature": "41f3762f9b74e0d61372b241c07feb19dc0b061a48506b395ca03edbe20885a0"
+    },
+    "InteractionActionCode.companionToHand": {
+      "stage": "unported",
+      "signature": "7721e7f6535351ba08b53bc8e8cc6374e27150493c880508b8a2d936200b277f"
+    },
+    "InteractionActionCode.discoverChoice": {
+      "stage": "unported",
+      "signature": "f9c5dba14f9f0625e4c00f1482e1e631f97939ab5feb28100f938bc8cb852717"
+    },
+    "InteractionActionCode.graveyardPaidCastChoice": {
+      "stage": "unported",
+      "signature": "0225abc120cb85efeb7653615bf009f9c817f192eb5dd71c56f749b038c38cc0"
+    },
+    "InteractionActionCode.cascadeChoice": {
+      "stage": "unported",
+      "signature": "35eea8e8ae9c9abfe60e2293294ce1bc96c72c56f4e598162acc7f9e2d314a18"
+    },
+    "InteractionActionCode.rippleChoice": {
+      "stage": "unported",
+      "signature": "dae770f9ca146c7eca119b59b9b3067c5e4049b370fb00c90deee91dae1dac0a"
+    },
+    "InteractionActionCode.freeCastWindowChoice": {
+      "stage": "unported",
+      "signature": "3200f6cf6e8d54afc00b99f9a7c85192c22702aac261b44bb9646cf36fe0313a"
+    },
+    "InteractionActionCode.chooseTopOrBottom": {
+      "stage": "unported",
+      "signature": "0f04dc99de49a4677a2aaf32a700aee41f137cc8f30e1262f3996c7f42fcf762"
+    },
+    "InteractionActionCode.chooseMutateMergeSide": {
+      "stage": "unported",
+      "signature": "853c77ef43fd4d2babac73bbdaeecbcfa61720e4771eb213c44670e9e152cf2e"
+    },
+    "InteractionActionCode.cipherEncode": {
+      "stage": "unported",
+      "signature": "1f45b7af498e201fb23efeb13398937e2e84a603de12b18507526027d17a76d0"
+    },
+    "InteractionActionCode.chooseLegend": {
+      "stage": "unported",
+      "signature": "6606964a15a3aa1dd93971b23b9a7cabac88e698d013f5d751a198430c12806f"
+    },
+    "InteractionActionCode.chooseBattleProtector": {
+      "stage": "unported",
+      "signature": "ef277b1cdb68a9c53bb63b923060c1c4fd78e451374b5a61f1e3d2e02ff8458b"
+    },
+    "InteractionActionCode.setAutoPass": {
+      "stage": "unported",
+      "signature": "99ebf521c18a5fcd3bfca009707089aff12aacf212516c7df3a6756513c6fadb"
+    },
+    "InteractionActionCode.cancelAutoPass": {
+      "stage": "unported",
+      "signature": "4d7e0845ef93e75903287ee04eb2ca686b4473e6cd74f02871859e3a7a5a4017"
+    },
+    "InteractionActionCode.setPhaseStops": {
+      "stage": "unported",
+      "signature": "6dd6d5336242c5dd29aef2b96e3737c78aa19df621e7b6bb2d2783c24eddca2c"
+    },
+    "InteractionActionCode.setPriorityPassingMode": {
+      "stage": "unported",
+      "signature": "6c39b9f73e63f42716ede4f4cfa29b1d038c430711b37431d47b31b50209028a"
+    },
+    "InteractionActionCode.setPriorityYield": {
+      "stage": "unported",
+      "signature": "fcf39232c917ee53f9ff8bd5c72d64dbfdbc8825356d2d500eaaff5d9a6f43a5"
+    },
+    "InteractionActionCode.setMayTriggerAutoChoice": {
+      "stage": "unported",
+      "signature": "3c6a160462ada5f7934a5e90a59ddaf63d08373f5c9318ab67c1479acf49c17b"
+    },
+    "InteractionActionCode.setTriggerOrderTemplate": {
+      "stage": "unported",
+      "signature": "46266b987ec574d2175ea2ba12caa2c0e05498e45a1b686f7de7f89f415229d2"
+    },
+    "InteractionActionCode.assignCombatDamage": {
+      "stage": "unported",
+      "signature": "700805b36a56e6a455624147cc85d47a687b193a0084d6aa2a68d91517434a95"
+    },
+    "InteractionActionCode.assignBlockerDamage": {
+      "stage": "unported",
+      "signature": "920419114ec0a0e660be8992d91cc3ce8380318155bd3808c80defafe02569c6"
+    },
+    "InteractionActionCode.distributeAmong": {
+      "stage": "unported",
+      "signature": "a0b1c0518fdeb8a6b2bfdc283689c2090b0abf4bf033083f8207de046a1aa8b9"
+    },
+    "InteractionActionCode.chooseCounterMoveDistribution": {
+      "stage": "unported",
+      "signature": "af1a9a9c1c009726b90bfe0ec3fa1c92eb11e9b7827e6b82c3d8afd4f9e479de"
+    },
+    "InteractionActionCode.chooseCountersToRemove": {
+      "stage": "unported",
+      "signature": "8d406b45f29424b478acbcaacfbd443d813e1151f00aae7aa33b67ad4ae8fe07"
+    },
+    "InteractionActionCode.submitPayAmount": {
+      "stage": "unported",
+      "signature": "9088a88293e51455f1aa3274a2bc5450e52bccb397968952d97953b8eb7dac38"
+    },
+    "InteractionActionCode.retargetSpell": {
+      "stage": "unported",
+      "signature": "805c6fed5d17f5006620f160be6930fea0be7f9b9a2441d25fcf5cd897bc249c"
+    },
+    "InteractionActionCode.learnDecision": {
+      "stage": "unported",
+      "signature": "405a5a3576225d74a7a62f506a9dc7ad1d46164eaf771e1f360aef2445031010"
+    },
+    "InteractionActionCode.selectCategoryPermanents": {
+      "stage": "unported",
+      "signature": "318de0a94368c6fb802de809f6922bedb1414dea1b41351b7753114694cfcfea"
+    },
+    "InteractionActionCode.chooseKeptCreatures": {
+      "stage": "unported",
+      "signature": "6d5c93ead2c6ef2e33fcef1fe4d8282041bd9bb201dfc10d3db33b7b96d608bc"
+    },
+    "InteractionActionCode.chooseKeptPermanents": {
+      "stage": "unported",
+      "signature": "8157d37af32ece1f9bcf5da6a6ac9bf08f51899fdca1c82e2712d698aa475d89"
+    },
+    "InteractionActionCode.chooseX": {
+      "stage": "unported",
+      "signature": "4eb21e4c0f10de78463c9bb18ff1739aa61f20a679da6d6b963717dc4c2b39e1"
+    },
+    "InteractionActionCode.submitPhyrexianChoices": {
+      "stage": "unported",
+      "signature": "2faff5b5781829aa21457151957f44f8d54cfd19fe6d73cc3aa4842e6a3a6ab6"
+    },
+    "InteractionActionCode.chooseManaColor": {
+      "stage": "unported",
+      "signature": "62b1a204b98c08b6e56f0cbaaa421f382893c444bd0a4b852422a57f4a211e8a"
+    },
+    "InteractionActionCode.payManaAbilityMana": {
+      "stage": "unported",
+      "signature": "a8264b373c3fb94e5d8dcd89dd40ff094b1fd6f07f3f6de7eebf1feb21a4506a"
+    },
+    "InteractionActionCode.castPreparedCopy": {
+      "stage": "unported",
+      "signature": "f97ddf1d79651e2236b2de79c9afd5f7047db9189ac30a7ea167d04c7547a6be"
+    },
+    "InteractionActionCode.chooseSpecializeColor": {
+      "stage": "unported",
+      "signature": "5ed1afe07fbf753aa20b830e48efbfa3e0680a24d1cc5ec4d9358e24af705559"
+    },
+    "InteractionActionCode.castParadigmCopy": {
+      "stage": "unported",
+      "signature": "2aac8519f6d0208b7fdacd4a5ad805f503e15408235d18ea2a07ff35090fd92b"
+    },
+    "InteractionActionCode.passParadigmOffer": {
+      "stage": "unported",
+      "signature": "a18230b4bb15d9297c3550aaea820ab65207379f08be20e9a4cf011e41e3e1a2"
+    },
+    "InteractionActionCode.grantDebugPermission": {
+      "stage": "unported",
+      "signature": "c30468e0f312aa482acb657f8f578c3262229c78b7f583ba4f0ea261f21705a1"
+    },
+    "InteractionActionCode.revokeDebugPermission": {
+      "stage": "unported",
+      "signature": "29a8e9188ba56a78d29e3c0f0afdd3636a8951605ca0cda32f69fbe8c1bd0495"
+    },
+    "InteractionActionCode.concede": {
+      "stage": "unported",
+      "signature": "bb16909495c51717a683888d0c2d34d3264bb3552c505661cd3a69185025866a"
+    },
+    "InteractionActionCode.declareShortcut": {
+      "stage": "unported",
+      "signature": "f09f2de168f2b3b0b3d727c2706c0629fb1e289fb7b4823006bb5b64699890b2"
+    },
+    "InteractionActionCode.respondToShortcut": {
+      "stage": "unported",
+      "signature": "1debc23da52f28fef7b9c1f46ece7619599dbc2537efae9cca1cd6b24959f938"
+    },
+    "InteractionActionCode.declineShortcut": {
+      "stage": "unported",
+      "signature": "c752f77249ded07af364280b26cc0c8bdb09ae9ec0d451afdd6c126689d44e07"
+    },
+    "InteractionActionCode.precastCopyShortcut": {
+      "stage": "unported",
+      "signature": "9cc7526b30f2e1e94e33a733c76c491cd8674492ef2674aa36999d1f399a3b2c"
+    },
+    "InteractionActionCode.endContinuousEffect": {
+      "stage": "unported",
+      "signature": "9b0c109ff438a448c77e5559dafe9be4ef366098fd95aa4674c734189c52cc80"
+    },
+    "InteractionActionCode.unAction": {
+      "stage": "unported",
+      "signature": "108cfa5e3561cd52386f23957346251bb4bbef25d668b9b9c1ca7714f54ccaf9"
+    },
+    "InteractionActionCode.debug": {
+      "stage": "unported",
+      "signature": "2c5943c559a125bf3745c6dc0e019944c34298b0b7a375763414965ed6b7be5a"
+    },
+    "InteractionRoleCode.source": {
+      "stage": "unported",
+      "signature": "073171f7f5e1438ae632cb252bda87d19e1bfab1a0ba309e91bdd645886f24ea"
+    },
+    "InteractionRoleCode.candidate": {
+      "stage": "unported",
+      "signature": "6201e275c993fded1b6a1b7b64f106686c702d9fdff8af32b560aad5d781015c"
+    },
+    "InteractionRoleCode.partner": {
+      "stage": "unported",
+      "signature": "82b5f96f9efac3afeb6b362260d2a7d9a7a26b0c8fcd11212aac5ea0dfe001a1"
+    },
+    "InteractionRoleCode.attackTarget": {
+      "stage": "engine-tested",
+      "signature": "03e32802ab33497f8891c454bd304e64b2d543a604158d36cd72eee3317c55bf",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
+    },
+    "InteractionRoleCode.target": {
+      "stage": "unported",
+      "signature": "aa962f43aa13b734bd1704f05204720de1c69a6c1a3969fd131c78c6240e7f57"
+    },
+    "InteractionRoleCode.paymentMode": {
+      "stage": "unported",
+      "signature": "f2e4bc350b3560ff9ff615c2cfcc99fc876f17d951101c45fb187a7401364d04"
+    },
+    "InteractionRoleCode.abilityIndex": {
+      "stage": "unported",
+      "signature": "a17cfdd0800148bb8f3dfc8cc06fe7d44fea5612724a5848b44ac3df8e516fce"
+    },
+    "InteractionRoleCode.attacker": {
+      "stage": "engine-tested",
+      "signature": "a5d32fbe5c8e73d538d74b060900746bf9004c4843ecb0b06b1b6eeeb0b368c0",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
+    },
+    "InteractionRoleCode.bandCount": {
+      "stage": "unported",
+      "signature": "401b0140db3b8a85b5395a5fbaf998a6b21f31139f0cc4d7201029a1ccc995d4"
+    },
+    "InteractionRoleCode.blocker": {
+      "stage": "engine-tested",
+      "signature": "75397267672b48a0d8fead1b43b54c0875debb0c9bf077866fb081a96930fb46",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
+    },
+    "InteractionRoleCode.blocked": {
+      "stage": "engine-tested",
+      "signature": "7b92de7d08814ff2863dbd0239cdcb3cd107364ebf588b5d95693527f066f106",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
+    },
+    "InteractionRoleCode.untap": {
+      "stage": "unported",
+      "signature": "0a62d16876881c13d58da8dee9e14ed3babc25144ebd1b03c7a652ee748c64f5"
+    },
+    "InteractionRoleCode.exert": {
+      "stage": "unported",
+      "signature": "6cae7d4e486eaa25aecb290ff8beddff2e63bae5cb7170542d8f554af650e097"
+    },
+    "InteractionRoleCode.enlistTarget": {
+      "stage": "unported",
+      "signature": "d38f48ed1f107a4b5ca56238fee9cbed15b101e28b15f26713a7557c620173bf"
+    },
+    "InteractionRoleCode.enlist": {
+      "stage": "unported",
+      "signature": "934f878b1bc4c90c2658b926edc9f639ef0a15073b7d92e425679dce04bca5fe"
+    },
+    "InteractionRoleCode.opponent": {
+      "stage": "unported",
+      "signature": "50f9c7c948c76e0b50105fc586243606340e53c63efa3b343bf2b084081ab697"
+    },
+    "InteractionRoleCode.assistPlayer": {
+      "stage": "unported",
+      "signature": "1ea2490e97dc2df31c1310785fa08fd457073d30c1f034c2695bab12e53f00f0"
+    },
+    "InteractionRoleCode.assist": {
+      "stage": "unported",
+      "signature": "9c23a326e32873be10e6eca98a6dfd23a34dc5fa5ae046197e3b830fcc478641"
+    },
+    "InteractionRoleCode.genericMana": {
+      "stage": "unported",
+      "signature": "31d2303a94e8f0a5ecb0ada9983f3a8a14192bd645c1067d4770c31a879a12b8"
+    },
+    "InteractionRoleCode.mulligan": {
+      "stage": "unported",
+      "signature": "7bf5dfbd14f1a6f68a5bb3f59548937a4bc47b6b4451c109e60bef7910b08840"
+    },
+    "InteractionRoleCode.serumPowder": {
+      "stage": "unported",
+      "signature": "140e743492b44ffc8b60f2cc216601ec3f1318d722e85c036e9c74c5a786a768"
+    },
+    "InteractionRoleCode.handCard": {
+      "stage": "unported",
+      "signature": "75dee9d1f863961c5510b5059b5a7145137790741e77109d1a272f3ffe8cff64"
+    },
+    "InteractionRoleCode.selected": {
+      "stage": "unported",
+      "signature": "0aa14d7b22e6bcd9e22f140cc40b82f65e87143e5f5eb4e264ae6cdee26c33ec"
+    },
+    "InteractionRoleCode.counterSource": {
+      "stage": "unported",
+      "signature": "ce083eb242979024cc1c4d1a3aae0c897095a094fe96e61e4cedcb9aad2eb0a3"
+    },
+    "InteractionRoleCode.counterType": {
+      "stage": "unported",
+      "signature": "7ad8a653aa51be0cb9fc70cf24623029041dcc8045d7d6c6055be17b181be0a0"
+    },
+    "InteractionRoleCode.amount": {
+      "stage": "unported",
+      "signature": "bf8be0777c7b38dfae01bc3f63a8b0a6e34481f9ef8fbec6a68f07f5f3a8baec"
+    },
+    "InteractionRoleCode.coinFlipIndex": {
+      "stage": "unported",
+      "signature": "9a0cef43e5ba1004c21a7a127f728f1643a577f5b50fe027cfa2334986b0f8b1"
+    },
+    "InteractionRoleCode.sideboardIndex": {
+      "stage": "unported",
+      "signature": "ce7ff46db6a8c69dc0b7708ee7da0b2055507ad2d4f7d9dda2de68d92e7d3d36"
+    },
+    "InteractionRoleCode.faceUpExile": {
+      "stage": "unported",
+      "signature": "5150672b01f76a2adad30ae1654718a9fed726b860752e43b78c6d9eaff475d9"
+    },
+    "InteractionRoleCode.optionIndex": {
+      "stage": "unported",
+      "signature": "1cee4f3ef822e4d6691ec77a5a64280b736108949f31e39cab6125d06de0df7b"
+    },
+    "InteractionRoleCode.triggerIndex": {
+      "stage": "unported",
+      "signature": "345ecb2700ecba0b68104422cf89529e50482882e6533db71c980d5da43e493c"
+    },
+    "InteractionRoleCode.crewMember": {
+      "stage": "unported",
+      "signature": "cbcc6281add4a5777095e58e0b9f71a0a36409860ec4e2edba553cd844aafa33"
+    },
+    "InteractionRoleCode.stationCrew": {
+      "stage": "unported",
+      "signature": "94083e550ff97a1e22ba71a0626b21a1b31a1c47ca03ac9d07482ebca9d13657"
+    },
+    "InteractionRoleCode.x": {
+      "stage": "unported",
+      "signature": "ba2df4903a2c14e86dc3bcca58911b44ac1d2514b7227bf6eb08cfb978f55a1b"
+    },
+    "InteractionRoleCode.mainCard": {
+      "stage": "unported",
+      "signature": "96d8c7511678adcfeb317e5c3a10d8b21824408d2491e9a3c199227ebdab0bfc"
+    },
+    "InteractionRoleCode.sideboardCard": {
+      "stage": "unported",
+      "signature": "c75b49db6a274ca49ee5a5249eabc5158b9dfeaaa0939bf736245573c853525c"
+    },
+    "InteractionRoleCode.playFirst": {
+      "stage": "unported",
+      "signature": "8bbbb1a46def9531d4d60986d5996ba36c882f5778b7c5e13f05657ed341471e"
+    },
+    "InteractionRoleCode.option": {
+      "stage": "unported",
+      "signature": "b5d06eaf7dffaaf90eae33c8f53207ec2af2940f01b8fd128a68518079b817de"
+    },
+    "InteractionRoleCode.candidateIndex": {
+      "stage": "unported",
+      "signature": "7d5677534a5f15560773eb7d101ccaf67388b817ec7e65a584e02a8a11452cb5"
+    },
+    "InteractionRoleCode.cardName": {
+      "stage": "unported",
+      "signature": "14641607ccbd57539e42af928eef604382051658368fdee6ff9f06c3e4527cbf"
+    },
+    "InteractionRoleCode.pileA": {
+      "stage": "unported",
+      "signature": "586a9c644d717df04789f567c607b5322678394f30654087dd94477c8c2b889a"
+    },
+    "InteractionRoleCode.pile": {
+      "stage": "unported",
+      "signature": "fda74e09b22c992d32df6e2b63e040856a29389bb8d9902bfcb981974dab203d"
+    },
+    "InteractionRoleCode.modeIndex": {
+      "stage": "unported",
+      "signature": "9c8f021756817e133ea421400e5867032ed35d4fd6b1090b202ca00e4a289256"
+    },
+    "InteractionRoleCode.pay": {
+      "stage": "unported",
+      "signature": "08ff0df794e6bfb3eccfdc70bcd6c8b8c5e2b1afd6abdb73cc4cc62fd95a7ce9"
+    },
+    "InteractionRoleCode.face": {
+      "stage": "unported",
+      "signature": "389e28b727e1e13373a6f09b0ac435ce19859bd6e65b1f077fdac2fabc51841f"
+    },
+    "InteractionRoleCode.castCost": {
+      "stage": "unported",
+      "signature": "feabcdd34783af14f74a60bf8ee95d5666f26fa3b443b880c1a8b446734cc04a"
+    },
+    "InteractionRoleCode.permanentType": {
+      "stage": "unported",
+      "signature": "690b02e37913ffd96717e994acfc981a52d32372e4d10b8d9eeb8b20815447a5"
+    },
+    "InteractionRoleCode.returnCreature": {
+      "stage": "unported",
+      "signature": "f19025eb9e47c3e38eb24eb5fd58cfb45be1f527a74d0bfa66e1727c0f3ca847"
+    },
+    "InteractionRoleCode.permissionSource": {
+      "stage": "unported",
+      "signature": "6ba07d66ac9a75f7f24347b9b6d7d7920cd14ed14d4da3da20a3befbf64dbdc9"
+    },
+    "InteractionRoleCode.accept": {
+      "stage": "unported",
+      "signature": "2faed1418d56b08b21a2d29fdac2030e7e87272342c23a144a4d52554c23a182"
+    },
+    "InteractionRoleCode.spliceCard": {
+      "stage": "unported",
+      "signature": "7af9ef64d1628892424df63fefa73c9d05f2a7730ca3d8a2de717e6ccfc66e1a"
+    },
+    "InteractionRoleCode.splice": {
+      "stage": "unported",
+      "signature": "e747f504a8208398825005179ac855e6f6f6964ebd3fc7ef8532242985994857"
+    },
+    "InteractionRoleCode.choice": {
+      "stage": "unported",
+      "signature": "a5b7bf5479b9deadc22c17d106268f65a5010da7d852d45b75e0fd36d4c714cf"
+    },
+    "InteractionRoleCode.costBranch": {
+      "stage": "unported",
+      "signature": "15907eb2eb4dc5e88df009751b25544b58f10e2273e39152a19d43e738f5c259"
+    },
+    "InteractionRoleCode.costBranchIndex": {
+      "stage": "unported",
+      "signature": "cb52e796b78dd2d605a1ff027bb5718897ca2ca9f4415a3fe88717daa18b0333"
+    },
+    "InteractionRoleCode.pair": {
+      "stage": "unported",
+      "signature": "57a2ce1ae32f877cd5611ed1f845a3a225682617d27e9c65e80d3b3ebe5ccb11"
+    },
+    "InteractionRoleCode.dungeon": {
+      "stage": "unported",
+      "signature": "fa91629af8d2220d9be61aa10bfc78e798e3e317ddd99f8c9b8faffdfee1ad99"
+    },
+    "InteractionRoleCode.roomIndex": {
+      "stage": "unported",
+      "signature": "abc47b9870b482e626ce68ca0c9670471434947e0571fbcf44f2edd1547b0df8"
+    },
+    "InteractionRoleCode.door": {
+      "stage": "unported",
+      "signature": "02737b7a3942e1c592dbaca2b7d7409b43866ce4934fb8f4901f6399103629c4"
+    },
+    "InteractionRoleCode.operation": {
+      "stage": "unported",
+      "signature": "063bd51742f1ca8f53066539d5ff51551e71684917181d906c49789759c4bfff"
+    },
+    "InteractionRoleCode.convokeMana": {
+      "stage": "unported",
+      "signature": "ddc9be6e5ec9c8ea11e571ab2a2cecec3820372e1f6105c53482fcd4c06f8e86"
+    },
+    "InteractionRoleCode.harmonizeCreature": {
+      "stage": "unported",
+      "signature": "7cfae3c3c2001c3eed997222d3b7f65ff6d37b453221d64bc48e021200798e1d"
+    },
+    "InteractionRoleCode.harmonize": {
+      "stage": "unported",
+      "signature": "95d64ab31c7d1cdcbe8a828387a5a81a1684898fa4d6c3d4224c5d6d2fe61ec5"
+    },
+    "InteractionRoleCode.companion": {
+      "stage": "unported",
+      "signature": "0978e8f42bd8641add6bb4ef8369fdea63bdd4e7cd3e2eaff707f60789eade79"
+    },
+    "InteractionRoleCode.castChoice": {
+      "stage": "unported",
+      "signature": "285011c7e27b583d945b3e55b8366c20fbe8b6cee9236f06c27988f0c69e3141"
+    },
+    "InteractionRoleCode.castCard": {
+      "stage": "unported",
+      "signature": "df9d9b03b6b86dabee63a74326dafc83f9b07576f82a3963429ea03ff86e9eca"
+    },
+    "InteractionRoleCode.placement": {
+      "stage": "unported",
+      "signature": "e4e74d8e2c660c422d059cb14d592e6e34d111452b92f69cc6b27830f2555fac"
+    },
+    "InteractionRoleCode.mergeSide": {
+      "stage": "unported",
+      "signature": "433bec22f72e83618081751b7571860c7cf7d41c6092b6d35c95dd248646e97a"
+    },
+    "InteractionRoleCode.encodeCreature": {
+      "stage": "unported",
+      "signature": "57245fd2b8ecd0e8946423297c1245a637b02f46c3e4d0ee66f6c14878cec9a8"
+    },
+    "InteractionRoleCode.encode": {
+      "stage": "unported",
+      "signature": "a6938a88b504a679c0a76d2adb0a541b6b5194ffc54935f2eaf9f1b0b49b1e5e"
+    },
+    "InteractionRoleCode.defender": {
+      "stage": "unported",
+      "signature": "0b38584f91f20cb934fb241929e334fcce7cb6ca5471f3949e0b500246551031"
+    },
+    "InteractionRoleCode.protector": {
+      "stage": "unported",
+      "signature": "217e8e3d55238f5e27d7a9d57adc1c622aaa0501b984d75d942c118f83584c36"
+    },
+    "InteractionRoleCode.assignmentMode": {
+      "stage": "unported",
+      "signature": "cd78aea865d732f9bd39a3087d4426342784e58ecf588bc3f23b4e4ff4a03786"
+    },
+    "InteractionRoleCode.damageTarget": {
+      "stage": "unported",
+      "signature": "e187c04d4b05237c93240f496521c950ae8ecb5d432ae527b8c5c35f40cbbba4"
+    },
+    "InteractionRoleCode.damageAmount": {
+      "stage": "unported",
+      "signature": "53338fe71cc141283cc6fcdd4100339a0818b091a78afa537b97ed4b92d3ea61"
+    },
+    "InteractionRoleCode.trampleDamage": {
+      "stage": "unported",
+      "signature": "3548d57f777724e34c5c100624fb137b54b4e43771a1857d78e1891e8cdc8c6a"
+    },
+    "InteractionRoleCode.controllerDamage": {
+      "stage": "unported",
+      "signature": "fb6ab69809febd7dda2fb0a5b707e1bab162d55bdfde537746f0cfb570d942df"
+    },
+    "InteractionRoleCode.destination": {
+      "stage": "unported",
+      "signature": "8ca02f1b3648d719e72177377f8172de982e6e4d865d755970f30498f96e2ff8"
+    },
+    "InteractionRoleCode.discardCard": {
+      "stage": "unported",
+      "signature": "fd8d06a4642d4f44783041aaba4dbe70d46631232141169b11d3f3cfcb8cd765"
+    },
+    "InteractionRoleCode.learn": {
+      "stage": "unported",
+      "signature": "971ddecf3bcbe80ffb15de122195173f977c3dcf084b9210469dd18bfd4ebe0d"
+    },
+    "InteractionRoleCode.category": {
+      "stage": "unported",
+      "signature": "de46a45ced4697015845d3f118403fe727f9bb926139ef920a5832f8e96b7274"
+    },
+    "InteractionRoleCode.kept": {
+      "stage": "unported",
+      "signature": "4cb7a5ce5c08a57513438c0de18bb935ec68aba9f3871778a6471373aee1c301"
+    },
+    "InteractionRoleCode.phyrexianPayment": {
+      "stage": "unported",
+      "signature": "e56eb83f9d4f980a5df3e2e779c090bd6efd350ac1801e9fa59fd408fdbed7fb"
+    },
+    "InteractionRoleCode.manaChoice": {
+      "stage": "unported",
+      "signature": "a7629787f3629b3a9070403244280a72f05ccc72fafc2b6bd7a080e154d4fc9b"
+    },
+    "InteractionRoleCode.count": {
+      "stage": "unported",
+      "signature": "cc3ec73cd71163b2b0ee5faeb2a908226ac15c35c7207d9a626e63ccc47f0ffa"
+    },
+    "InteractionRoleCode.manaPayment": {
+      "stage": "unported",
+      "signature": "34c7e0fb82017cde6e1c0cb6a1be6c7218e7ecf4d63a3ee36d7a5b07051814e6"
+    },
+    "InteractionRoleCode.producedMana": {
+      "stage": "unported",
+      "signature": "76d6d0d0b57d3cf7d8981d8415811e7a727a22c71c4561ec0b8207558a9ef970"
+    },
+    "InteractionRoleCode.color": {
+      "stage": "unported",
+      "signature": "eda122f3347c4837993bc2c6951ec47ee262124d865676f7c97f2f01d84137ee"
+    },
+    "InteractionRoleCode.player": {
+      "stage": "unported",
+      "signature": "97f5db6e7163a5448a294d359ef9d598ccfe2779a185d9e82ba5474bfa601fc8"
+    },
+    "InteractionRoleCode.castingVariant": {
+      "stage": "unported",
+      "signature": "eb9a37e07913ad4d57ab969be89e7cc7ec5fde98e42b692586064383524c9b6c"
+    },
+    "InteractionRoleCode.mode": {
+      "stage": "unported",
+      "signature": "b6d5c2c378457da0413ba54385a563ca5e39b791f308a1871a69bbc84e45d947"
+    },
+    "InteractionRoleCode.modeCost": {
+      "stage": "unported",
+      "signature": "c845bbb4b24027424b56ecebe3c3b47ae2a8d4b67bdb5ed150da5a667fb58dd7"
+    },
+    "InteractionRoleCode.castingCost": {
+      "stage": "unported",
+      "signature": "ce6c048c25d7ebe47eae161d9eb85917bf30d250042b5d884aed1336447f4654"
+    },
+    "InteractionRoleCode.voteOption": {
+      "stage": "unported",
+      "signature": "fbf116bde84be1508753575957da800227b001522a70d339fdf0c701ea4816b1"
+    },
+    "InteractionRoleCode.voteCandidate": {
+      "stage": "unported",
+      "signature": "0967e75f97071ee8434355a41cdad0a8f0bd3525b53d71dd87c197089af5db70"
+    },
+    "InteractionShortcutResponseCode.propose": {
+      "stage": "unported",
+      "signature": "b6a91f60a335157c252542f12a5fb513c001b3d74553e0f4216a2de18792370a"
+    },
+    "InteractionShortcutResponseCode.accept": {
+      "stage": "unported",
+      "signature": "2faed1418d56b08b21a2d29fdac2030e7e87272342c23a144a4d52554c23a182"
+    },
+    "InteractionShortcutResponseCode.decline": {
+      "stage": "unported",
+      "signature": "cfb718cd193c6572cb461e56be5c4c798d50adcc17b7cb89e31e9f492377efb0"
+    },
+    "InteractionShortcutResponseCode.shorten": {
+      "stage": "unported",
+      "signature": "086e010909d020008ff8f61770715a4ed435450f4d7b6b971571c8fdf87d3975"
+    },
+    "InteractionPresentationSurface.summary": {
+      "stage": "unported",
+      "signature": "910017ccffe0a42842e68579ee8f89f138631a7c032288335778b8e7d4459c8d"
+    },
+    "InteractionPresentationSurface.action": {
+      "stage": "unported",
+      "signature": "980dda25a868d4e806012fa5b1807aba55db8c7e46f65839b84f8beb8205051d"
+    },
+    "InteractionPresentationSurface.player": {
+      "stage": "unported",
+      "signature": "a0bb6d172ff02832c53959fb8c40a0a2289962b4a80c1874554b472043c50786"
+    },
+    "InteractionPresentationSurface.object": {
+      "stage": "engine-tested",
+      "signature": "aa7b515ed7417f22ac1f0df3e34373815d8b13785001361d33a5f2b5ce0abda7",
+      "evidence": [
+        "client-svelte/tests/discard-flow.spec.ts"
+      ],
+      "note": "Only visible candidate objects in the tested cleanup choice."
+    },
+    "InteractionPresentationSurface.zone": {
+      "stage": "unported",
+      "signature": "3e1af07e0216e940616bcbdf6dd4806b608ce89041d6b1484e16b26801aef371"
+    },
+    "InteractionPresentationSurface.value": {
+      "stage": "unported",
+      "signature": "54cd4c40427b19c67b6d9597422951be5627af821168c08d13319ee1f7ba28fb"
+    },
+    "InteractionPresentationSurface.selection": {
+      "stage": "unported",
+      "signature": "971e5a582d512a1ce17d9b4734492b26a21caacbf9bd91975d97c989ae998092"
+    },
+    "InteractionPresentationSurface.amount": {
+      "stage": "unported",
+      "signature": "afb490a567c99fb57b20991014a7e03c0008907a76042f2100fd4ac61d1eb8d6"
+    },
+    "InteractionPresentationSurface.mana": {
+      "stage": "unported",
+      "signature": "0dc52a35b80ae32c0b72b1b3b8dffe12e8e8d6ba2d7ef5bc2753f513e2a8b800"
+    },
+    "InteractionPresentationSurface.counter": {
+      "stage": "unported",
+      "signature": "6e81cae020f5d83e16213897ba552cc1492a302500121cf20096c7624f37065a"
+    },
+    "InteractionPresentationSurface.shortcutResponse": {
+      "stage": "unported",
+      "signature": "2608cac5f1103bc7aef84f38f15e6123c438bde57b59e035030a48810683ac83"
+    },
+    "InteractionChoiceStatus.available": {
+      "stage": "engine-tested",
+      "signature": "8a21024f0ca8a8577b916ae4af2b6ffeb2f5bd7e33d561e9a4f65c1764e67d06",
+      "evidence": [
+        "client-svelte/tests/discard-flow.spec.ts"
+      ],
+      "note": "Only available cleanup candidates; rejected candidates fail closed."
+    },
+    "InteractionChoiceStatus.rejected": {
+      "stage": "unported",
+      "signature": "c12fe1877aced4d6e9dd17f1100d8dce56730c8ede3f657fc63a03c7a8bfbffd"
+    },
+    "InteractionChoice.$shape": {
+      "stage": "unported",
+      "signature": "b6e060082f91e824cccff71a442c94e23243aea99d276aaaaa7c05a75358a2f1"
+    },
+    "InteractionGroupConstraint.$shape": {
+      "stage": "unported",
+      "signature": "79778d7b33f15f02d539f4fea2ee40491307721dac4a8f23bc6f16d0e324b518"
+    },
+    "InteractionRelationConstraint.$shape": {
+      "stage": "unported",
+      "signature": "f56e19c8d279e2c814ae1e0b12e26366ccdfc05c9aee7a2fac3ac462ab858332"
+    },
+    "InteractionRelationSourceConstraint.atMostOne": {
+      "stage": "engine-tested",
+      "signature": "6546dd1577f8a590e2893f76c1a9f003e8c148b7aa2f9d6c269447df5f18af91",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React."
+    },
+    "InteractionRelationSourceConstraint.engineValidated": {
+      "stage": "engine-tested",
+      "signature": "33103afd777b43223b1e52be3a897728766d07187e153b82535c99c2a1a3e071",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts",
+        "client-svelte/src/lib/choice/blockSelection.test.ts"
+      ],
+      "note": "Solo bloqueo sin requisitos: una relaci\u00f3n 1 contra 1 en PHASE_WARFARE_BLOCK=1; borrador y habitaciones originales, sin bandas, multibloqueo ni comparaci\u00f3n React."
+    },
+    "InteractionDamageAssignmentMode.normal": {
+      "stage": "unported",
+      "signature": "82fbb169e798324839513347c048ecc9c91a6574588e1760f13d6b9650c328bf"
+    },
+    "InteractionDamageAssignmentMode.asThoughUnblocked": {
+      "stage": "unported",
+      "signature": "1b7644549954b67fcdb3f781098a16b169ce4387a747c8dc07ecc1001806f69d"
+    },
+    "InteractionShortcutCountSpec.fixed": {
+      "stage": "unported",
+      "signature": "03ebcd62c778b8e070e153f8ea7b4ee3910c5fe806f0f60276fd2508eaff9edd"
+    },
+    "InteractionShortcutCountSpec.withoutEnd": {
+      "stage": "unported",
+      "signature": "cb4c36b9f3a2d2b3bdc0c7fb55db38fac43058cbb899f091161f2fed5929c259"
+    },
+    "InteractionShortcutPreviewFamily.mana": {
+      "stage": "unported",
+      "signature": "d946cf3b9fa61b98d76aebb734e0319125ca1224f3fd3efba86089b6076d8627"
+    },
+    "InteractionShortcutPreviewFamily.life": {
+      "stage": "unported",
+      "signature": "633836d01096ff547c7e101e10abf4bf3d4d9b83f5928231f5ad40ca1a388887"
+    },
+    "InteractionShortcutPreviewFamily.damage": {
+      "stage": "unported",
+      "signature": "12c2e70b5966107dd64d10b0dacb65c6f51407fa16cbaa1b439e1ed95ebcaa60"
+    },
+    "InteractionShortcutPreviewFamily.mill": {
+      "stage": "unported",
+      "signature": "98bd9306fb41cf88958cadf60721f5836ebe01ff18551de2a9c2ed1c511450ca"
+    },
+    "InteractionShortcutPreviewFamily.counters": {
+      "stage": "unported",
+      "signature": "3f2fee1e574200c3cfefea31fa42cae4f88b4dcaa17fc0a9f6004f6734b61e4f"
+    },
+    "InteractionShortcutPreviewFamily.tokens": {
+      "stage": "unported",
+      "signature": "6bba77c5db9708c349ead6ea92c8be8439f4dc70d0bbb9de41eb17e9436dd9b5"
+    },
+    "InteractionShortcutPreviewFamily.cards": {
+      "stage": "unported",
+      "signature": "fcc8fbf85323b38d25b67cd9cf34e63970846ca66d1bcfd624e4f9bf11f1adcc"
+    },
+    "InteractionShortcutPreviewFamily.casts": {
+      "stage": "unported",
+      "signature": "3d8c4a050631aa5700c083cf9d35ab6974784ccf93d99dea57386083c7b09ab1"
+    },
+    "InteractionShortcutPreviewFamily.combats": {
+      "stage": "unported",
+      "signature": "864a047088e8ad611c9da70dbb42606a7502c171408b736a27d7f0769a54d895"
+    },
+    "InteractionShortcutPreviewFamily.turns": {
+      "stage": "unported",
+      "signature": "ea7ee037759f39b47828cba4bc02f25e0c7b1a548e308e938d3c1dedc07d71ba"
+    },
+    "InteractionShortcutPreviewFamily.triggers": {
+      "stage": "unported",
+      "signature": "fc02f970573a5c59d5a05ff0a77786e4970b5aac23d47e142fb60963ebd0af21"
+    },
+    "InteractionShortcutPreviewEntry.$shape": {
+      "stage": "unported",
+      "signature": "1ef7f3b0ce66b95a2ef4953077034467ac4c25afd9d5e81b0b437d9183995635"
+    },
+    "InteractionShortcutPreview.$shape": {
+      "stage": "unported",
+      "signature": "bd62b93b770876722f71ee1caa37fba9852e40ecc89293c1d616a9d6b10a017d"
+    },
+    "InteractionShortcutOutcomeKind.LethalDamage": {
+      "stage": "unported",
+      "signature": "70a78ad01483b6ea3b9df38a35a139adc35011ad1d8e44d6a8b57c52834b0c12"
+    },
+    "InteractionShortcutOutcomeKind.PoisonLoss": {
+      "stage": "unported",
+      "signature": "8e1156925edb825467d46b4e5ce713d2d662e8b7801c6c481534fa8c482042a1"
+    },
+    "InteractionShortcutOutcomeKind.Decking": {
+      "stage": "unported",
+      "signature": "7d286c87375d417e2e0563b0f3ea6d11d47b77dcfaa9cc450602d83cefb193b2"
+    },
+    "InteractionShortcutOutcomeKind.ImmediateWin": {
+      "stage": "unported",
+      "signature": "fffd2fb512f544d969091da25f332b7b03ff917878c97d286d3b65a1051d5899"
+    },
+    "InteractionShortcutOutcomeKind.ExtraTurns": {
+      "stage": "unported",
+      "signature": "d4b99579f5dba7ff4988fcb7ac69f1b5c1d567635112e573bb51dfac3eb69195"
+    },
+    "InteractionShortcutOutcomeKind.Advantage": {
+      "stage": "unported",
+      "signature": "f72b9bf794c5593531f566deb4072b856477f16c9489570f8384a1421104879f"
+    },
+    "InteractionShortcutOutcome.$shape": {
+      "stage": "unported",
+      "signature": "a0bf14a99dea2b99998ea736cd80a8d7a35c9f32d67cdd235eebf41aaeedab13"
+    },
+    "InteractionShortcutPointKind.targets": {
+      "stage": "unported",
+      "signature": "3bccfebd0cd094e7b1d9fac57f09fc83ed0a41d88ecc89ec5199fe92dfeaeda4"
+    },
+    "InteractionShortcutPointKind.defender": {
+      "stage": "unported",
+      "signature": "0b38584f91f20cb934fb241929e334fcce7cb6ca5471f3949e0b500246551031"
+    },
+    "InteractionShortcutPointKind.convokeTaps": {
+      "stage": "unported",
+      "signature": "76d3fcefe2be394323738fff892e2fa33068678cc336d026a9950464810b7713"
+    },
+    "InteractionShortcutPointKind.mode": {
+      "stage": "unported",
+      "signature": "b6d5c2c378457da0413ba54385a563ca5e39b791f308a1871a69bbc84e45d947"
+    },
+    "InteractionShortcutPointKind.mayChoice": {
+      "stage": "unported",
+      "signature": "2949df5b43ca20f62aaa4c002a6a7584d1a2b0f733d3f9201fb7aa660b376443"
+    },
+    "InteractionShortcutPointKind.unlessBreak": {
+      "stage": "unported",
+      "signature": "5f82f8c83b61b9dc937c94d03d4b0320a53b002c1ae4babaeff3780ba50c534f"
+    },
+    "InteractionShortcutPointKind.manaColor": {
+      "stage": "unported",
+      "signature": "281f52180758c602cb559a2df2f5dd10ecb038e4f3a991af6f66721f466f6eb1"
+    },
+    "InteractionShortcutPointKind.order": {
+      "stage": "unported",
+      "signature": "78000f9390ebddc1e3b0f86185c1d8cd13af4d44854b6927f8f360492cfd4607"
+    },
+    "InteractionShortcutPointKind.cleanupDiscard": {
+      "stage": "unported",
+      "signature": "f710e28f9eb9b170482793bb7d6f544a56e0978fc59bee020a51be17be3f2d3f"
+    },
+    "InteractionShortcutPoint.$shape": {
+      "stage": "unported",
+      "signature": "b6f8ddf38aacfa1edf695541fc0ed72099503163c7dd3df6073e673d1a40b196"
+    },
+    "InteractionShortcutPin.$shape": {
+      "stage": "unported",
+      "signature": "5aa05f3066c40055a0dda1bc7c8e24dfe8607ad6cd64586321dac563609f38b6"
+    },
+    "InteractionShortcutDecision.decline": {
+      "stage": "unported",
+      "signature": "c0e47b651c5b8fc75b07d21876564993766d9fe4bf05168072af00bce13d58ab"
+    },
+    "InteractionShortcutDecision.acceptSuggested": {
+      "stage": "unported",
+      "signature": "f4595c44b086c49456cd64823077169a6ecf296a329c1b9339faacf4018ec626"
+    },
+    "InteractionShortcutDecision.fixed": {
+      "stage": "unported",
+      "signature": "4c6060a53c5b010c55ef140ab3ec5c8a99588a526a1efeb020101dad08ec1caa"
+    },
+    "InteractionShortcutReply.accept": {
+      "stage": "unported",
+      "signature": "41f483e1f922921b367ceb889cddf50bea3cdd4983237ee90e8ff7a60f9d1b1a"
+    },
+    "InteractionShortcutReply.shorten": {
+      "stage": "unported",
+      "signature": "ec89c46dd15f7b65a46466d66a8e4b6595d4e3e3b0cfc8ffb3bce398611abbbe"
+    },
+    "InteractionLibraryTopArrangement.$shape": {
+      "stage": "unported",
+      "signature": "51778cc69068efa3315e2890ab1c868f4c2c64e6b8c3461e89976b3ff88e1380"
+    },
+    "InteractionLibraryTopSet.$shape": {
+      "stage": "unported",
+      "signature": "894c98d19a8a0438cb6ee2f5d1bf7db2eb05ab2df77afc94836d369580a6b9de"
+    },
+    "InteractionResponseSpec.select": {
+      "stage": "engine-tested",
+      "signature": "00b1e1fe9768a934b9d1bda8dc1a07fb400235d9069abba5268f021be31aff3b",
+      "evidence": [
+        "client-svelte/tests/discard-flow.spec.ts",
+        "client-svelte/tests/opt-scry.spec.ts"
+      ],
+      "note": "Exact-count cleanup and 0\u20131 Opt scry; aggregates and other selections remain open."
+    },
+    "InteractionResponseSpec.assignAmounts": {
+      "stage": "unported",
+      "signature": "a303cb11c71ae25d5749fb6af32cd53b933e6e108957f9341aaa81210e8b734b"
+    },
+    "InteractionResponseSpec.assignDamage": {
+      "stage": "unported",
+      "signature": "c0d0b55ebc6fb99af3141b57edd3835149986f4c337eb11fccdaaf7fea13f70d"
+    },
+    "InteractionResponseSpec.sequence": {
+      "stage": "unported",
+      "signature": "ad51dcc0552ca01b67d9c621a9fe01ae958a2cd2135cd8b6b1e5162c22b12585"
+    },
+    "InteractionResponseSpec.libraryTopArrangement": {
+      "stage": "unported",
+      "signature": "ac58ad941d1dc65c0128eb3b5ac5297213e1354685713073145b5bafc77662dd"
+    },
+    "InteractionResponseSpec.groupedSequence": {
+      "stage": "unported",
+      "signature": "8a21c1285576b0ade1ad51464354d66b83025504c2b7669daf6baa2ed44daad8"
+    },
+    "InteractionResponseSpec.manaGroups": {
+      "stage": "unported",
+      "signature": "f3b922f891a237f8a30fefa3bd716aecd9524d87911a3abaee8d6fe1e7ce3075"
+    },
+    "InteractionResponseSpec.text": {
+      "stage": "unported",
+      "signature": "238310cf44851d74e2c3706fa42b4d0a21ea5114d16ef069383f16173e78dcd7"
+    },
+    "InteractionResponseSpec.deckPartition": {
+      "stage": "unported",
+      "signature": "b442db1559bf9c9af91032a74dd43ad335be15efb9899dba83ec9d3fd4166855"
+    },
+    "InteractionResponseSpec.relations": {
+      "stage": "engine-tested",
+      "signature": "5b6ffc38a51b1de244d9f3e4ed3d960179561f5635131c999999425998e7d943",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React. Tambi\u00e9n bloqueo 1 contra 1 sin requisitos (PHASE_WARFARE_BLOCK=1)."
+    },
+    "InteractionResponseSpec.number": {
+      "stage": "unported",
+      "signature": "b85e4ce29f558eab179388cfcf5f84c4f3d73b23df4c194913ceab70ec9c1275"
+    },
+    "InteractionResponseSpec.shortcut": {
+      "stage": "unported",
+      "signature": "e7bdfa7b38c7f80601c294558a76728bde1970be51e7e2833ae16a8c5c652d08"
+    },
+    "InteractionResponseSpec.shortcutReply": {
+      "stage": "unported",
+      "signature": "a2a6314f273f766acc6617a9a4ddd6a950c2ca85f7eb87ab519f00f52713d4da"
+    },
+    "InteractionOpportunityResponse.exactChoices": {
+      "stage": "unported",
+      "signature": "dd075c98796366a5b8929afdf164beb618625f66bce599b08024b1c7ed532abd"
+    },
+    "InteractionOpportunityResponse.schema": {
+      "stage": "integrated",
+      "signature": "ac16ab087df62035d73c3f4855fe6cd87f81a7b0d3a5dec3257c7e226fa7c4fa",
+      "evidence": [
+        "client-svelte/src/lib/choice/discardSelection.test.ts"
+      ],
+      "note": "Only the explicitly bound exact card-selection schema."
+    },
+    "InteractionProgress.$shape": {
+      "stage": "unported",
+      "signature": "2f1b6e53736f035fd8e772fcfad96f07222912beeeb19a2e944c40b9650aefd9"
+    },
+    "InteractionOpportunity.$shape": {
+      "stage": "unported",
+      "signature": "95b8c8a860974f54b7ad1188b238c18c5de2985b8a1bea46a1808fed4a8eb724"
+    },
+    "InteractionAttachmentFanChild.$shape": {
+      "stage": "unported",
+      "signature": "44f08d742de271c6d1496de0b293a27c9929828920771c0b312478dbbe8d9709"
+    },
+    "InteractionAttachmentFan.$shape": {
+      "stage": "unported",
+      "signature": "7debf5c825e3991a845cc38088ea18f52c8349a224feef4d8378b8aaefd249b0"
+    },
+    "InteractionAttachmentViewCard.$shape": {
+      "stage": "unported",
+      "signature": "8c6a4dfb875985704bedb8883fc62cca3a078bf71a9c1904567b8cdef91a31d9"
+    },
+    "InteractionAttachmentView.$shape": {
+      "stage": "unported",
+      "signature": "4fac2b4dcdd7f605d63e8352d867b4fa8641d38d7f8cd8ae8e19fbe1e6efa6b1"
+    },
+    "InteractionAvailability.progressAvailable": {
+      "stage": "unported",
+      "signature": "035bf203f5aafe7e457cb6b0d30afd9599a488d95e209439d739d971a3912a73"
+    },
+    "InteractionAvailability.inputRequired": {
+      "stage": "unported",
+      "signature": "485dbd8f0a8512a02043ac4dd8cfbd995c63583c0cbe30c01de6923131b4f9b1"
+    },
+    "InteractionAvailability.escapeOnly": {
+      "stage": "unported",
+      "signature": "c12ee78ef92619c09f9130a065802ceaf1c4ba3bd70a9615ff8038ab5b021805"
+    },
+    "InteractionAvailability.waiting": {
+      "stage": "unported",
+      "signature": "72f795f401c2f65a3f15a6071297d989dd01d9cc28c6db9bc61e360e53bfdf92"
+    },
+    "InteractionAvailability.terminal": {
+      "stage": "unported",
+      "signature": "94e17a8c33d6afc225657aedf883a1544f4c40299f9e37796b39461b9fa1dbdf"
+    },
+    "InteractionAvailability.unsupported": {
+      "stage": "unported",
+      "signature": "9b45c7be207e7bf320a07f732ff1d2c62c71622838382b19de20d6ce1eeefe01"
+    },
+    "InteractionAvailability.stuck": {
+      "stage": "unported",
+      "signature": "f954ca282f73b39c696017e84bf8cc377ef8de8588b97b4a6b8d1967c72e4997"
+    },
+    "ViewerInteraction.$shape": {
+      "stage": "unported",
+      "signature": "da217162155e11e6acd6f216334009288afe0c9409257c62dc45515d6f49998a"
+    },
+    "ViewerInteraction.field.waitingForKind": {
+      "stage": "unported",
+      "signature": "74b387ca7039b7a82db75b606120aa9bdcc7b80b6d048bcfd0601600c3756642"
+    },
+    "ViewerInteraction.field.authorizedSubmitters": {
+      "stage": "unported",
+      "signature": "129b7e38081fa1fdc0a0436693e915b792424f1501fd252b2d4208f8b3e48ddd"
+    },
+    "ViewerInteraction.field.canSubmit": {
+      "stage": "unported",
+      "signature": "0be46ac67ff9c3450ed3b4ecb5f18cfd6ea9f9892a11b131b59e7d537fe979bc"
+    },
+    "ViewerInteraction.field.autoPassRecommended": {
+      "stage": "unported",
+      "signature": "ff1e8d01c69e81ada24c27032496f6cf5284e900c1a8f35cd22e2f851b9df25e"
+    },
+    "ViewerInteraction.field.passTurnResponseTo": {
+      "stage": "unported",
+      "signature": "cf2db4063af2d3cc046706dfa86e3b898f61adeaaa1ec1d55f9b199a87a79fab"
+    },
+    "ViewerInteraction.field.passTurnCancelSeats": {
+      "stage": "unported",
+      "signature": "e5f078c0662b249981ddc0d39b1a71fecaf713864e076e9efd479d12ce82130c"
+    },
+    "ViewerInteraction.field.interactionIds": {
+      "stage": "unported",
+      "signature": "24fcd809a4a7133d7da9188d2e91a5f0afc44c43b12ef880a65680dc814dfe48"
+    },
+    "ViewerInteraction.field.opportunities": {
+      "stage": "unported",
+      "signature": "3fd89face209534a840eab7883fac2849a7b7698962d8c5bc5222b7fd69bc947"
+    },
+    "ViewerInteraction.field.attachmentFans": {
+      "stage": "unported",
+      "signature": "cc5f401a8fb7a76ea11f77b8d124b7421b69869318fcae49cc7b506e79ec9051"
+    },
+    "ViewerInteraction.field.attachmentViews": {
+      "stage": "unported",
+      "signature": "36568552c43ec26a1d6b4e30079031b862d962accb8027b80e2a86bb85d711b4"
+    },
+    "ViewerInteraction.field.availability": {
+      "stage": "unported",
+      "signature": "e44b6c111e0d8c914e5757bb0ee0508d7f1bf9e780b1fd099b8719f466a32189"
+    },
+    "AmountAssignment.$shape": {
+      "stage": "unported",
+      "signature": "ca78f5a87c0218cdcb32fb0212bbd54dc4fb2405f6038705a14e1a52033f1f2a"
+    },
+    "InteractionRelation.$shape": {
+      "stage": "unported",
+      "signature": "549219cac9c92ff173efb7962ca54e6979628e7b4d083aa853cc1da5eed103fb"
+    },
+    "InteractionResponse.libraryTopArrangement": {
+      "stage": "unported",
+      "signature": "91023c178e785c414806dc4e38bd2bf355f1fd375b5ea968fd4b58ca72b939d1"
+    },
+    "InteractionResponse.choose": {
+      "stage": "unported",
+      "signature": "3df8dd123ac58e3499c52ba5ec96f60a160260ae012602edb444489306ddbbea"
+    },
+    "InteractionResponse.select": {
+      "stage": "react-compared",
+      "signature": "bbeb8616754269d7a6735545347487f43535b8b57c889b36ecf60d2e8ec4b342",
+      "evidence": [
+        "client-svelte/tests/discard-differential.spec.ts",
+        "client-svelte/tests/opt-differential.spec.ts"
+      ],
+      "note": "Cleanup discard and Opt scry 1 bottom compared to React; ordered multi-card selections and other responses remain open."
+    },
+    "InteractionResponse.assignAmounts": {
+      "stage": "unported",
+      "signature": "eb12ac21f92751aac5e9d77d03349915810e7b3bd41d9d6ad7e80d2a5ed277d5"
+    },
+    "InteractionResponse.assignDamage": {
+      "stage": "unported",
+      "signature": "1ef767fbaf34b339f92bca23b26ec5854321456a88beb33f3b818c5464feab32"
+    },
+    "InteractionResponse.sequence": {
+      "stage": "unported",
+      "signature": "42b665c4ef743931a6fee6dbb7a96de5afea0e1099f2f63e78513a95d0f010a8"
+    },
+    "InteractionResponse.relations": {
+      "stage": "engine-tested",
+      "signature": "7b6efeefa38270b1d098ff70d525c6ffeecbb63a14e666bd089857895fa4c6d4",
+      "evidence": [
+        "client-svelte/tests/warfare-combat.spec.ts"
+      ],
+      "note": "Solo declaraci\u00f3n sin bandas ni requisitos en warfare-combat: una criatura contra un jugador; no acredita bloqueadores, requisitos, da\u00f1o asignado ni paridad React. Tambi\u00e9n bloqueo 1 contra 1 sin requisitos (PHASE_WARFARE_BLOCK=1)."
+    },
+    "InteractionResponse.manaGroups": {
+      "stage": "unported",
+      "signature": "f9cfa4dc4692950935c287f327b49453d75aa0b03affc495668e8b0ab2e4f17c"
+    },
+    "InteractionResponse.text": {
+      "stage": "unported",
+      "signature": "40c6917337c34bd8897159ff17a0943daf2bc5dcb2eb7610b46767f0a6315baf"
+    },
+    "InteractionResponse.deckPartition": {
+      "stage": "unported",
+      "signature": "69e3c202ceba40577d66de5e1a67ed138866bd92dfb83a2bba4470b550c3428a"
+    },
+    "InteractionResponse.number": {
+      "stage": "unported",
+      "signature": "3d2a4bba9faa81b12ddfaa1c77ee20928af6c50a4607f25a9a3838fc122abc44"
+    },
+    "InteractionResponse.shortcut": {
+      "stage": "unported",
+      "signature": "10f981075a4c5c147b3966d9bf53a743cf240500450df9fc82d58dc8e8625b78"
+    },
+    "InteractionResponse.shortcutReply": {
+      "stage": "unported",
+      "signature": "8a757436126987e26dbbf46b2a9cb587a2ad2fdccd27cbdfc78b0aa73bf6ce22"
+    },
+    "InteractionSubmission.$shape": {
+      "stage": "unported",
+      "signature": "59e9d5fa2da034382b9df365d832c6439ee3e91c3be5ba0633d7b09ee9e9204d"
+    },
+    "InteractionPreviewRequest.$shape": {
+      "stage": "unported",
+      "signature": "6e9e7b7e92dcceac6380e1def42cf72d131b4004d0e6f149d713ee518de61b64"
+    },
+    "InteractionPreviewStatus.confirmable": {
+      "stage": "unported",
+      "signature": "e21ee1f4991b6819a2c4fabc90fd9d6b1e3ed8ae9121dde67cc0964ac6e49ed4"
+    },
+    "InteractionPreviewStatus.rejected": {
+      "stage": "unported",
+      "signature": "c12fe1877aced4d6e9dd17f1100d8dce56730c8ede3f657fc63a03c7a8bfbffd"
+    },
+    "InteractionPreview.$shape": {
+      "stage": "unported",
+      "signature": "e7303620bd67d77878fc4b99440e75c3a65cb145f31495dcb4fe06c718d1c04b"
+    }
+  },
+  "classifierSignature": "a479156e96b6e1466686104dab97f0c60043f31f93e1fadbca9261bea8f9a2a6"
+}

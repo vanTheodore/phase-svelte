@@ -2,12 +2,12 @@ import { buildDeckCatalog } from "../deckCatalog.ts";
 import { commanderDeckEntry, expandParsedDeck } from "../deckParser.ts";
 import { getCachedFeed, listSubscriptions } from "../feedService.ts";
 import { loadPrintingsData, loadScryfallData, resolveOracleIdSync, warmPrintingsShards } from "../scryfall.ts";
-import { loadPreconDeckMap } from "../../hooks/useDecks.ts";
+import { loadPreconDeckMap } from "../preconDeckMap.ts";
 import {
-  usePreferencesStore,
+  preferencesStore,
   type ArtChainEntry,
   type CardArtOverride,
-} from "../../stores/preferencesStore.ts";
+} from "../../stores/preferencesStoreCore.ts";
 import { VisualPackBackendError } from "./backend.ts";
 import { planCuratedMembership } from "./curatedMembership.ts";
 import type { CuratedDeckPrinting, CuratedMembership } from "./curatedMembership.ts";
@@ -140,7 +140,7 @@ async function planMembership(key: DeckLibraryPlanKey): Promise<CuratedMembershi
  * creates a selector nor assumes a new id is valid today.
  */
 export function planDeckLibraryPack(packId: PackId): Promise<CuratedMembership> {
-  const { artChain, artOverrides } = usePreferencesStore.getState();
+  const { artChain, artOverrides } = preferencesStore.getState();
   const key: DeckLibraryPlanKey = { packId, artChain, artOverrides, catalogGeneration };
   const cached = cachedPlan;
   if (cached && sameKey(cached.key, key)) return cached.membership;

@@ -1,6 +1,6 @@
 import type { ParseKeys } from "i18next";
 import { canUseLanBridge } from "./lan";
-import { useMultiplayerStore } from "../stores/multiplayerStore";
+import { useMultiplayerStore } from "../stores/multiplayerStoreCore";
 import {
   DEFAULT_MULTIPLAYER_SERVER_URL,
   OFFICIAL_MULTIPLAYER_SERVER_URL,

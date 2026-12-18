@@ -1,5 +1,5 @@
 import type { GameState, PlayerId, StandingPriorityMode } from "../adapter/types";
-import { usePreferencesStore } from "./preferencesStore";
+import { preferencesStore } from "./preferencesStoreCore";
 
 /** The player's priority preference as a load began. */
 export interface PriorityModeAtLoad {
@@ -9,7 +9,7 @@ export interface PriorityModeAtLoad {
 }
 
 export function priorityModeAtLoadStart(): PriorityModeAtLoad {
-  const { priorityPassingMode, priorityPassingModePicks } = usePreferencesStore.getState();
+  const { priorityPassingMode, priorityPassingModePicks } = preferencesStore.getState();
   return { mode: priorityPassingMode, picks: priorityPassingModePicks };
 }
 
@@ -31,7 +31,7 @@ export function adoptLoadedReturnMode(
   heldAtStart: PriorityModeAtLoad,
   shown: GameState = loaded,
 ): void {
-  const { priorityPassingMode, priorityPassingModePicks, setPriorityPassingMode } = usePreferencesStore.getState();
+  const { priorityPassingMode, priorityPassingModePicks, setPriorityPassingMode } = preferencesStore.getState();
   if (priorityPassingMode !== heldAtStart.mode || priorityPassingModePicks !== heldAtStart.picks) return;
   if (shown.waiting_for.type === "GameOver") return;
   if (loaded.priority_passing_modes?.[seat] !== "AutoPass") return;

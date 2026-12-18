@@ -21,7 +21,7 @@ import { serverProtocolRejection, type ServerInfo } from "../adapter/ws-adapter"
 import { OFFICIAL_MULTIPLAYER_SERVER_URL } from "../config/multiplayerServer";
 import { DIRECTORY_VERSION } from "../generated/protocol-versions";
 import { parseWebSocketUrl } from "./serverDetection";
-import { useMultiplayerStore, type LobbySource } from "../stores/multiplayerStore";
+import { useMultiplayerStore, type LobbySource } from "../stores/multiplayerStoreCore";
 
 /** Registry-owned announcement version. Record changes with
  *  `node scripts/protocol-versions.mjs bump directory --reason "description"`.

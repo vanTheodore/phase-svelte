@@ -1,3 +1,4 @@
+import { canIncrementDeckCopy, combinedDeckCopyCounts } from "./copyLimitPolicy";
 import { type DeckSleeveRecord, type ProfileSleeve } from "../../services/sleeves.ts";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -482,17 +483,7 @@ export function useDeckBuilder({
 
   // CR 100.4a: the copy limit applies to the main deck, sideboard, and command
   // zone combined, so the increment gate counts every slot a card can occupy.
-  const combinedCopyCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    const add = (name: string, n: number) =>
-      counts.set(name, (counts.get(name) ?? 0) + n);
-    for (const entry of deck.main) add(entry.name, entry.count);
-    for (const entry of deck.sideboard) add(entry.name, entry.count);
-    for (const name of commanders) add(name, 1);
-    for (const name of deck.signature_spell ?? []) add(name, 1);
-    if (deck.companion) add(deck.companion, 1);
-    return counts;
-  }, [deck, commanders]);
+  const combinedCopyCounts = useMemo(() => combinedDeckCopyCounts(deck, commanders), [deck, commanders]);
 
   // Distinct names currently in the partition, as a stable key — the ceiling
   // for a (name, format) pair never changes, so this only refetches when the
@@ -542,11 +533,7 @@ export function useDeckBuilder({
   }, [copyLimitKey, formatConfig]);
 
   const canIncrement = useCallback(
-    (name: string) => {
-      const limit = copyLimits.get(name);
-      if (!limit || limit.type === "Unlimited") return true;
-      return (combinedCopyCounts.get(name) ?? 0) < limit.data;
-    },
+    (name: string) => canIncrementDeckCopy(name, combinedCopyCounts, copyLimits),
     [copyLimits, combinedCopyCounts],
   );
 

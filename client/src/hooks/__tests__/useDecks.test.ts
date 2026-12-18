@@ -26,6 +26,9 @@ describe("loadPreconDeckMap", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     const { loadPreconDeckMap } = await loadDecksModule();
+    const core = await import("../../services/preconDeckMap.ts");
+    expect(loadPreconDeckMap).toBe(core.loadPreconDeckMap);
+    expect(core.getCachedPreconDeckMap()).toBeNull();
 
     fetchMock.mockRejectedValueOnce(new Error("offline"));
     await expect(loadPreconDeckMap()).resolves.toBeNull();
@@ -70,6 +73,7 @@ describe("loadPreconDeckMap", () => {
     resolveFetch(new Response(JSON.stringify(validDeckMap()), { status: 200 }));
     await expect(first).resolves.toEqual(validDeckMap());
     await expect(second).resolves.toEqual(validDeckMap());
+    expect(core.getCachedPreconDeckMap()).toBe(await first);
     await expect(loadPreconDeckMap()).resolves.toEqual(validDeckMap());
     expect(fetchMock).toHaveBeenCalledTimes(10);
   });

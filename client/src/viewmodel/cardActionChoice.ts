@@ -5,7 +5,7 @@ import type {
   ObjectId,
   WaitingFor,
 } from "../adapter/types.ts";
-import { usePreferencesStore } from "../stores/preferencesStore.ts";
+import { preferencesStore } from "../stores/preferencesStoreCore.ts";
 
 /**
  * Look up the legal actions whose `source_object()` is `objectId`.
@@ -91,13 +91,13 @@ export function requiresConfirmation(
 ): boolean {
   if (action.type === "CastPreparedCopy") return true;
   if (action.type === "Foretell") return true;
-  if (action.type === "ActivateNinjutsu") return usePreferencesStore.getState().confirmActivations;
+  if (action.type === "ActivateNinjutsu") return preferencesStore.getState().confirmActivations;
   if (action.type !== "ActivateAbility") return false;
   const ability = object?.abilities?.[action.data.ability_index];
   if (ability?.consumes_source === true) return true;
   return (
     ability != null
-    && usePreferencesStore.getState().confirmActivations
+    && preferencesStore.getState().confirmActivations
     && !isManaObjectAction(action, object)
   );
 }

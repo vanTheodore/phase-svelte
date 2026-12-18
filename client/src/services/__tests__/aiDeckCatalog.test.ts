@@ -19,7 +19,7 @@ import {
 import { buildDeckCatalog } from "../deckCatalog";
 import { getCachedFeed, getDeckFeedOrigin, listSubscriptions } from "../feedService";
 import { estimateDeckBracket, type BracketEstimateOutcome } from "../bracketEstimate";
-import { loadPreconDeckMap } from "../../hooks/useDecks";
+import { loadPreconDeckMap } from "../preconDeckMap";
 import { DECKS_CHANGED_EVENT, FEED_DECK_ORIGINS_KEY, STORAGE_KEY_PREFIX } from "../../constants/storage";
 import { BUNDLED_CEDH_DECKS } from "../../data/cedhDecks";
 import { CEDH_BRACKET } from "../cedhLock";
@@ -55,7 +55,7 @@ vi.mock("../feedService", () => ({
   listSubscriptions: vi.fn(),
 }));
 
-vi.mock("../../hooks/useDecks", () => ({
+vi.mock("../preconDeckMap", () => ({
   loadPreconDeckMap: vi.fn(),
   isCommanderPreconDeck: (deck: { type: string }) => deck.type === "Commander Deck",
 }));

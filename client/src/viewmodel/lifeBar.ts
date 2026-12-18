@@ -1,5 +1,5 @@
 import type { LifeTier } from "../adapter/types.ts";
-import type { LifeReadout } from "../hooks/useDisplayedLife.ts";
+import type { LifeReadout } from "../hooks/displayedLifeCore.ts";
 
 /**
  * One colour per further multiple of a seat's starting life: 2x, 3x … 10x.

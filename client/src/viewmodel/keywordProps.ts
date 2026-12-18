@@ -1,5 +1,5 @@
 import type { Keyword, ManaCost } from "../adapter/types";
-import i18n from "../i18n";
+import i18n from "../i18n/core";
 import { SHARD_ABBREVIATION, formatEnergyCost, formatKnownCost, formatTapOneCost } from "./costLabel";
 
 /**

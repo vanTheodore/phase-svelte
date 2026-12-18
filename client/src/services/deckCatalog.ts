@@ -25,7 +25,7 @@ import {
   isCommanderPreconDeck,
   loadPreconDeckMap,
   type DeckEntry as PreconDeckEntry,
-} from "../hooks/useDecks";
+} from "./preconDeckMap";
 import type { ParsedDeck } from "./deckParser";
 import { preconDeckEntryToParsedDeck } from "./preconDecks";
 

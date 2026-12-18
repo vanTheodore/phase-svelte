@@ -6,7 +6,7 @@ import type { AnimationEvent } from "../../../animation/types.ts";
 import {
   type AnimationImageSnapshot,
   visibleAnimationImageSnapshot,
-} from "../ResolvedAnimationImage.tsx";
+} from "../animationImageSnapshot.ts";
 
 /** The zones a card flight can land in. Every per-destination table is keyed
  *  by this, so a new destination is a compile error until each has its entry. */

@@ -150,6 +150,8 @@ interface Fixture {
 let activeFixture: Fixture | undefined;
 
 async function setup({ holdCatalog = false, dfc = false, homonyms = false } = {}): Promise<Fixture> {
+  // resetModules creates a new react-i18next graph; bootstrap it as the app does.
+  await import("../../../i18n/index.ts");
   const entry = {
     oracle_id: ORACLE, name: dfc ? "Alpha // Reverse" : "Alpha", face_names: dfc ? ["alpha", "reverse"] : ["alpha"], layout: dfc ? "transform" : "normal",
     mana_cost: "{1}", cmc: 1, type_line: "Creature", colors: [], color_identity: [], keywords: [],
