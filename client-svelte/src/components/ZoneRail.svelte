@@ -10,7 +10,7 @@
    */
 
   let {
-    state,
+    state: gameState,
     player,
     size = "lg",
   }: {
@@ -20,7 +20,7 @@
     size?: "mini" | "lg";
   } = $props();
 
-  const p = $derived(state.players.find((pl) => pl.id === player));
+  const p = $derived(gameState.players.find((pl) => pl.id === player));
 
   const dims = $derived(
     size === "mini"
@@ -30,28 +30,35 @@
 
   const libraryCount = $derived(p?.library.length ?? 0);
   const graveyardCount = $derived(p?.graveyard.length ?? 0);
-  const exileCount = $derived(state.exile.length);
+  const exileCount = $derived(gameState.exile.length);
 
   const gyTopId = $derived(
     graveyardCount > 0 ? (p?.graveyard[graveyardCount - 1] ?? null) : null,
   );
-  const gyTop = $derived(gyTopId !== null ? state.objects[String(gyTopId)] : null);
+  const gyTop = $derived(gyTopId !== null ? gameState.objects[String(gyTopId)] : null);
 
   const stackLayers = (count: number, max: number) => Array.from({ length: Math.min(count - 1, max) });
 
   const labelFont = $derived(
     `min(calc(10px * var(--screen-scale, 1)), calc(${dims.w} * 0.24))`,
   );
+
+  // React's LibraryPile swaps a failed back-image for a painted fallback —
+  // never the alt text (which would clip as "LIBRA" in a mini pile).
+  let backFailed = $state(false);
 </script>
 
 <div class="rail" style:--pw={dims.w} style:--ph={dims.h}>
-  <!-- Exile: indigo radial panel + wordmark + indigo count. -->
-  <button type="button" class="pile exile" title={`Exile · ${exileCount}`}>
-    <span class="exile-surface">
-      <span class="exile-label" style:font-size={labelFont}>Exile</span>
-    </span>
-    <span class="count exile-count">{exileCount}</span>
-  </button>
+  <!-- Exile: indigo radial panel + wordmark + indigo count.
+       ExilePile.tsx renders nothing at zero (count === 0 → null). -->
+  {#if exileCount > 0}
+    <button type="button" class="pile exile" title={`Exile · ${exileCount}`}>
+      <span class="exile-surface">
+        <span class="exile-label" style:font-size={labelFont}>Exile</span>
+      </span>
+      <span class="count exile-count">{exileCount}</span>
+    </button>
+  {/if}
 
   <!-- Library: card back over stack layers + gray count. -->
   <button type="button" class="pile library" title={`Library · ${libraryCount}`}>
@@ -59,7 +66,16 @@
       <span class="stack-layer" style:bottom="{(i + 1) * 3}px" style:left="{(i + 1) * 1}px"></span>
     {/each}
     <span class="face">
-      <img src={CARD_BACK_URL} alt="Library" draggable="false" />
+      {#if backFailed}
+        <span class="back-fallback" aria-label="Library"></span>
+      {:else}
+        <img
+          src={CARD_BACK_URL}
+          alt=""
+          draggable="false"
+          onerror={() => (backFailed = true)}
+        />
+      {/if}
     </span>
     <span class="count">{libraryCount}</span>
   </button>
@@ -126,6 +142,22 @@
     display: block;
     border-radius: inherit;
     pointer-events: none;
+  }
+
+  /* Painted card-back fallback (CardArtFallback equivalent) for blocked art. */
+  .back-fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background:
+      repeating-linear-gradient(
+        45deg,
+        #1f2937 0 6px,
+        #111827 6px 12px
+      ),
+      #111827;
+    box-shadow: inset 0 0 0 3px #1f2937, inset 0 0 0 4px #374151;
   }
 
   .stack-layer {

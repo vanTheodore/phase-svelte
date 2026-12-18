@@ -158,3 +158,6 @@ triage/dashboard.md
 # Changelog backfill drafts — review staging only, never committed. The
 # canonical changelog lives at client/public/changelog.json.
 scripts/changelog/backfill-drafts.json
+
+# Visual-diff pipeline artifacts (scripts are tracked, evidence is not)
+tools/visual/shots/

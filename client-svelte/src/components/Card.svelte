@@ -132,8 +132,9 @@
   }
 
   .card.hand {
-    width: calc(var(--card-w) * var(--hand-card-scale));
-    aspect-ratio: 63 / 88;
+    width: var(--hand-card-w, calc(var(--card-w) * var(--hand-card-scale)));
+    height: var(--hand-card-h, calc(var(--card-h) * var(--hand-card-scale)));
+    aspect-ratio: auto;
   }
 
   .card.small {
@@ -173,10 +174,8 @@
       0 10px 22px rgba(0, 0, 0, 0.6);
   }
 
-  .card.hand.playable:hover:not(:disabled) {
-    transform: translateY(-16px) scale(1.05);
-    z-index: 5;
-  }
+  /* Hand hover lift/scale is owned by Hand.svelte's fan slot (the wrapper
+     composes rotate + translateY + scale exactly like PlayerHand's motion). */
 
   .playable-ring {
     position: absolute;

@@ -118,10 +118,14 @@
     p > 70 ? "text-jade" : p > 40 ? "text-ember-soft" : "text-rose";
 </script>
 
-<!-- MenuShell (embedded): centered container, left-aligned stacked layout. -->
-<div
-  class="relative z-10 mx-auto flex w-full flex-col justify-start max-w-[1180px] px-6 py-9 lg:px-9"
->
+<!-- MenuPage root: menu-scene min-h-screen (React MenuPage.tsx) — the 100vh
+     block stacks under the shell's 56px sticky bar, so the page grows to
+     56 + 100vh exactly like main. -->
+<div class="menu-scene relative flex min-h-screen flex-col overflow-hidden">
+  <!-- MenuShell (embedded): centered container, left-aligned stacked layout. -->
+  <div
+    class="relative z-10 mx-auto flex w-full flex-col justify-start max-w-[1180px] px-6 py-9 lg:px-9"
+  >
   <div class="flex flex-col items-start gap-8">
     <!-- Masthead header (HomeDashboard's `header` node). -->
     <section class="flex w-full flex-col items-start">
@@ -261,4 +265,5 @@
   </p>
 
   <p class="text-[11px] tracking-wide text-slate-600">made with ❤️ by matt evans :: 2026</p>
+  </div>
 </div>

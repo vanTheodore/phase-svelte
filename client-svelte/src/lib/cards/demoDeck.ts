@@ -26,7 +26,9 @@ const creature = (name: string, mv: number, power: number, toughness: number): D
 
 const land = (name: string): DemoCardDef => ({
   name,
-  cardTypes: { supertypes: ["Basic"], core_types: ["Land"], subtypes: [] },
+  // Basic lands carry their name as a subtype — the background's dominant-color
+  // scan (and React's) reads `card_types.subtypes`, never the card name.
+  cardTypes: { supertypes: ["Basic"], core_types: ["Land"], subtypes: [name] },
   manaValue: 0,
 });
 

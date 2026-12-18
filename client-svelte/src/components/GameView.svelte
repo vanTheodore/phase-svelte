@@ -2,6 +2,7 @@
   import { game } from "../lib/store/game.svelte";
   import { actionForObject, waitingLabel } from "../lib/viewmodel/board";
   import BattlefieldView from "./BattlefieldView.svelte";
+  import BattlefieldBackground from "./board/BattlefieldBackground.svelte";
   import StackZone from "./StackZone.svelte";
   import Hand from "./Hand.svelte";
   import LogPanel from "./LogPanel.svelte";
@@ -69,15 +70,17 @@
   const status = $derived(state ? waitingLabel(state) : "");
 </script>
 
-{#if state && snapshot}
+  {#if state && snapshot}
   <div class="table" class:log-open={game.logOpen}>
+    <!-- BoardBackground (BattlefieldBackground.tsx): arena art / plain color,
+         resolved from the shared phase-preferences record. -->
+    <BattlefieldBackground gameState={state} playerId={0} />
     <!-- Priority wash (state-light): emerald rises for you, rose for them. -->
     <div
       class="state-light"
       class:lit={humanPriority || oppWindow}
       data-tone={humanPriority ? "emerald" : "rose"}
     ></div>
-    <div class="vignette"></div>
 
     <!-- Turn / phase chip -->
     <header class="top-chip">
@@ -106,20 +109,27 @@
       ></div>
       <div class="lane-accent" style:background-color={oppColor}></div>
 
-      <!-- Seat header (OpponentSeatHeader): name + life, with the turn plate
-           fill (hud/turnPlate.ts) while the opponent's window is open. -->
+      <!-- Seat header (OpponentSeatHeader.tsx): full-width bar, centered
+           identity (avatar · name · life), seat-color top border — with the
+           turn plate fill (hud/turnPlate.ts) while the opponent's window is
+           open. -->
       <div
         class="seat-header"
         class:turn-fill={oppWindow}
+        style:--seat={oppColor}
+        style:border-top-color="{oppColor}aa"
         style:background={oppWindow
           ? `color-mix(in srgb, ${oppColor} 22%, #06101c)`
-          : "rgba(11, 16, 32, 0.88)"}
+          : "rgba(2, 6, 23, 0.64)"}
         style:box-shadow={oppWindow
-          ? `inset 0 0 0 1px ${oppColor}99, inset 0 0 10px ${oppColor}33`
+          ? `inset 0 -3px 0 ${oppColor}, inset 0 0 20px ${oppColor}44`
           : "none"}
         style:color={oppWindow ? "#f8fafc" : undefined}
       >
-        <span class="seat-name">Opponent</span>
+        <span class="avatar" style:border-color="{oppColor}cc" style:background="{oppColor}44">
+          O
+        </span>
+        <span class="seat-name" style:color={oppWindow ? "#f8fafc" : oppColor}>Opponent</span>
         <span class="life">{state.players[1]?.life ?? "—"}</span>
         {#if (state.players[1]?.poison_counters ?? 0) > 0}
           <span class="poison">☠ {state.players[1].poison_counters}</span>
@@ -256,24 +266,10 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background:
-      url("/scene.webp") center / cover no-repeat,
-      var(--bg-app);
+    /* GamePage root is bg-gray-950; the arena layer (BattlefieldBackground)
+       paints over it exactly like React. */
+    background: #030712;
     font-size: 13px;
-  }
-
-  .vignette {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(
-        circle at center,
-        transparent 38%,
-        rgba(0, 0, 0, 0.18) 70%,
-        rgba(0, 0, 0, 0.5) 100%
-      );
-    z-index: 1;
   }
 
   /* ── State wash ──────────────────────────────────────────────────── */
@@ -382,7 +378,9 @@
     border-width: 1px 1px 0;
     border-style: solid;
     border-radius: 0;
-    padding: 26px 8px 6px;
+    /* Header bar is in-flow now (OpponentSeatHeader grammar); the fan/chip
+       rails sit just below its 2.25rem band. */
+    padding: 4px 8px 6px;
     min-height: 148px;
     transition:
       background-color 0.2s ease,
@@ -406,19 +404,23 @@
     pointer-events: none;
   }
 
+  /* OpponentSeatHeader.tsx root: in-flow full-width bar at the pane top. */
   .seat-header {
-    position: absolute;
-    top: 4px;
-    left: 6px;
-    z-index: 40;
-    display: inline-flex;
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 2.25rem;
+    min-width: 0;
+    display: flex;
     align-items: center;
-    gap: 10px;
-    background: rgba(11, 16, 32, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    padding: 3px 12px;
-    backdrop-filter: blur(6px);
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    background: rgba(2, 6, 23, 0.64);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(8px);
+    padding: 4px 6px;
     transition:
       background-color 0.2s ease,
       box-shadow 0.2s ease,
@@ -426,15 +428,35 @@
   }
 
   .seat-header.turn-fill {
-    border-color: transparent;
+    border-top-color: transparent;
+  }
+
+  .avatar {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid;
+    border-radius: 6px;
+    background: #020617;
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
   }
 
   .seat-name {
     font-size: 10px;
     text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     color: var(--color-fg-muted, #94a3b8);
-    font-weight: 600;
+    font-weight: 700;
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .life {
@@ -452,7 +474,7 @@
 
   .waiting-chip {
     position: absolute;
-    top: 34px;
+    top: 44px;
     left: 8px;
     z-index: 40;
     display: inline-flex;
@@ -491,7 +513,7 @@
 
   .opp-fan {
     position: absolute;
-    top: 30px;
+    top: 44px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 40;
@@ -519,7 +541,7 @@
 
   .opp-rail {
     position: absolute;
-    top: 30px;
+    top: 44px;
     right: 8px;
     z-index: 40;
   }
@@ -677,11 +699,6 @@
     margin-top: -4px;
   }
 
-  .seat-header {
-    flex-wrap: wrap;
-    max-width: 240px;
-  }
-
   .seat-header .mana-line {
     margin-top: -2px;
   }
@@ -725,7 +742,8 @@
   /* ── Log dock ────────────────────────────────────────────────────── */
   .log-dock {
     position: absolute;
-    top: 52px;
+    top: auto;
+    bottom: 176px;
     right: 10px;
     z-index: 12;
     display: flex;
@@ -735,6 +753,7 @@
   }
 
   .log-dock.open {
+    top: 52px;
     bottom: 12px;
     width: 300px;
   }

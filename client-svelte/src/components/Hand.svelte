@@ -1,5 +1,10 @@
 <script lang="ts">
   import type { GameState, PlayerId } from "../lib/engine/types";
+  import {
+    handFanGeometry,
+    handFanVerticalMetrics,
+    playerHandFanSizingStyle,
+  } from "../lib/hand/handFanPresentation";
   import Card from "./Card.svelte";
 
   let {
@@ -20,11 +25,29 @@
       .map((id) => state.objects[String(id)])
       .filter((o) => o && o.display_visible_to_viewer !== false),
   );
+
+  // Same numbers PlayerHand.tsx feeds the shared fan (wide profile, one
+  // section — the port's exile/graveyard piles live in ZoneRail, not wings).
+  const vertical = handFanVerticalMetrics(false);
+  const fan = $derived(handFanGeometry(Math.max(cards.length, 1), "--hand-card-w", vertical.arcScale, 1));
+  const sizing = $derived(playerHandFanSizingStyle(Math.max(cards.length, 1), 1));
 </script>
 
-<div class="fan">
-  {#each cards as obj (obj.id)}
-    <div class="slot">
+<div
+  class="hand-row"
+  style:--hand-card-w={sizing["--hand-card-w"]}
+  style:--hand-card-h={sizing["--hand-card-h"]}
+  style:perspective="800px"
+>
+  {#each cards as obj, i (obj.id)}
+    <div
+      class="hand-slot"
+      style:margin-left={i === 0 ? "0" : fan.overlap}
+      style:--fan-rot="{fan.rotation(i)}deg"
+      style:--fan-y="{vertical.restingY + fan.arc(i)}px"
+      style:--fan-y-hover="{vertical.hoverY + fan.arc(i)}px"
+      style:z-index={i}
+    >
       <Card
         {obj}
         {state}
@@ -39,29 +62,30 @@
 </div>
 
 <style>
-  .fan {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    padding: 18px 24px 4px;
-    min-height: 76px;
-    max-width: 92vw;
-  }
-
-  /* Fan overlap: later cards tuck under earlier ones, like a held hand. */
-  .slot + .slot {
-    margin-left: -30px;
-  }
-
-  .slot {
-    transition: transform 0.16s ease;
-    transform-origin: bottom center;
-  }
-
-  .slot:hover {
-    transform: translateY(-10px);
-    z-index: 6;
+  /* PlayerHand.tsx container grammar: items-end row, viewport-capped fan
+     sizing,800px perspective for the tilt. */
+  .hand-row {
     position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: visible;
+    padding: 4px 16px;
+    min-height: calc(var(--card-h) * 0.7);
+  }
+
+  .hand-slot {
+    position: relative;
+    line-height: 0;
+    transform: rotate(var(--fan-rot)) translateY(var(--fan-y));
+    transform-origin: bottom center;
+    transition: transform 0.16s ease;
+  }
+
+  /* React: whileHover y = hoverY + arcOffset, scale 1.08. */
+  .hand-slot:hover {
+    transform: rotate(var(--fan-rot)) translateY(var(--fan-y-hover)) scale(1.08);
+    z-index: 50;
   }
 
   .empty {

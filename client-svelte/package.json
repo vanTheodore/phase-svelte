@@ -13,13 +13,13 @@
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
-    "@tailwindcss/vite": "^4.3.5",
-    "svelte": "^5.19.0",
-    "tailwindcss": "^4.3.5"
+    "svelte": "^5.19.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "@tailwindcss/vite": "^4.3.0",
     "svelte-check": "^4.1.4",
+    "tailwindcss": "^4.3.0",
     "typescript": "^5.7.3",
     "vite": "^6.0.11"
   }
