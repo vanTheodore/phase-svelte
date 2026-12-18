@@ -32,11 +32,18 @@
   "gm_hide_ai_hand": "Hide AI Hand",
   "gm_concede": "Concede",
   "gm_main_menu": "Main Menu",
-  "gm_cards": "cards {{commit}}",
-  "gm_card_data_title": "Card data: {{date}}",
+  "gm_cards": "cards {commit}",
+  "gm_card_data_title": "Card data: {date}",
   "vol_mute": "Mute",
   "vol_unmute": "Unmute",
   "vol_volume": "Volume",
   "fs_enter": "Enter fullscreen",
-  "fs_exit": "Exit fullscreen"
+  "fs_exit": "Exit fullscreen",
+  "st_title": "Stack",
+  "st_collapse": "Collapse stack panel",
+  "st_expand": "Show the stack ({count}), next: {next}",
+  "st_dock_left": "Dock stack on the left",
+  "st_dock_right": "Dock stack on the right",
+  "st_next": "Next",
+  "st_casting": "Casting…"
 }

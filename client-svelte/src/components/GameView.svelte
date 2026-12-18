@@ -631,12 +631,15 @@
     min-height: 0;
   }
 
+  /* Vestigial host for StackZone: the panel anchors itself (fixed) like
+     React's DraggableWidget, so this box must not swallow board clicks. */
   .stack-rail {
     position: absolute;
     right: 10px;
     top: 30%;
     width: 216px;
     z-index: 8;
+    pointer-events: none;
   }
 
   /* ── Bottom bar ──────────────────────────────────────────────────── */

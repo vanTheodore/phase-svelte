@@ -32,11 +32,18 @@
   "gm_hide_ai_hand": "Ocultar la mano de la IA",
   "gm_concede": "Conceder",
   "gm_main_menu": "Menú principal",
-  "gm_cards": "cartas {{commit}}",
-  "gm_card_data_title": "Datos de cartas: {{date}}",
+  "gm_cards": "cartas {commit}",
+  "gm_card_data_title": "Datos de cartas: {date}",
   "vol_mute": "Silenciar",
   "vol_unmute": "Activar sonido",
   "vol_volume": "Volumen",
   "fs_enter": "Activar pantalla completa",
-  "fs_exit": "Salir de pantalla completa"
+  "fs_exit": "Salir de pantalla completa",
+  "st_title": "Pila",
+  "st_collapse": "Contraer el panel de la pila",
+  "st_expand": "Mostrar la pila ({count}), siguiente: {next}",
+  "st_dock_left": "Acoplar la pila a la izquierda",
+  "st_dock_right": "Acoplar la pila a la derecha",
+  "st_next": "Siguiente",
+  "st_casting": "Lanzando…"
 }
