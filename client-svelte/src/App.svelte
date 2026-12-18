@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { game } from "./lib/store/game.svelte";
   import SceneParticles from "./components/shell/SceneParticles.svelte";
   import Rail from "./components/shell/Rail.svelte";
@@ -6,6 +7,12 @@
   import ChromeControls from "./components/shell/ChromeControls.svelte";
   import MenuView from "./components/MenuView.svelte";
   import GameView from "./components/GameView.svelte";
+  import CardPreviewDock from "./components/CardPreviewDock.svelte";
+  import WhatsNewModal from "./components/WhatsNewModal.svelte";
+
+  onMount(() => {
+    void game.loadChangelogMeta();
+  });
 </script>
 
 <!--
@@ -43,3 +50,7 @@
     <ChromeControls />
   </div>
 {/if}
+
+<!-- Shell-owned overlays: the side card-preview dock and the What's New dialog. -->
+<CardPreviewDock />
+<WhatsNewModal />

@@ -30,6 +30,10 @@
     // (1:1 chrome) but inert.
   }
 
+  function openWhatsNew() {
+    game.toggleWhatsNew();
+  }
+
   const APP_VERSION = "0.146.0";
 </script>
 
@@ -77,6 +81,7 @@
     <button
       type="button"
       title="New updates available"
+      onclick={openWhatsNew}
       class="relative flex w-full flex-col items-center gap-1 rounded-[9px] border border-transparent px-1 py-2 text-fg-meta transition-colors hover:border-white/[0.08] hover:bg-white/[0.035] hover:text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 [@media(max-height:540px)]:py-1"
     >
       <span class="relative">
@@ -85,9 +90,11 @@
             d="M12 2l1.9 5.1L19 9l-5.1 1.9L12 16l-1.9-5.1L5 9l5.1-1.9L12 2zm6 11l.95 2.55L21.5 16.5l-2.55.95L18 20l-.95-2.55L14.5 16.5l2.55-.95L18 13zM6 14l.7 1.9L8.6 16.6l-1.9.7L6 19.2l-.7-1.9L3.4 16.6l1.9-.7L6 14z"
           />
         </svg>
-        <span class="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[rgba(6,10,22,0.9)]">
-          <span class="sr-only">New updates available</span>
-        </span>
+        {#if game.hasChangelogUnread}
+          <span class="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[rgba(6,10,22,0.9)]">
+            <span class="sr-only">New updates available</span>
+          </span>
+        {/if}
       </span>
       <span class="text-[10.5px] font-semibold tracking-[0.02em]">What's New</span>
     </button>

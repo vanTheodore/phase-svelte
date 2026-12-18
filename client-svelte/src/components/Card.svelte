@@ -2,6 +2,7 @@
   import type { GameObject, GameState } from "../lib/engine/types";
   import { isSick } from "../lib/viewmodel/board";
   import { cardFaceUrl, CARD_BACK_URL } from "../lib/cards/cardImages";
+  import { game } from "../lib/store/game.svelte";
 
   let {
     obj,
@@ -23,6 +24,14 @@
   );
   const sick = $derived(gameState ? isSick(obj, gameState) : false);
   const isLand = $derived(obj.card_types.core_types.includes("Land"));
+
+  function enter() {
+    if (!hidden) game.inspect(obj.id);
+  }
+
+  function leave() {
+    if (!hidden) game.uninspect();
+  }
   const faceSrc = $derived(cardFaceUrl(obj.name));
   let imgFailed = $state(false);
 
@@ -42,6 +51,8 @@
     src={CARD_BACK_URL}
     alt="Face-down card"
     draggable="false"
+    onmouseenter={enter}
+    onmouseleave={leave}
   />
 {:else if imgFailed}
   <!-- Painted placeholder frame while offline / image unavailable. -->
@@ -55,6 +66,8 @@
     onclick={() => onplay?.()}
     disabled={!playable}
     title={obj.name}
+    onmouseenter={enter}
+    onmouseleave={leave}
   >
     <span class="ph-name">{obj.name}</span>
     <span class="ph-types">
@@ -76,6 +89,8 @@
     onclick={() => onplay?.()}
     disabled={!playable}
     title={obj.name}
+    onmouseenter={enter}
+    onmouseleave={leave}
   >
     <img
       class="face"

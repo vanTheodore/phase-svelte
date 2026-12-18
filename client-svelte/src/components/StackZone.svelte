@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { GameState } from "../lib/engine/types";
+  import { cardFaceUrl } from "../lib/cards/cardImages";
 
   let { state }: { state: GameState } = $props();
 
@@ -20,8 +21,13 @@
     <div class="entries">
       {#each entries as { entry, obj } (entry.id)}
         <div class="entry">
-          <span class="kind">{entry.kind.type}</span>
-          <span class="name">{obj?.name ?? `#${entry.source_id}`}</span>
+          <div class="entry-text">
+            <span class="kind">{entry.kind.type}</span>
+            <span class="name">{obj?.name ?? `#${entry.source_id}`}</span>
+          </div>
+          {#if obj}
+            <img class="thumb" src={cardFaceUrl(obj.name)} alt="" draggable="false" />
+          {/if}
         </div>
       {/each}
     </div>
@@ -84,8 +90,16 @@
     padding: 5px 8px;
     font-size: 12px;
     display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .entry-text {
+    display: flex;
     flex-direction: column;
     gap: 1px;
+    min-width: 0;
+    flex: 1;
   }
 
   .kind {
@@ -98,5 +112,19 @@
   .name {
     font-weight: 600;
     color: var(--color-fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .thumb {
+    width: 30px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    flex: none;
+    pointer-events: none;
   }
 </style>

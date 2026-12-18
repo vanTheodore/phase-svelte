@@ -20,6 +20,95 @@ function createGameStore() {
   let error = $state<string | null>(null);
   /** UI: the docked game-log drawer. */
   let logOpen = $state(false);
+  /** UI: object id under the cursor, driving the side card preview. */
+  let inspectedId = $state<number | null>(null);
+  /** UI: What's New modal (shell-owned, as in AppShell.tsx). */
+  let whatsNewOpen = $state(false);
+  let inspectClearTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // ---- Changelog ("What's New"), mirroring services/changelog.ts ----
+  interface ChangelogEntry {
+    id: number;
+    date: string;
+    title: string;
+    tags: string[];
+    body: string;
+    discordUrl?: string;
+  }
+
+  const LAST_SEEN_KEY = "phase-changelog-last-seen";
+  let changelogLatestId = $state<number | null>(null);
+  let changelogLastSeenId = $state<number | null>(readLastSeen());
+  let changelogEntries = $state<ChangelogEntry[]>([]);
+  let changelogLoading = $state(false);
+  let changelogFailed = $state(false);
+  let changelogFetched = $state(false);
+  const hasChangelogUnread = $derived(
+    changelogLatestId != null &&
+      changelogLastSeenId != null &&
+      changelogLatestId > changelogLastSeenId,
+  );
+
+  function readLastSeen(): number | null {
+    try {
+      const raw = localStorage.getItem(LAST_SEEN_KEY);
+      if (raw == null) return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeLastSeen(id: number) {
+    changelogLastSeenId = id;
+    try {
+      localStorage.setItem(LAST_SEEN_KEY, String(id));
+    } catch {
+      /* private mode — the dot simply stays until the next visit */
+    }
+  }
+
+  /** Tiny meta pointer fetched on app load; seeds first-run users silently. */
+  async function loadChangelogMeta() {
+    try {
+      const res = await fetch("/changelog-meta.json");
+      if (!res.ok) return;
+      const data = (await res.json()) as { latestId?: number };
+      if (typeof data.latestId !== "number") return;
+      changelogLatestId = data.latestId;
+      if (changelogLastSeenId == null) writeLastSeen(data.latestId);
+    } catch {
+      /* offline — no dot, never an error surfaced to the user */
+    }
+  }
+
+  /** Full entry list, lazy on modal open; advances the watermark only on success. */
+  async function loadChangelogEntries() {
+    if (changelogFetched || changelogLoading) return;
+    changelogLoading = true;
+    changelogFailed = false;
+    try {
+      const res = await fetch("/changelog.json");
+      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json()) as { entries?: ChangelogEntry[] };
+      changelogEntries = data.entries ?? [];
+      changelogFetched = true;
+      const newest = changelogEntries[0]?.id;
+      if (newest != null && (changelogLastSeenId == null || newest > changelogLastSeenId)) {
+        writeLastSeen(newest);
+      }
+    } catch {
+      changelogFailed = true;
+    } finally {
+      changelogLoading = false;
+    }
+  }
+
+  function openChangelog() {
+    whatsNewOpen = true;
+    void loadChangelogEntries();
+  }
 
   let aiTimer: ReturnType<typeof setTimeout> | null = null;
   let chain: Promise<void> = Promise.resolve();
@@ -124,9 +213,54 @@ function createGameStore() {
     get logOpen() {
       return logOpen;
     },
+    get inspectedId() {
+      return inspectedId;
+    },
+    get whatsNewOpen() {
+      return whatsNewOpen;
+    },
+    get hasChangelogUnread() {
+      return hasChangelogUnread;
+    },
+    get changelogEntries() {
+      return changelogEntries;
+    },
+    get changelogLoading() {
+      return changelogLoading;
+    },
+    get changelogFailed() {
+      return changelogFailed;
+    },
 
     toggleLog() {
       logOpen = !logOpen;
+    },
+
+    toggleWhatsNew() {
+      whatsNewOpen = !whatsNewOpen;
+      if (whatsNewOpen) void loadChangelogEntries();
+    },
+
+    openChangelog,
+    loadChangelogMeta,
+    loadChangelogEntries,
+
+    /** Pointer entered a card (immediate, so scrubbing stays responsive). */
+    inspect(id: number) {
+      if (inspectClearTimer !== null) {
+        clearTimeout(inspectClearTimer);
+        inspectClearTimer = null;
+      }
+      inspectedId = id;
+    },
+
+    /** Pointer left a card — debounced so card-to-card moves don't flicker. */
+    uninspect() {
+      if (inspectClearTimer !== null) clearTimeout(inspectClearTimer);
+      inspectClearTimer = setTimeout(() => {
+        inspectedId = null;
+        inspectClearTimer = null;
+      }, 90);
     },
 
     async start() {
@@ -152,6 +286,8 @@ function createGameStore() {
       log = [];
       started = false;
       error = null;
+      inspectedId = null;
+      whatsNewOpen = false;
     },
 
     dispatch,

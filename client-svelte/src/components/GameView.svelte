@@ -104,8 +104,19 @@
       ></div>
       <div class="lane-accent" style:background-color={oppColor}></div>
 
-      <!-- Seat header (OpponentSeatHeader): name + life -->
-      <div class="seat-header">
+      <!-- Seat header (OpponentSeatHeader): name + life, with the turn plate
+           fill (hud/turnPlate.ts) while the opponent's window is open. -->
+      <div
+        class="seat-header"
+        class:turn-fill={oppWindow}
+        style:background={oppWindow
+          ? `color-mix(in srgb, ${oppColor} 22%, #06101c)`
+          : "rgba(11, 16, 32, 0.88)"}
+        style:box-shadow={oppWindow
+          ? `inset 0 0 0 1px ${oppColor}99, inset 0 0 10px ${oppColor}33`
+          : "none"}
+        style:color={oppWindow ? "#f8fafc" : undefined}
+      >
         <span class="seat-name">Opponent</span>
         <span class="life">{state.players[1]?.life ?? "—"}</span>
         {#if (state.players[1]?.poison_counters ?? 0) > 0}
@@ -157,12 +168,20 @@
 
       <div class="center">
         <!-- Life HUD (PlayerArea's HUD overlay): label + big total, seat tint -->
+        <!-- Turn plate (hud/turnPlate.ts): seat-tinted fill + inset seat ring
+             while this seat owns the turn. -->
         <div
           class="life-hud"
           class:turn-active={myTurn}
           style:--seat={myColor}
           style:border-color={myTurn ? "rgba(110,231,183,0.7)" : `${myColor}55`}
-          style:background={myTurn ? "rgba(5,46,32,0.55)" : "rgba(11,16,32,0.92)"}
+          style:background={myTurn
+            ? `color-mix(in srgb, ${myColor} 22%, #06101c)`
+            : "rgba(11,16,32,0.92)"}
+          style:box-shadow={myTurn
+            ? `inset 0 0 0 1px ${myColor}99, inset 0 0 10px ${myColor}33, 0 12px 32px rgba(0,0,0,0.26)`
+            : `inset 0 -14px 24px rgba(0,0,0,0.35), 0 12px 32px rgba(0,0,0,0.26)`}
+          style:color={myTurn ? "#f8fafc" : undefined}
         >
           <span class="hud-icons" aria-hidden="true">
             <span class="hud-icon">⏸</span>
@@ -376,6 +395,14 @@
     border-radius: 10px;
     padding: 3px 12px;
     backdrop-filter: blur(6px);
+    transition:
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .seat-header.turn-fill {
+    border-color: transparent;
   }
 
   .seat-name {

@@ -3,6 +3,13 @@
   import { battlefieldFor } from "../lib/viewmodel/board";
   import Card from "./Card.svelte";
 
+  /**
+   * Battlefield rows with the React client's grouping grammar
+   * (GroupedPermanent + groupRenderMode.ts): identical permanents render as a
+   * staggered overlap (20px creature slots / 10px land slots), and a pile at
+   * the collapse threshold (5+) shows one card behind an ×N badge.
+   */
+
   let {
     state,
     side,
@@ -22,22 +29,74 @@
   // their creatures); yours sit at yours (bottom, below your creatures).
   const landFirst = $derived(side === "theirs");
 
+  const COLLAPSE_THRESHOLD = 5;
+
+  interface PGroup {
+    key: string;
+    objs: GameObject[];
+  }
+
+  function groupObjects(objs: GameObject[]): PGroup[] {
+    const map = new Map<string, GameObject[]>();
+    for (const o of objs) {
+      const key = `${o.name}|${o.face_down === true ? "fd" : ""}`;
+      const arr = map.get(key);
+      if (arr) arr.push(o);
+      else map.set(key, [o]);
+    }
+    return [...map.entries()].map(([key, members]) => ({ key, objs: members }));
+  }
+
+  const creatureGroups = $derived(groupObjects(group.creatures));
+  const landGroups = $derived(groupObjects(group.lands));
+
   function click(obj: GameObject) {
     const action = actionFor(obj);
     if (action) oncard(action, obj);
+  }
+
+  // groupRenderMode.ts's stagger table: creatures 20px, lands 10px.
+  function staggerFor(row: "creatures" | "lands"): number {
+    return row === "creatures" ? 20 : 10;
   }
 </script>
 
 <div class="zone {side}">
   {#if landFirst}
     <div class="row lands">
-      {#each group.lands as obj (obj.id)}
-        <Card {obj} {state} size="field" onplay={() => click(obj)} />
+      {#each landGroups as g (g.key)}
+        {#if g.objs.length === 1}
+          <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+        {:else if g.objs.length < COLLAPSE_THRESHOLD}
+          <div class="stagger" style:--stagger="{staggerFor('lands')}px">
+            {#each g.objs as obj (obj.id)}
+              <Card {obj} {state} size="field" onplay={() => click(obj)} />
+            {/each}
+          </div>
+        {:else}
+          <div class="collapsed-group">
+            <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+            <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
+          </div>
+        {/if}
       {/each}
     </div>
     <div class="row creatures">
-      {#each group.creatures as obj (obj.id)}
-        <Card {obj} {state} size="field" onplay={() => click(obj)} />
+      {#each creatureGroups as g (g.key)}
+        {#if g.objs.length === 1}
+          <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+        {:else if g.objs.length < COLLAPSE_THRESHOLD}
+          <div class="stagger" style:--stagger="{staggerFor('creatures')}px">
+            {#each g.objs as obj (obj.id)}
+              <Card {obj} {state} size="field" onplay={() => click(obj)} />
+            {/each}
+          </div>
+        {:else}
+          <div class="collapsed-group">
+            <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+            <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
+          </div>
+        {/if}
       {/each}
       {#each group.other as obj (obj.id)}
         <Card {obj} {state} size="field" />
@@ -45,16 +104,42 @@
     </div>
   {:else}
     <div class="row creatures">
-      {#each group.creatures as obj (obj.id)}
-        <Card {obj} {state} size="field" onplay={() => click(obj)} />
+      {#each creatureGroups as g (g.key)}
+        {#if g.objs.length === 1}
+          <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+        {:else if g.objs.length < COLLAPSE_THRESHOLD}
+          <div class="stagger" style:--stagger="{staggerFor('creatures')}px">
+            {#each g.objs as obj (obj.id)}
+              <Card {obj} {state} size="field" onplay={() => click(obj)} />
+            {/each}
+          </div>
+        {:else}
+          <div class="collapsed-group">
+            <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+            <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
+          </div>
+        {/if}
       {/each}
       {#each group.other as obj (obj.id)}
         <Card {obj} {state} size="field" />
       {/each}
     </div>
     <div class="row lands">
-      {#each group.lands as obj (obj.id)}
-        <Card {obj} {state} size="field" onplay={() => click(obj)} />
+      {#each landGroups as g (g.key)}
+        {#if g.objs.length === 1}
+          <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+        {:else if g.objs.length < COLLAPSE_THRESHOLD}
+          <div class="stagger" style:--stagger="{staggerFor('lands')}px">
+            {#each g.objs as obj (obj.id)}
+              <Card {obj} {state} size="field" onplay={() => click(obj)} />
+            {/each}
+          </div>
+        {:else}
+          <div class="collapsed-group">
+            <Card obj={g.objs[0]} {state} size="field" onplay={() => click(g.objs[0])} />
+            <span class="count-badge" title="{g.objs.length}× {g.objs[0].name}">×{g.objs.length}</span>
+          </div>
+        {/if}
       {/each}
     </div>
   {/if}
@@ -82,6 +167,38 @@
   .row.lands {
     min-height: 30px;
     opacity: 0.96;
+  }
+
+  /* Staggered overlap: each next card peeks out by the row's stagger px. */
+  .stagger {
+    display: flex;
+    align-items: center;
+  }
+
+  .stagger > :global(* + *) {
+    margin-left: calc(var(--stagger, 20px) - var(--card-w, 5rem) * 0.82);
+  }
+
+  .collapsed-group {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .count-badge {
+    position: absolute;
+    bottom: -7px;
+    right: -7px;
+    z-index: 20;
+    background: rgba(11, 16, 32, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: var(--color-fg, #fff);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 9999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
   }
 
   /* The opponent's row reads slightly tilted, like the real table. */
