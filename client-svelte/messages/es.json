@@ -536,5 +536,14 @@
   "settings_offline_preparation_capability_states_reload_required": "Debe recargarse",
   "settings_offline_preparation_capability_states_not_applicable": "No aplicable",
   "settings_offline_preparation_capability_states_not_installed": "No instalado",
-  "settings_note_pending": "Se agrega en un paso posterior."
+  "settings_note_pending": "Se agrega en un paso posterior.",
+  "menu_load_state_title": "Cargar estado de partida",
+  "menu_load_state_subtitle": "Restaura un estado exportado o pegado y continúa contra la IA.",
+  "menu_load_state_tab_paste": "Pegar JSON",
+  "menu_load_state_tab_file": "Desde archivo",
+  "menu_load_state_paste_placeholder": "Pega el JSON del GameState…",
+  "menu_load_state_file_supports": "Admite .json, .txt y .zip exportados desde el Panel de Depuración",
+  "menu_load_state_choose_file": "Elegir archivo",
+  "menu_load_state_load": "Cargar",
+  "menu_load_game_state_read_failed": "No se pudo leer el archivo"
 }

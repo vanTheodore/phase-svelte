@@ -15,6 +15,7 @@ import type {
   PlayerId,
   SubmitResult,
   WaitingFor,
+  PersistedGameState,
 } from "./types";
 import { PHASES } from "./types";
 import { DEMO_CARDS, demoDeck, manaCostFor, type DemoCardDef } from "../cards/demoDeck";
@@ -121,6 +122,43 @@ export class DemoEngine implements EngineAdapter {
       { type: "Text", value: "Both players draw their opening hands of seven." },
     ]);
     return { events: [{ type: "GameStarted" }] };
+  }
+
+  /** Admit an external snapshot (Load Game State). The envelope is kept
+   *  authoritative — we hydrate the runtime around it rather than rebuilding
+   *  from a rendered view (React parity: `restoreState(state, "external")`). */
+  async restoreState(persisted: PersistedGameState, _source: "external"): Promise<void> {
+    if (!this.initialized) await this.initialize();
+    const state: GameState =
+      "state" in persisted
+        ? (JSON.parse(JSON.stringify(persisted.state)) as GameState)
+        : (JSON.parse(JSON.stringify(persisted)) as GameState);
+
+    const mulligans = state.players.map((p) => ({ player: p.id, mulligan_count: 0 }));
+    if (state.waiting_for.type === "MulliganDecision" && state.waiting_for.data) {
+      for (const pending of state.waiting_for.data.pending) {
+        const entry = mulligans.find((m) => m.player === pending.player);
+        if (entry) entry.mulligan_count = pending.mulligan_count;
+      }
+    }
+    const stackId = state.stack.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+    let pipId = 1;
+    for (const p of state.players) {
+      for (const pip of p.mana_pool?.mana ?? []) pipId = Math.max(pipId, pip.pip_id + 1);
+    }
+
+    this.internal = {
+      state,
+      mulligans,
+      log: [],
+      seq: 1,
+      stackId,
+      pipId,
+      gameOver: state.waiting_for.type === "GameOver",
+    };
+    this.pushLog(0, "Untap", "GameStarted", [
+      { type: "Text", value: "Game state restored from an external import." },
+    ]);
   }
 
   // ── State construction ────────────────────────────────────────────────

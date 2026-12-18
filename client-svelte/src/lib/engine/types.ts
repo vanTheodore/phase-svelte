@@ -424,6 +424,17 @@ export interface MatchConfig {
   match_type: string;
 }
 
+/** Trusted persistence envelope emitted by the engine worker (React parity:
+ *  `TrustedGameStateEnvelope` in adapter/types.ts). */
+export interface TrustedGameStateEnvelope {
+  state: GameState;
+  precast_shortcut_runtime?: unknown;
+}
+
+/** A legacy raw save or the trusted envelope — the shape external imports
+ *  (Load Game State) admit. */
+export type PersistedGameState = GameState | TrustedGameStateEnvelope;
+
 export interface EngineAdapter {
   initialize(): Promise<void>;
   initializeGame(
@@ -433,6 +444,9 @@ export interface EngineAdapter {
     matchConfig?: MatchConfig,
     firstPlayer?: number,
   ): Promise<SubmitResult> | SubmitResult;
+  /** Admit an external snapshot (Load Game State / Debug Panel). Optional:
+   *  transports without a restore path omit it. */
+  restoreState?(persisted: PersistedGameState, source: "external"): Promise<void> | void;
   submitAction(action: GameAction, actor: PlayerId): Promise<SubmitResult>;
   getState(): Promise<GameState>;
   getLegalActions(): Promise<LegalActionsResult>;

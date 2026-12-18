@@ -1,5 +1,7 @@
 <script lang="ts">
   import { game } from "../lib/store/game.svelte";
+  import LoadGameStateModal from "./menu/LoadGameStateModal.svelte";
+  import type { PersistedGameState } from "../lib/engine/types";
   import * as m from "../lib/paraglide/messages.js";
   import { currentLocale, initLocale } from "../lib/i18n/locale.svelte";
 
@@ -90,6 +92,15 @@
   }
 
   let coverage = $state<CoverageRow[]>([]);
+  let loadModalOpen = $state(false);
+
+  /** React `handleLoadState`: admit the snapshot through the engine import,
+   *  then hand off to the trusted resume path. Persistence + navigation are
+   *  store-owned here (`started` flips the view); IndexedDB save-game infra
+   *  is not part of the Svelte port yet. */
+  async function handleLoadState(state: PersistedGameState) {
+    await game.loadExternalState(state);
+  }
 
   // CoverageCard's fetch (`__COVERAGE_SUMMARY_URL__` → the R2 coverage
   // summary the React build points at). Silent-empty on failure, as React.
@@ -246,7 +257,7 @@
 <div class="mx-auto flex w-full max-w-[1180px] flex-col items-center gap-4 px-7 pb-12">
   <button
     type="button"
-    title="No saved states in the Svelte port yet"
+    onclick={() => (loadModalOpen = true)}
     class="flex items-center gap-2 rounded-[8px] border border-hairline-strong bg-slate-950/72 px-4 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-hairline-hover hover:bg-slate-900 hover:text-white"
   >
     <svg aria-hidden="true" viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 fill-current">
@@ -270,3 +281,9 @@
   <p class="text-[11px] tracking-wide text-slate-600">made with ❤️ by matt evans :: 2026</p>
   </div>
 </div>
+
+<LoadGameStateModal
+  open={loadModalOpen}
+  onClose={() => (loadModalOpen = false)}
+  onLoaded={handleLoadState}
+/>

@@ -536,5 +536,14 @@
   "settings_offline_preparation_capability_states_reload_required": "Reload required",
   "settings_offline_preparation_capability_states_not_applicable": "Not applicable",
   "settings_offline_preparation_capability_states_not_installed": "Not installed",
-  "settings_note_pending": "Ported in a later pass."
+  "settings_note_pending": "Ported in a later pass.",
+  "menu_load_state_title": "Load Game State",
+  "menu_load_state_subtitle": "Restore an exported or pasted state and continue against the AI.",
+  "menu_load_state_tab_paste": "Paste JSON",
+  "menu_load_state_tab_file": "From File",
+  "menu_load_state_paste_placeholder": "Paste GameState JSON…",
+  "menu_load_state_file_supports": "Supports .json, .txt, and .zip exported from the Debug Panel",
+  "menu_load_state_choose_file": "Choose File",
+  "menu_load_state_load": "Load",
+  "menu_load_game_state_read_failed": "Failed to read file"
 }

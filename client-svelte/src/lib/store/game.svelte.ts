@@ -4,6 +4,7 @@ import type {
   EngineSnapshot,
   GameAction,
   GameLogEntry,
+  PersistedGameState,
   Phase,
   PhaseStop,
   PhaseStopScope,
@@ -346,6 +347,26 @@ function createGameStore() {
       await refresh();
       // Seed the engine with this session's standing phase stops.
       if (phaseStops.length > 0) persistPhaseStops(phaseStops);
+      scheduleAi();
+    },
+
+    /** Admit an external snapshot from Load Game State: hydrate a fresh
+     *  DemoEngine around the imported GameState and enter the game view
+     *  (React parity: adapter.restoreState + navigate to /game/:id). */
+    async loadExternalState(persisted: PersistedGameState) {
+      cancelAi();
+      error = null;
+      adapter?.dispose();
+      const engine = new DemoEngine();
+      await engine.initialize();
+      await engine.restoreState(persisted, "external");
+      adapter = engine;
+      snapshot = null;
+      log = [];
+      started = true;
+      inspectedId = null;
+      whatsNewOpen = false;
+      await refresh();
       scheduleAi();
     },
 
