@@ -22,9 +22,11 @@
     { key: "decks", path: "/my-decks", label: "Decks", icon: "decks" },
   ];
 
-  // Match fn from navItems.tsx: exact "/" for home, prefix for the rest.
+  // Match fn from navItems.tsx: exact "/" for home, prefix for the rest;
+  // "decks" also owns /deck-builder (navItems' match is the union).
   const active = $derived.by(() => {
     if (router.path === "/") return "home";
+    if (router.path.startsWith("/deck-builder")) return "decks";
     const item = NAV_ITEMS.find((i) => i.key !== "home" && router.path.startsWith(i.path));
     return item?.key ?? "home";
   });

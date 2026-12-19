@@ -10,6 +10,7 @@
   import DraftLandingPage from "./components/DraftLandingPage.svelte";
   import GameSetupPage from "./components/setup/GameSetupPage.svelte";
   import MyDecksPage from "./components/MyDecksPage.svelte";
+  import DeckBuilderPage from "./components/DeckBuilderPage.svelte";
   import OpenDesktopPage from "./components/OpenDesktopPage.svelte";
   import GameView from "./components/GameView.svelte";
   import CardPreviewDock from "./components/CardPreviewDock.svelte";
@@ -70,6 +71,8 @@
             <GameSetupPage />
           {:else if router.path === "/my-decks"}
             <MyDecksPage />
+          {:else if router.path === "/deck-builder"}
+            <DeckBuilderPage />
           {/if}
         </main>
       </div>
