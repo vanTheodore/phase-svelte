@@ -9,6 +9,7 @@
   import MenuView from "./components/MenuView.svelte";
   import DraftLandingPage from "./components/DraftLandingPage.svelte";
   import GameSetupPage from "./components/setup/GameSetupPage.svelte";
+  import OpenDesktopPage from "./components/OpenDesktopPage.svelte";
   import GameView from "./components/GameView.svelte";
   import CardPreviewDock from "./components/CardPreviewDock.svelte";
   import WhatsNewModal from "./components/WhatsNewModal.svelte";
@@ -26,6 +27,9 @@
 -->
 {#if game.started}
   <GameView />
+{:else if router.path === "/open-desktop"}
+  <!-- Standalone route (React: outside AppShell) — the desktop hand-off page. -->
+  <OpenDesktopPage />
 {:else}
   <div class="menu-scene relative flex flex-col overflow-x-clip min-h-screen">
     <SceneParticles />

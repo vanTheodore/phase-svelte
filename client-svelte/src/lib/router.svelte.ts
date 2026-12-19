@@ -12,6 +12,8 @@
 export interface NavigateOptions {
   /** Replace the history entry instead of pushing (React `replace: true`). */
   replace?: boolean;
+  /** History-entry state (React `navigate(..., { state })`). `null` clears it. */
+  state?: Record<string, unknown> | null;
 }
 
 function readPath(): string {
@@ -42,14 +44,25 @@ class Router {
   navigate(to: string, opts?: NavigateOptions): void {
     const url = new URL(to, window.location.origin);
     const full = url.pathname + url.search;
-    if (full === this.path + this.search) return;
+    const state = opts?.state === undefined ? null : opts.state;
+    if (full === this.path + this.search) {
+      // Same URL: only entry state can change (React replaces state even when
+      // the location is identical — used by /open-desktop's hand-off marking).
+      if (opts?.state !== undefined) window.history.replaceState(state, "", full);
+      return;
+    }
     if (opts?.replace) {
-      window.history.replaceState(null, "", full);
+      window.history.replaceState(state, "", full);
     } else {
-      window.history.pushState(null, "", full);
+      window.history.pushState(state, "", full);
     }
     this.path = url.pathname;
     this.search = url.search;
+  }
+
+  /** Current history-entry state (React `location.state`), `null` when unset. */
+  get historyState(): Record<string, unknown> | null {
+    return (window.history.state ?? null) as Record<string, unknown> | null;
   }
 
   /** Parsed query params, re-read from `search` on every access (reactive). */

@@ -682,5 +682,10 @@
   "myDecks_sourceFilter_all": "All sources",
   "myDecks_sourceFilter_feed": "Feeds",
   "myDecks_sourceFilter_precon": "Precons",
-  "myDecks_sourceFilter_user": "My decks"
+  "myDecks_sourceFilter_user": "My decks",
+  "openDesktop_title": "Opening the phase.rs desktop app…",
+  "openDesktop_invalid": "This link can't be opened in the desktop app.",
+  "openDesktop_openApp": "Open desktop app",
+  "openDesktop_continueInBrowser": "Didn't open? Continue in browser",
+  "openDesktop_getDesktopApp": "Get the desktop app"
 }

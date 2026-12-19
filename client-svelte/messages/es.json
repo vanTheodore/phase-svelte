@@ -682,5 +682,10 @@
   "myDecks_sourceFilter_all": "Todas las fuentes",
   "myDecks_sourceFilter_feed": "Feeds",
   "myDecks_sourceFilter_precon": "Precons",
-  "myDecks_sourceFilter_user": "Mis mazos"
+  "myDecks_sourceFilter_user": "Mis mazos",
+  "openDesktop_title": "Abriendo la aplicación de escritorio de phase.rs…",
+  "openDesktop_invalid": "Este enlace no se puede abrir en la aplicación de escritorio.",
+  "openDesktop_openApp": "Abrir la aplicación de escritorio",
+  "openDesktop_continueInBrowser": "¿No se abrió? Continuar en el navegador",
+  "openDesktop_getDesktopApp": "Obtener la aplicación de escritorio"
 }
