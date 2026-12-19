@@ -35,9 +35,7 @@
       return;
     }
     if (item.key === "play") {
-      // /setup (GameSetupPage) is not migrated yet — keep the demo-table entry
-      // the port has always used; the rail still reads 1:1 chrome.
-      void game.start();
+      router.navigate("/setup");
       return;
     }
     if (item.key === "draft") {

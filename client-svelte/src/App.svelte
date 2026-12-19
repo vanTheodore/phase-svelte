@@ -8,6 +8,7 @@
   import { router } from "./lib/router.svelte";
   import MenuView from "./components/MenuView.svelte";
   import DraftLandingPage from "./components/DraftLandingPage.svelte";
+  import GameSetupPage from "./components/setup/GameSetupPage.svelte";
   import GameView from "./components/GameView.svelte";
   import CardPreviewDock from "./components/CardPreviewDock.svelte";
   import WhatsNewModal from "./components/WhatsNewModal.svelte";
@@ -51,6 +52,8 @@
             <MenuView />
           {:else if router.path === "/draft"}
             <DraftLandingPage />
+          {:else if router.path === "/setup"}
+            <GameSetupPage />
           {/if}
         </main>
       </div>

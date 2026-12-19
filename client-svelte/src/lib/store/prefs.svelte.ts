@@ -1,4 +1,6 @@
 import { setLanguage as setI18nLocale } from "../i18n/locale.svelte";
+import type { ChallengeDeck, GameFormat, LoopDetectionMode, MatchType } from "../formats/types";
+import { DEFAULT_CHALLENGE_DECK } from "../formats/challengeDeckRegistry";
 
 /**
  * Preferences store — Svelte twin of React's `stores/preferencesStore.ts`.
@@ -21,6 +23,39 @@ export type MultiplayerBoardLayout = "auto" | "focused" | "split";
 export type CardPreviewMode = "follow" | "side" | "shift";
 export type DraftCardPreviewMode = "none" | CardPreviewMode;
 export type PriorityPassingMode = "Standard" | "SkipLowUseWindows";
+
+// ── Setup-surface preferences (React preferencesStore twins) ────────────
+/** Literal sentinel for "any deck" in AI deck selection (AI_DECK_RANDOM). */
+export const AI_DECK_RANDOM = "Random" as const;
+export type AiDeckSelection = typeof AI_DECK_RANDOM | string;
+export const AI_DIFFICULTIES = [
+  { id: "VeryEasy" },
+  { id: "Easy" },
+  { id: "Medium" },
+  { id: "Hard" },
+  { id: "VeryHard" },
+] as const;
+export type SelectableAiDifficulty = (typeof AI_DIFFICULTIES)[number]["id"];
+/** Engine difficulty contract: the selectable levels plus table-wide "CEDH". */
+export type AIDifficulty = SelectableAiDifficulty | "CEDH";
+export const DEFAULT_AI_DIFFICULTY: AIDifficulty = "Medium";
+export interface AiSeatPref {
+  difficulty: AIDifficulty;
+  deckId: AiDeckSelection;
+}
+function defaultAiSeat(): AiSeatPref {
+  return { difficulty: DEFAULT_AI_DIFFICULTY, deckId: AI_DECK_RANDOM };
+}
+/** Any deck archetype the Random-pool filter can name (engineRuntime). */
+export type AiArchetypeFilter =
+  | "Any"
+  | "Aggro"
+  | "Midrange"
+  | "Control"
+  | "Combo"
+  | "Ramp";
+export const DEFAULT_AI_COVERAGE_FLOOR = 90;
+export type CommanderBracket = 1 | 2 | 3 | 4 | 5;
 
 export const CARD_PREVIEW_HOVER_DELAY_MIN = 0;
 export const CARD_PREVIEW_HOVER_DELAY_MAX = 1000;
@@ -97,6 +132,20 @@ interface PreferencesState {
   telemetryEnabled: boolean;
   nativeEngineEnabled: boolean;
   displayName: string;
+  // Setup surface (React: lastFormat/lastMatchType/lastPlayerCount,
+  // lastLoopDetection, hordeChallengeDeck, aiSeats, cedhMode, pool filters).
+  aiSeats: AiSeatPref[];
+  cedhMode: boolean;
+  hordeChallengeDeck: ChallengeDeck;
+  aiArchetypeFilter: AiArchetypeFilter;
+  aiCoverageFloor: number;
+  aiBracketFilter: CommanderBracket[];
+  /** Shape-only until the Random-pool subsystem lands; pass-through today. */
+  aiPoolSelection: unknown;
+  lastFormat: GameFormat | null;
+  lastMatchType: MatchType;
+  lastLoopDetection: LoopDetectionMode;
+  lastPlayerCount: number;
 }
 
 function buildDefaults(): PreferencesState {
@@ -143,6 +192,17 @@ function buildDefaults(): PreferencesState {
     telemetryEnabled: true,
     nativeEngineEnabled: true,
     displayName: "",
+    aiSeats: [defaultAiSeat()],
+    cedhMode: false,
+    hordeChallengeDeck: DEFAULT_CHALLENGE_DECK,
+    aiArchetypeFilter: "Any",
+    aiCoverageFloor: DEFAULT_AI_COVERAGE_FLOOR,
+    aiBracketFilter: [],
+    aiPoolSelection: {},
+    lastFormat: null,
+    lastMatchType: "Bo1",
+    lastLoopDetection: { type: "Off" },
+    lastPlayerCount: 2,
   };
 }
 
@@ -207,6 +267,54 @@ export const prefs = {
   resetAll() {
     state = buildDefaults();
     persist();
+  },
+
+  // — Setup surface —
+  /** Grow or shrink `aiSeats` to `count` slots (React ensureAiSeatCount). */
+  ensureAiSeatCount(count: number) {
+    if (count < 1 || state.aiSeats.length === count) return;
+    const next = state.aiSeats.slice(0, count);
+    while (next.length < count) next.push(defaultAiSeat());
+    patch({ aiSeats: next });
+  },
+  setAiSeatDifficulty(index: number, difficulty: AIDifficulty) {
+    if (index < 0 || index >= state.aiSeats.length) return;
+    const next = state.aiSeats.slice();
+    next[index] = { ...next[index], difficulty };
+    patch({ aiSeats: next });
+  },
+  setAiSeatDeckId(index: number, deckId: AiDeckSelection) {
+    if (index < 0 || index >= state.aiSeats.length) return;
+    const next = state.aiSeats.slice();
+    next[index] = { ...next[index], deckId };
+    patch({ aiSeats: next });
+  },
+  setCedhMode(enabled: boolean) {
+    patch({ cedhMode: enabled });
+  },
+  setHordeChallengeDeck(deck: ChallengeDeck) {
+    patch({ hordeChallengeDeck: deck });
+  },
+  setAiArchetypeFilter(filter: AiArchetypeFilter) {
+    patch({ aiArchetypeFilter: filter });
+  },
+  setAiCoverageFloor(floor: number) {
+    patch({ aiCoverageFloor: floor });
+  },
+  setAiBracketFilter(brackets: CommanderBracket[]) {
+    patch({ aiBracketFilter: brackets });
+  },
+  setLastFormat(format: GameFormat) {
+    patch({ lastFormat: format });
+  },
+  setLastMatchType(matchType: MatchType) {
+    patch({ lastMatchType: matchType });
+  },
+  setLastLoopDetection(mode: LoopDetectionMode) {
+    patch({ lastLoopDetection: mode });
+  },
+  setLastPlayerCount(count: number) {
+    patch({ lastPlayerCount: count });
   },
 };
 
