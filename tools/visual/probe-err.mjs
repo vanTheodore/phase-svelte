@@ -1,0 +1,13 @@
+import chromium from "@sparticuz/chromium";
+import { chromium as playwright } from "playwright-core";
+const exe = await chromium.executablePath();
+const browser = await playwright.launch({ executablePath: exe, args: chromium.args, headless: true, env: { ...process.env, LD_LIBRARY_PATH: "/tmp/al2023/lib" } });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const page = await ctx.newPage();
+const errs = [];
+page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
+page.on("pageerror", (e) => errs.push("PAGEERROR: " + e.message));
+await page.goto("http://127.0.0.1:5173/deck-builder?create=1&returnTo=%2Fmy-decks", { waitUntil: "domcontentloaded", timeout: 60000 });
+await page.waitForTimeout(2500);
+console.log(errs.slice(0, 3).join("\n---\n").slice(0, 1500));
+await browser.close();

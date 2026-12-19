@@ -23,16 +23,30 @@
   import DeckBuilderToolbar from "./DeckBuilderToolbar.svelte";
   import DeckBuilderTabBar from "./DeckBuilderTabBar.svelte";
   import DeckList from "./DeckList.svelte";
+  import CardSearch from "./CardSearch.svelte";
+  import CardGrid from "./CardGrid.svelte";
   import ManaCurve from "./ManaCurve.svelte";
+  import { hasSearchCriteria, type CardSearchFilters } from "./searchFilters";
 
   interface Props {
     format: GameFormat;
     onFormatChange: (format: GameFormat) => void;
     initialDeckName: string;
     backPath: string;
+    searchFilters: CardSearchFilters;
+    onSearchFiltersChange: (filters: CardSearchFilters) => void;
+    onResetSearch: () => void;
   }
 
-  let { format, onFormatChange, initialDeckName, backPath }: Props = $props();
+  let {
+    format,
+    onFormatChange,
+    initialDeckName,
+    backPath,
+    searchFilters,
+    onSearchFiltersChange,
+    onResetSearch,
+  }: Props = $props();
 
   let deckName = $state(initialDeckName);
   let justSaved = $state(false);
@@ -41,6 +55,9 @@
   let filtersOpen = $state(false);
   let supplementaryOpen = $state(false);
   let activeSurface = $state<"deck" | "info">("deck");
+
+  const searchActive = $derived(hasSearchCriteria(searchFilters));
+  let searchResults = $state<unknown[]>([]);
 
   // Deck contents (ParsedDeck) — rows live in DeckList via MoveList/CardEntryRow.
   let deck = $state<ParsedDeck>({ main: [], sideboard: [] });
@@ -184,6 +201,30 @@
   />
 
   <div class="flex min-h-0 flex-1">
+    <!-- Desktop inline filter rail (≥820px in React: `w-64` column). -->
+    {#if filtersOpen}
+      <div class="flex w-64 flex-col border-r border-white/10 bg-black/12">
+        <div class="flex shrink-0 items-center justify-between border-b border-white/8 px-4 py-3">
+          <span class="text-sm font-semibold text-white">{m.deckBuilder_filters_title()}</span>
+          <button
+            type="button"
+            onclick={() => (filtersOpen = false)}
+            class="rounded-lg px-2 py-1 text-xs text-slate-300 hover:bg-white/10"
+          >
+            {m.deckBuilder_filters_done()}
+          </button>
+        </div>
+        <div class="thin-scrollbar min-h-0 flex-1 overflow-y-auto pb-16">
+          <CardSearch
+            filters={searchFilters}
+            onFiltersChange={onSearchFiltersChange}
+            onReset={onResetSearch}
+            onResults={(count) => (searchResults = new Array(count))}
+          />
+        </div>
+      </div>
+    {/if}
+
     <!-- Deck surface -->
     <section
       role="tabpanel"
@@ -200,7 +241,8 @@
             type="button"
             aria-pressed={filtersOpen}
             onclick={() => (filtersOpen = !filtersOpen)}
-            class="flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm transition-colors {filtersOpen
+            class="flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm transition-colors {filtersOpen ||
+            searchActive
               ? 'border-white/18 bg-white/10 text-white'
               : 'border-white/10 bg-black/18 text-slate-200 hover:bg-white/6'}"
           >
@@ -224,6 +266,22 @@
           </button>
         </div>
 
+        {#if searchActive}
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400"
+              >{searchResults.length === 1
+                ? m.deckBuilder_search_results_one({ count: String(searchResults.length) })
+                : m.deckBuilder_search_results_other({ count: String(searchResults.length) })}</span
+            >
+            <button
+              type="button"
+              onclick={onResetSearch}
+              class="rounded-xl border border-white/10 bg-black/18 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/6"
+            >
+              &larr; {m.deckBuilder_deck_backToDeck()}
+            </button>
+          </div>
+        {:else}
         <div class="flex items-center gap-2">
           <div class="flex gap-1 rounded-lg border border-white/8 bg-black/18 p-0.5">
             {#each [["type", m.deckBuilder_deck_groupType(), m.deckBuilder_deck_groupByType()], ["color", m.deckBuilder_deck_groupColor(), m.deckBuilder_deck_groupByColor()]] as [mode, label, title] (mode)}
@@ -292,9 +350,15 @@
             {m.deckBuilder_deckList_export()}
           </button>
         </div>
+        {/if}
       </div>
 
       <div class="min-h-0 flex-1 overflow-hidden">
+        {#if searchActive}
+          <div class="thin-scrollbar h-full overflow-y-auto pb-16">
+            <CardGrid cards={searchResults} legalityFormat={searchFilters.browseFormat} />
+          </div>
+        {:else}
         <div class="flex h-full flex-col">
           <div class="px-3 pt-1">
             <button
@@ -322,6 +386,7 @@
             </div>
           </div>
         </div>
+        {/if}
       </div>
     </section>
 

@@ -1,0 +1,24 @@
+import chromium from "@sparticuz/chromium";
+import { chromium as playwright } from "playwright-core";
+const exe = await chromium.executablePath();
+const browser = await playwright.launch({ executablePath: exe, args: chromium.args, headless: true, env: { ...process.env, LD_LIBRARY_PATH: "/tmp/al2023/lib" } });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const page = await ctx.newPage();
+await page.goto("http://127.0.0.1:5180/deck-builder?create=1&returnTo=%2Fmy-decks", { waitUntil: "networkidle", timeout: 60000 });
+await page.waitForTimeout(1500);
+await page.locator("button", { hasText: "Search" }).first().click();
+await page.waitForTimeout(500);
+const input = page.locator('input[placeholder="Search cards..."]');
+await input.fill("Sol Ring");
+await page.waitForTimeout(2500);
+const facts = await page.evaluate(() => {
+  const footer = [...document.querySelectorAll(".text-xs.text-gray-400")].map((el) => el.textContent.trim());
+  const grid = document.querySelector("[data-card-grid], [class*='grid']");
+  const tiles = grid ? grid.querySelectorAll("button, [data-card-name]").length : 0;
+  return { footer, tiles, bodyHas: document.body.textContent.includes("Sol Ring") };
+});
+console.log(JSON.stringify(facts));
+await input.fill("");
+await page.waitForTimeout(1200);
+console.log("cleared footer:", JSON.stringify(await page.evaluate(() => [...document.querySelectorAll(".text-xs.text-gray-400")].map((el) => el.textContent.trim()))));
+await browser.close();

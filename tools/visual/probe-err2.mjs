@@ -1,0 +1,16 @@
+import chromium from "@sparticuz/chromium";
+import { chromium as playwright } from "playwright-core";
+const exe = await chromium.executablePath();
+const browser = await playwright.launch({ executablePath: exe, args: chromium.args, headless: true, env: { ...process.env, LD_LIBRARY_PATH: "/tmp/al2023/lib" } });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const page = await ctx.newPage();
+const errs = [];
+page.on("pageerror", (e) => errs.push("PAGEERROR: " + e.message));
+await page.goto("http://127.0.0.1:5173/deck-builder?create=1&returnTo=%2Fmy-decks", { waitUntil: "domcontentloaded", timeout: 60000 });
+await page.waitForTimeout(2000);
+await page.locator("button", { hasText: "Search" }).first().click();
+await page.waitForTimeout(1200);
+const overlay = await page.evaluate(() => document.querySelector("vite-error-overlay")?.shadowRoot?.querySelector(".message")?.textContent ?? "NO OVERLAY");
+console.log("overlay:", overlay.slice(0, 500));
+console.log("pageerrors:", errs.slice(0, 2).join("\n").slice(0, 800));
+await browser.close();
