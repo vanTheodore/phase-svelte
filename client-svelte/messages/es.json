@@ -714,5 +714,21 @@
   "myDecks_empty_manageHint": "Elige un filtro diferente o muestra todos los mazos para escoger de tu colección completa.",
   "subscriptions_emptyTitle": "Sin suscripciones a feeds",
   "subscriptions_emptyDescription": "Suscríbete a feeds de mazos para obtener colecciones de mazos seleccionadas que se actualizan automáticamente.",
-  "feedManager_offlineUnavailable": "Las actualizaciones de feeds no están disponibles sin conexión."
+  "feedManager_offlineUnavailable": "Las actualizaciones de feeds no están disponibles sin conexión.",
+  "deckTile_feedBadge": "Feed",
+  "deckTile_edit": "Editar {name}",
+  "deckTile_delete": "Eliminar",
+  "deckTile_deleteTitle": "Eliminar mazo",
+  "deckTile_copy": "Copiar a Mis mazos",
+  "deckTile_copyTitle": "Copiar a Mis mazos (elimina el seguimiento del feed)",
+  "deckTile_cardCount_one": "{count} carta",
+  "deckTile_cardCount_other": "{count} cartas",
+  "myDecks_sectionStarterDecks": "Mazos iniciales",
+  "myDecks_collapseAll": "Contraer todo",
+  "myDecks_expandAll": "Expandir todo",
+  "folder_newFolder": "Nueva carpeta",
+  "subscriptions_feedMeta_one": "· {count} mazo · Actualizado el {date}",
+  "subscriptions_feedMeta_other": "· {count} mazos · Actualizado el {date}",
+  "subscriptions_error": "Error: {error}",
+  "feedManager_dataProvidedBy": "Datos proporcionados por"
 }

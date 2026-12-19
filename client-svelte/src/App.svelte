@@ -14,9 +14,18 @@
   import GameView from "./components/GameView.svelte";
   import CardPreviewDock from "./components/CardPreviewDock.svelte";
   import WhatsNewModal from "./components/WhatsNewModal.svelte";
+  import { initializeFeeds } from "./lib/services/feedService";
+  import { connectivity } from "./lib/store/connectivity.svelte";
 
   onMount(() => {
     void game.loadChangelogMeta();
+  });
+
+  // Feed bootstrap (React: useFeedInitialization in App.tsx) — auto-subscribe
+  // the bundled feeds once the connectivity mode settles.
+  $effect(() => {
+    const allowRefresh = !connectivity.effectiveOffline;
+    void initializeFeeds({ allowRefresh });
   });
 </script>
 

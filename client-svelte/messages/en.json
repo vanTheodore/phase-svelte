@@ -714,5 +714,21 @@
   "myDecks_empty_manageHint": "Pick a different filter or show all decks to choose from your full collection.",
   "subscriptions_emptyTitle": "No feed subscriptions",
   "subscriptions_emptyDescription": "Subscribe to deck feeds to get curated deck collections that auto-update.",
-  "feedManager_offlineUnavailable": "Feed updates are unavailable while offline."
+  "feedManager_offlineUnavailable": "Feed updates are unavailable while offline.",
+  "deckTile_feedBadge": "Feed",
+  "deckTile_edit": "Edit {name}",
+  "deckTile_delete": "Delete",
+  "deckTile_deleteTitle": "Delete deck",
+  "deckTile_copy": "Copy to My Decks",
+  "deckTile_copyTitle": "Copy to My Decks (removes feed tracking)",
+  "deckTile_cardCount_one": "{count} card",
+  "deckTile_cardCount_other": "{count} cards",
+  "myDecks_sectionStarterDecks": "Starter Decks",
+  "myDecks_collapseAll": "Collapse all",
+  "myDecks_expandAll": "Expand all",
+  "folder_newFolder": "New folder",
+  "subscriptions_feedMeta_one": "· {count} deck · Updated {date}",
+  "subscriptions_feedMeta_other": "· {count} decks · Updated {date}",
+  "subscriptions_error": "Error: {error}",
+  "feedManager_dataProvidedBy": "Data provided by"
 }
