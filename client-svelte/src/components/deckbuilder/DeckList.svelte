@@ -1,23 +1,106 @@
 <script lang="ts">
   /**
-   * DeckList — the CURRENT LIST panel body (port of `deck-builder/DeckList.tsx`
-   * chrome): heading + Import, the pinned commander section (self-hidden
-   * outside commander formats), and the Main/Sideboard section tabs.
+   * DeckList — the CURRENT LIST panel body (port of `deck-builder/DeckList.tsx`):
+   * heading + Import, the section tabs, main-deck groups (MoveList per
+   * groupOrder bucket) and the flat sideboard/maybeboard lane.
    *
-   * The grouped entry rows (MoveList/CardEntryRow) land with the card-entry
-   * increment; the body stays empty until then.
+   * Deferred (documented): the pinned commander section, paste/file import
+   * modal, and the unsupported-mechanic badges (engine coverage).
    */
   import * as m from "../../lib/paraglide/messages.js";
+  import type { DeckEntry, ParsedDeck } from "../../lib/deckParser";
+  import {
+    groupAccent,
+    groupKey,
+    groupOrder,
+    type GroupMode,
+    type ScryfallCardLite,
+  } from "./deckGrouping";
+  import { isMaybeboardPolicy, sideboardPolicyFor } from "../../lib/services/deckRules";
+  import type { GameFormat } from "../../lib/formats/types";
+  import MoveList from "./MoveList.svelte";
 
   interface Props {
-    mainTotal: number;
-    sideTotal: number;
-    isMaybeboard?: boolean;
+    deck: ParsedDeck;
+    groupMode: GroupMode;
+    format?: GameFormat;
+    onRemoveCard: (entry: DeckEntry, section: "main" | "sideboard") => void;
+    onIncrementCard: (entry: DeckEntry, section: "main" | "sideboard") => void;
+    canIncrementCard: (name: string) => boolean;
+    onMoveCard: (entry: DeckEntry, from: "main" | "sideboard") => void;
+    /** Card data used to classify each main-deck entry into its group. */
+    cardDataCache?: Map<string, ScryfallCardLite>;
   }
 
-  let { mainTotal, sideTotal, isMaybeboard = false }: Props = $props();
+  let {
+    deck,
+    groupMode,
+    format,
+    onRemoveCard,
+    onIncrementCard,
+    canIncrementCard,
+    onMoveCard,
+    cardDataCache = new Map(),
+  }: Props = $props();
 
   let viewMode = $state<"main" | "sideboard">("main");
+
+  const mainTotal = $derived(deck.main.reduce((sum, e) => sum + e.count, 0));
+  const sideTotal = $derived(deck.sideboard.reduce((sum, e) => sum + e.count, 0));
+
+  const mainGroups = $derived.by(() => {
+    const buckets = new Map<string, DeckEntry[]>();
+    for (const entry of deck.main) {
+      const key = groupKey(groupMode, cardDataCache.get(entry.name));
+      const bucket = buckets.get(key);
+      if (bucket) bucket.push(entry);
+      else buckets.set(key, [entry]);
+    }
+    return buckets;
+  });
+
+  const sideboardPolicy = $derived(sideboardPolicyFor(format));
+  const isMaybeboard = $derived(isMaybeboardPolicy(sideboardPolicy));
+  const mainName = $derived(m.deckBuilder_deckList_mainName());
+
+  const sideboardTitle = $derived.by(() => {
+    switch (sideboardPolicy.type) {
+      case "Forbidden":
+        return m.deckBuilder_deckList_maybeboard({ count: String(sideTotal) });
+      case "Unlimited":
+        return m.deckBuilder_deckList_sideboardUnlimited({ count: String(sideTotal) });
+      case "Limited": {
+        const max = String(sideboardPolicy.data);
+        return m.deckBuilder_deckList_sideboardLimited({ count: String(sideTotal), max });
+      }
+    }
+  });
+  const sideboardWarning = $derived(
+    sideboardPolicy.type === "Limited" && sideTotal > sideboardPolicy.data
+      ? m.deckBuilder_deckList_sideboardExceeds({ max: String(sideboardPolicy.data) })
+      : undefined,
+  );
+
+  // Static thunks — paraglide message access must be literal for typing.
+  const GROUP_TITLE: Record<string, () => string> = {
+    "group.Creatures": () => m.deckBuilder_deckList_group_Creatures(),
+    "group.Planeswalkers": () => m.deckBuilder_deckList_group_Planeswalkers(),
+    "group.Instants": () => m.deckBuilder_deckList_group_Instants(),
+    "group.Sorceries": () => m.deckBuilder_deckList_group_Sorceries(),
+    "group.Artifacts": () => m.deckBuilder_deckList_group_Artifacts(),
+    "group.Enchantments": () => m.deckBuilder_deckList_group_Enchantments(),
+    "group.Battles": () => m.deckBuilder_deckList_group_Battles(),
+    "group.Lands": () => m.deckBuilder_deckList_group_Lands(),
+    "group.Other": () => m.deckBuilder_deckList_group_Other(),
+    "colorGroup.White": () => m.deckBuilder_deckList_colorGroup_White(),
+    "colorGroup.Blue": () => m.deckBuilder_deckList_colorGroup_Blue(),
+    "colorGroup.Black": () => m.deckBuilder_deckList_colorGroup_Black(),
+    "colorGroup.Red": () => m.deckBuilder_deckList_colorGroup_Red(),
+    "colorGroup.Green": () => m.deckBuilder_deckList_colorGroup_Green(),
+    "colorGroup.Multicolor": () => m.deckBuilder_deckList_colorGroup_Multicolor(),
+    "colorGroup.Colorless": () => m.deckBuilder_deckList_colorGroup_Colorless(),
+    "colorGroup.Lands": () => m.deckBuilder_deckList_colorGroup_Lands(),
+  };
 </script>
 
 <div class="flex flex-col">
@@ -61,6 +144,42 @@
     </button>
   </div>
 
-  <!-- Grouped entry rows land with the card-entry increment. -->
-  <div></div>
+  <div>
+    {#if viewMode === "main"}
+      {#each groupOrder(groupMode) as key (key)}
+        {@const entries = mainGroups.get(key) ?? []}
+        <MoveList
+          title={GROUP_TITLE[key]()}
+          accent={groupAccent(key)}
+          {entries}
+          section="main"
+          onRemove={onRemoveCard}
+          onIncrement={onIncrementCard}
+          canIncrement={canIncrementCard}
+          onMove={onMoveCard}
+          density="comfortable"
+          moveTargetLabel={isMaybeboard
+            ? m.deckBuilder_deckList_maybeboardName()
+            : m.deckBuilder_deckList_sideboardName()}
+        />
+      {/each}
+    {:else}
+      <MoveList
+        title={sideboardTitle}
+        entries={deck.sideboard}
+        section="sideboard"
+        onRemove={onRemoveCard}
+        onIncrement={onIncrementCard}
+        canIncrement={canIncrementCard}
+        onMove={onMoveCard}
+        alwaysShow
+        emptyHint={isMaybeboard
+          ? m.deckBuilder_deckList_maybeboardEmptyHint()
+          : m.deckBuilder_deckList_sideboardEmptyHint()}
+        warning={sideboardWarning}
+        density="comfortable"
+        moveTargetLabel={mainName}
+      />
+    {/if}
+  </div>
 </div>

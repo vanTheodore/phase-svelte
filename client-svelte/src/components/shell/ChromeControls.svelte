@@ -7,6 +7,11 @@
   const CHROME_BTN =
     "border border-solid font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 inline-flex items-center justify-center border-white/12 bg-slate-950/80 text-white/78 hover:border-white/20 hover:bg-slate-900 hover:text-white phone-hit touch-phone:relative min-h-9 h-9 min-w-9 px-1.5 py-0 rounded-[8px] text-sm";
 
+  /** AccountControl's build-time gate: no Supabase config in this bundle, so
+   *  the control never mounts (React's `isSupabaseConfigured()` is the same
+   *  constant `false` for this build). */
+  const isSupabaseConfigured = false;
+
   let muted = $state(false);
   let fullscreen = $state(false);
 
@@ -47,16 +52,22 @@
     {/if}
   </button>
 
-  <button type="button" class={CHROME_BTN} aria-label="Account" title="Account">
-    <!-- Heroicons cloud (AccountControl's offline-capable glyph). -->
-    <svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true">
-      <path
-        fill-rule="evenodd"
-        d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z"
-        clip-rule="evenodd"
-      />
-    </svg>
-  </button>
+  <!-- AccountControl's hard build-time gate (isSupabaseConfigured): with no
+       Supabase config baked into the bundle the control is never mounted —
+       matching the React build this port replicates. Flips on with the cloud
+       sync increment. -->
+  {#if isSupabaseConfigured}
+    <button type="button" class={CHROME_BTN} aria-label="Account" title="Account">
+      <!-- Heroicons cloud (AccountControl's offline-capable glyph). -->
+      <svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          d="M2.25 15a4.5 4.5 0 0 0 4.5 4.5H18a3.75 3.75 0 0 0 1.332-7.257 3 3 0 0 0-3.758-3.848 5.25 5.25 0 0 0-10.233 2.33A4.502 4.502 0 0 0 2.25 15Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </button>
+  {/if}
 
   <button
     type="button"

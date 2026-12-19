@@ -12,6 +12,7 @@
    */
   import * as m from "../../lib/paraglide/messages.js";
   import type { GameFormat } from "../../lib/formats/types";
+  import type { DeckEntry, ParsedDeck } from "../../lib/deckParser";
   import {
     listSavedDeckNames,
     loadSavedDeck,
@@ -41,10 +42,71 @@
   let supplementaryOpen = $state(false);
   let activeSurface = $state<"deck" | "info">("deck");
 
-  // Deck contents (ParsedDeck subset): entries land with the card-entry
-  // increment; counts stay real once a deck is loaded.
-  let mainCount = $state(0);
-  let sideCount = $state(0);
+  // Deck contents (ParsedDeck) — rows live in DeckList via MoveList/CardEntryRow.
+  let deck = $state<ParsedDeck>({ main: [], sideboard: [] });
+
+  // Entry helpers (React's deckParser takeOneCopy/addOneCopy semantics,
+  // name-keyed — Svelte's DeckEntry carries no printing identity yet).
+  function removeOneCopy(rows: DeckEntry[], name: string): DeckEntry[] {
+    const idx = rows.findIndex((e) => e.name === name && e.count > 0);
+    if (idx === -1) return rows;
+    const out = rows.slice();
+    if (out[idx].count <= 1) out.splice(idx, 1);
+    else out[idx] = { ...out[idx], count: out[idx].count - 1 };
+    return out;
+  }
+  function addOneCopy(rows: DeckEntry[], name: string): DeckEntry[] {
+    const idx = rows.findIndex((e) => e.name === name);
+    const out = rows.slice();
+    if (idx === -1) out.push({ name, count: 1 });
+    else out[idx] = { ...out[idx], count: out[idx].count + 1 };
+    return out;
+  }
+
+  function handleRemoveCard(entry: DeckEntry, section: "main" | "sideboard") {
+    deck = { ...deck, [section]: removeOneCopy(deck[section], entry.name) };
+  }
+  function handleIncrementCard(entry: DeckEntry, section: "main" | "sideboard") {
+    if (!canIncrement(entry.name)) return;
+    deck = { ...deck, [section]: addOneCopy(deck[section], entry.name) };
+  }
+  function handleMoveCard(entry: DeckEntry, from: "main" | "sideboard") {
+    const to = from === "main" ? "sideboard" : "main";
+    if (!deck[from].some((row) => row.name === entry.name && row.count > 0)) return;
+    deck = {
+      ...deck,
+      [from]: removeOneCopy(deck[from], entry.name),
+      [to]: addOneCopy(deck[to], entry.name),
+    };
+  }
+
+  // CR 100.2a: the ceiling is engine-resolved per card and format. React's
+  // builder treats an unresolved limit as open ("an empty map leaves
+  // increments open") — and the sandbox engine fails exactly that way (its
+  // Promise.all rejects on cards its rules DB doesn't know, emptying the whole
+  // map). This port has no engine yet, so every increment stays open until
+  // the WASM engine lands and `maxDeckCopies` (lib/services/deckRules.ts) can
+  // be wired for real.
+  function canIncrement(_name: string): boolean {
+    return true;
+  }
+
+  // Card metadata supplies CMCs. The Scryfall-backed card-data cache is not
+  // ported yet (identical empty-cache behavior to React while the sandbox
+  // blocks api.scryfall.com): rows with no card data contribute no CMC.
+  const cardDataCache = new Map<string, { cmc: number; type_line: string; color_identity: string[] }>();
+  const cmcValues = $derived.by(() => {
+    const out: number[] = [];
+    for (const entry of deck.main) {
+      const card = cardDataCache.get(entry.name);
+      if (card) {
+        for (let i = 0; i < entry.count; i++) {
+          out.push(card.cmc);
+        }
+      }
+    }
+    return out;
+  });
 
   let savedDecks = $state<string[]>([]);
   $effect(() => {
@@ -53,12 +115,14 @@
     savedDecks = listSavedDeckNames();
   });
 
+  const mainCount = $derived(deck.main.reduce((sum, e) => sum + e.count, 0));
+  const sideCount = $derived(deck.sideboard.reduce((sum, e) => sum + e.count, 0));
   const canClone = $derived(mainCount + sideCount > 0);
 
   function handleSave() {
     const name = deckName.trim();
     if (!name) return;
-    writeSavedDeckData(name, JSON.stringify({ main: [], sideboard: [] }));
+    writeSavedDeckData(name, JSON.stringify(deck));
     stampDeckMeta(name);
     notifyDecksChanged();
     savedDecks = listSavedDeckNames();
@@ -75,9 +139,14 @@
     const parsed = loadSavedDeck(name);
     deckName = name;
     justSaved = false;
-    mainCount = (parsed?.main ?? []).reduce((sum, e) => sum + e.count, 0);
-    sideCount = (parsed?.sideboard ?? []).reduce((sum, e) => sum + e.count, 0);
+    deck = parsed ?? { main: [], sideboard: [] };
   }
+
+  // React's `?deck=` boot load (useDeckBuilder's initialDeckName effect).
+  $effect(() => {
+    if (!initialDeckName) return;
+    handleLoad(initialDeckName);
+  });
 
   function handleBack() {
     if (backPath === "/") {
@@ -240,7 +309,16 @@
           </div>
           <div class="min-h-0 flex-1 overflow-hidden">
             <div class="thin-scrollbar h-full overflow-y-auto px-3 pt-3 pb-16">
-              <DeckList mainTotal={mainCount} sideTotal={sideCount} />
+              <DeckList
+                {deck}
+                {groupMode}
+                format={format}
+                onRemoveCard={handleRemoveCard}
+                onIncrementCard={handleIncrementCard}
+                canIncrementCard={canIncrement}
+                onMoveCard={handleMoveCard}
+                {cardDataCache}
+              />
             </div>
           </div>
         </div>
@@ -260,7 +338,7 @@
       <div class="thin-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pt-3 pb-16">
         <div class="rounded-[18px] border border-white/8 bg-black/18 p-3">
           <div class="space-y-3">
-            <ManaCurve cmcValues={[]} />
+            <ManaCurve {cmcValues} />
           </div>
         </div>
       </div>
