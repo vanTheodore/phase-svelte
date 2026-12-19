@@ -23,6 +23,8 @@
     menuClassName = "",
     chevronClassName = "",
     disabled = false,
+    ariaLabel,
+    fitContainer = false,
   }: {
     label: string;
     value: string;
@@ -33,11 +35,15 @@
     menuClassName?: string;
     chevronClassName?: string;
     disabled?: boolean;
+    ariaLabel?: string;
+    fitContainer?: boolean;
   } = $props();
 
   let open = $state(false);
   let triggerEl = $state<HTMLButtonElement | undefined>(undefined);
   let menuEl = $state<HTMLDivElement | undefined>(undefined);
+  let measureEl = $state<HTMLSpanElement | undefined>(undefined);
+  let minWidthPx = $state<number | undefined>(undefined);
   let menuStyle = $state<{ top?: number; bottom?: number; left: number; width: number; maxHeight: number }>({
     left: 0,
     width: 0,
@@ -47,6 +53,27 @@
 
   const listboxId = `menu-select-${String(Math.random()).slice(2, 9)}`;
   const flatItems = $derived(groups.length > 0 ? groups.flatMap((g) => g.items) : items);
+
+  // Content-fit min-width (port of React MenuSelect's measure sizer): sample
+  // the current label and every option at text-sm, then hold the widest +
+  // chevron/gap/padding room. `fitContainer` fills its container instead.
+  $effect(() => {
+    const measure = measureEl;
+    if (!measure) return;
+    void label;
+    void flatItems;
+    if (fitContainer) {
+      minWidthPx = undefined;
+      return;
+    }
+    let contentWidth = 0;
+    for (const sample of [label, ...flatItems.map((item) => item.label)]) {
+      measure.textContent = sample;
+      contentWidth = Math.max(contentWidth, measure.offsetWidth);
+    }
+    // px-3 padding + chevron + gap between label and icon.
+    minWidthPx = Math.min(contentWidth + 48, 320);
+  });
 
   function computeAnchoredStyle() {
     const trigger = triggerEl;
@@ -125,7 +152,12 @@
 
 <svelte:window onclick={onWindowClick} onresize={onWindowResize} />
 
-<div class="relative">
+<div class="relative" style={minWidthPx ? `min-width: ${minWidthPx}px` : undefined}>
+  <span
+    bind:this={measureEl}
+    aria-hidden="true"
+    class="pointer-events-none invisible absolute text-sm whitespace-nowrap"
+  ></span>
   <button
     bind:this={triggerEl}
     type="button"
@@ -133,7 +165,7 @@
     aria-haspopup="listbox"
     aria-expanded={open}
     aria-controls={open ? listboxId : undefined}
-    aria-label={label}
+    aria-label={ariaLabel ?? label}
     onclick={toggleOpen}
     class={triggerClassName}
   >

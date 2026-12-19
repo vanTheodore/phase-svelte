@@ -104,7 +104,7 @@
         value={sourceFilter}
         items={sourceItems}
         onValueChange={(v) => (sourceFilter = v as SourceFilter)}
-        triggerClassName="min-h-[30px] w-full justify-between whitespace-nowrap rounded bg-black/30 px-2 py-1 text-xs text-slate-300 ring-1 ring-white/10 focus-visible:ring-white/20"
+        triggerClassName="flex min-h-[30px] w-full items-center justify-between gap-2 whitespace-nowrap rounded bg-black/30 px-2 py-1 text-xs text-slate-300 ring-1 ring-white/10 focus-visible:ring-white/20"
       />
     </div>
   </div>
